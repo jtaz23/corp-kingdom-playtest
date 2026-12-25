@@ -290,7 +290,7 @@ function confirmRollOffAndPlay() {
   app.modal = null;
   app.zoomedIn = false;
   app.boardView = app.mode === "sandbox-cyberwar" ? "cyberwar" : "illustrated";
-  app.log = ["Job Roll-Off complete! Welcome to Corp Kingdom — 4 Levels to Rise Above the Grind."];
+  app.log = ["Job Roll-Off complete! Welcome to Corp Kingdom — 4 Levels to Rise Above the Machine."];
   app.screen = "play";
   persistState();
   render();
@@ -352,8 +352,8 @@ function throwDie(preRolled = null) {
   render();
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tumbleDelay = reduced ? 30 : 400;
-  const hopDelay = reduced ? 20 : (p.rival ? 100 : 185);
+  const tumbleDelay = reduced ? 30 : (app.allAiAutoPlay ? 80 : 400);
+  const hopDelay = reduced ? 20 : (app.allAiAutoPlay ? 40 : (p.rival ? 100 : 185));
 
   app.hopTimer = setTimeout(() => {
     app.dieRolling = false;
@@ -1191,7 +1191,7 @@ function maybeRunBotTurn() {
   if (!p || (!p.rival && !app.allAiAutoPlay)) return;
   if (app.botTimer) clearTimeout(app.botTimer);
 
-  const delay = app.allAiAutoPlay ? 180 : 420;
+  const delay = app.allAiAutoPlay ? 110 : 420;
   app.botTimer = setTimeout(() => {
     app.botTimer = null;
     const bot = app.players[app.turn];
@@ -2254,8 +2254,8 @@ function renderModal() {
 
           ${subTab === "stats" ? `
             <div class="stock-news-banner">
-              <strong style="color:#7dd3fc;">🌍 Why Solar-Powered AC, Heat Pump Rebates &amp; Load Controllers Take Over</strong>
-              <div style="font-size:0.83rem;color:var(--text-main);">AI data centers are pulling unprecedented electricity and cooling water off local grids. Shaving daytime peak AC load with Solar-Powered HVAC + smart load controllers — supported by state HEEHR rebates where open (up to $8,000, income limits apply) and commercial Section 48E solar lease-loans — turns energy infrastructure into recurring cash flow and edge compute residual income.</div>
+              <strong style="color:#7dd3fc;">🌍 Why Solar-Powered AC, $8,000 Heat Pump Rebates &amp; Load Controllers Take Over</strong>
+              <div style="font-size:0.83rem;color:var(--text-main);">AI data centers are pulling unprecedented electricity and cooling water off local grids. Shaving daytime peak AC load with Solar-Powered HVAC + smart load controllers — financed via unfrozen $8k HEEHR rebates and commercial Section 48E solar lease-loans — turns energy infrastructure into recurring cash flow and edge compute residual income.</div>
             </div>
             <div class="stats-grid">
               ${AI_ENERGY_REAL_STATS.map((st) => `
@@ -2716,13 +2716,12 @@ function renderSetupScreen() {
   return `
     <div class="setup-shell">
       <section class="hero-card">
-        <div style="background:#ffd60a;color:#111;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:1.05rem;line-height:1.4;grid-column:1/-1;"><strong>Help kids and students break free from doomscrolling.</strong> Learn to budget, handle taxes, practice investing with AI and try AI-assisted marketing campaigns: real-life skills school often skips.</div>
         <div class="hero-banner">
           <div style="display:grid;gap:10px;">
             <img src="art/logo.jpg" alt="Corp Kingdom Logo" style="height:56px;width:fit-content;border-radius:10px;border:1px solid var(--border-gold);"/>
             <div class="pill" style="width:fit-content;">🎓 Youth &amp; School Program Edition · Beat Doomscrolling · 375 Cards · 5 Stages</div>
-            <h1 class="hero-title">Corp Kingdom: Rise Above the Grind</h1>
-            <p class="hero-desc"><strong>Get above the grind.</strong> Build a business with a real corporate structure, learn to invest and stay organized, and pass that know-how down as a family tradition.</p>
+            <h1 class="hero-title">Corp Kingdom: Rise Above the Machine</h1>
+            <p class="hero-desc">Built to help <strong>kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world excitement! Learn personal finance, skilled trades, <strong>Robot Crews &amp; 3D Housing</strong>, and lead humanity in the <strong>Level 4 Cyber War &amp; Level 5 Future Studio</strong>.</p>
             <div class="action-row" style="margin-top:4px;">
               <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (Full Game)</button>
               <button data-sandbox="sandbox-cyberwar" class="btn btn-cyan" style="min-height:48px;">⚔ Jump Into Level 4 Cyber War</button>
@@ -2744,7 +2743,7 @@ function renderSetupScreen() {
             <span class="pill" style="font-size:0.7rem;">100% Free · Virtual Cash Simulator · Classroom Ready</span>
           </div>
           <p style="margin:0;font-size:0.84rem;color:#e2e8f0;line-height:1.45;">
-            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, heat pumps, state heat-pump rebates where a program is open, and business tax write-offs like bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs we plan, to help families facing rising living costs. <a href="mission.html" target="_blank" rel="noopener" style="color:var(--gold-soft);">Read our mission</a>
+            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, $8,000 heat-pump rebates, and tax write-offs / bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs designed to help families facing rising living costs.
           </p>
         </div>
 
@@ -2759,11 +2758,11 @@ function renderSetupScreen() {
           </div>
           <div class="ring-preview-box">
             <h3>Level 3 · Robot Empire</h3>
-            <p><strong>Own the robots that do the work.</strong> Your robot painters paint houses, robot mowers cut lawns, and robot lifters help install solar and AC. You learn to invest in them and run the business, so robots work for you instead of scaring you. Watch out: 120 Robot Chaos cards bring breakdowns and surprises.</p>
+            <p>Outer octagon (32 spaces). Upgrade into Robot Painters, Grass Mowers, HVAC &amp; Solar Lifters while surviving 120 Robot Chaos cards.</p>
           </div>
           <div class="ring-preview-box" style="border-color:rgba(56,189,248,0.5);">
             <h3 style="color:#7dd3fc;">Level 4 · Family Legacy &amp; Cyber War</h3>
-            <p><strong>Build a family legacy and a brighter future,</strong> with an economy that is better than ever. You stay in command—and all the kids you raised in Levels 1–3 grow up to join your empire! Distribute each Heir's Discipline Multiplier across Stocks, Robots, Cyber War &amp; Level 5.</p>
+            <p>You stay in command—and all the kids you raised in Levels 1–3 grow up to join your empire! Distribute each Heir's Discipline Multiplier across Stocks, Robots, Cyber War &amp; Level 5.</p>
           </div>
         </div>
 
