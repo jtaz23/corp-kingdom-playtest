@@ -178,8 +178,14 @@ function renderBoardActionPopup() {
       deal_desk: "💎", robot_chaos: "🤖", marry: "💍", ai_disruption: "⚡", runaway_bot: "🛡",
     };
     const icon = kindIcons[pr.kind] || "🎲";
-    const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Buy Rental House / Duplex ($4,000 → +$650/mo)" : pr.kind === "stock" ? "📈 Buy Stock Share ($1,000 → Passive Yield)" : sp.name);
-    const cardText = card ? card.text : ov.detail;
+    const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Rental House / Duplex (7.0% APR Mortgage)" : pr.kind === "stock" ? "📈 Stock Share (Passive Dividend Yield)" : pr.kind === "tax" ? "🏛 Tax Day — W-2 vs. Asset Write-Offs" : sp.name);
+    const incMo = totalIncome(active, app.territories, app.market, app.players);
+    const expMo = totalExpenses(active);
+    const netMo = incMo - expMo;
+    const ccAprNote = active.creditCard > 0 ? ` · CC ${money(active.creditCard)} @ 24% APR` : "";
+    const debtAprNote = active.debt > 0 ? ` · Loans ${money(active.debt)} @ 6.5% APR` : "";
+    const econLine = `Income ${money(incMo)}/mo − Expenses ${money(expMo)}/mo = NET ${netMo >= 0 ? "+" : ""}${money(netMo)}/mo${ccAprNote}${debtAprNote}`;
+    const cardText = card ? card.text : (pr.kind === "tax" ? "W-2 job pay gets taxed first; owning Solar-AC, $8k Heat Pumps, AI Nodes & Rentals unlocks depreciation write-offs (est., ask a CPA)." : ov.detail);
     const badgeColor = (pr.kind === "bill" || pr.kind === "tax" || pr.kind === "audit" || pr.kind === "robot_chaos" || pr.kind === "runaway_bot") ? "rgba(185,28,28,0.85)" : "rgba(21,128,61,0.85)";
     const badgeLabel = card && card.cost ? `Cost ${money(card.cost)}${card.monthly ? " → +" + money(card.monthly) + "/mo" : ""}`
       : card && card.cash ? (card.cash > 0 ? "+" + money(card.cash) : money(card.cash))
@@ -193,7 +199,8 @@ function renderBoardActionPopup() {
             <span class="pill" style="background:${badgeColor};color:#fff;border-color:rgba(255,255,255,0.35);font-size:0.72rem;">${esc(badgeLabel)}</span>
           </div>
           <div class="board-action-title">${esc(cardTitle)}</div>
-          <div class="board-action-sub">${esc(String(cardText || "").slice(0, 135))}${String(cardText || "").length > 135 ? "…" : ""}</div>
+          <div class="board-action-sub">${esc(String(cardText || "").slice(0, 125))}${String(cardText || "").length > 125 ? "…" : ""}</div>
+          <div style="margin-top:4px;font-size:0.71rem;color:#fde68a;font-weight:700;">📊 ${esc(econLine)}</div>
         </div>
       </div>
     `;
@@ -229,6 +236,8 @@ const app = {
     { name: "Maya (AI)", rival: true, avatarId: "g1" },
     { name: "Marcus (AI)", rival: true, avatarId: "b2" },
     { name: "Chloe (AI)", rival: true, avatarId: "g2" },
+    { name: "Devon (AI)", rival: true, avatarId: "b3" },
+    { name: "Sofia (AI)", rival: true, avatarId: "g3" },
   ],
   showCustom: false,
   rolloffData: null,
@@ -299,8 +308,12 @@ function quickStart(mode = "full") {
     { name: "Maya (AI)", rival: true, avatarId: "g1" },
     { name: "Marcus (AI)", rival: true, avatarId: "b2" },
     { name: "Chloe (AI)", rival: true, avatarId: "g2" },
+    { name: "Devon (AI)", rival: true, avatarId: "b3" },
+    { name: "Sofia (AI)", rival: true, avatarId: "g3" },
   ];
-  const shuffledJobs = shuffle(JOBS);
+  const core6Ids = ["doctor", "dentist", "trainer", "hvac", "solar", "roofer"];
+  const core6Jobs = JOBS.filter((j) => core6Ids.includes(j.id));
+  const shuffledJobs = shuffle(core6Jobs.length >= 6 ? core6Jobs : JOBS);
   app.players = roster.map((r, i) => makePlayer(i, r.name, r.rival, r.avatarId, shuffledJobs[i], mode));
   app.territories = createInitialTerritories(app.players);
   app.market = createInitialMarket();
@@ -1473,35 +1486,32 @@ function renderIllustratedBoard() {
     });
   }
 
-  // Only show Level 4 Outer Border Territory pins once someone reaches Level 3+ or turns on Cash-Flow Overlay (keeps Levels 1-2 uncluttered & sharp!)
-  const showL4Pins = app.cashFlowOverlay || app.players.some((pl) => pl.ring === "corporate" || pl.ring === "cyberwar");
-  if (showL4Pins) {
-    const l4Spots = [
-      { id: "t_solar_west", x: 295, y: 65, label: "Solar Valley" },
-      { id: "t_airbnb", x: 90, y: 260, label: "Airbnb Pods" },
-      { id: "t_dome_north", x: 700, y: 65, label: "Solar Ridge" },
-      { id: "t_machine_north", x: 910, y: 95, label: "Machine Army" },
-      { id: "t_skyline", x: 925, y: 410, label: "Trade Coast" },
-      { id: "t_machine_mid", x: 905, y: 905, label: "Iron Citadel" },
-      { id: "t_cyber_core", x: 675, y: 935, label: "Cyber Grid" },
-      { id: "t_trade_hub", x: 315, y: 935, label: "Bot Foundry" },
-      { id: "t_machine_south", x: 95, y: 905, label: "Rogue Bots" },
-      { id: "t_north_gate", x: 85, y: 695, label: "Off-Grid Hub" },
-    ];
-    l4Spots.forEach((spot) => {
-      const t = app.territories.find((x) => x.id === spot.id);
-      if (!t) return;
-      const fill = t.owner === "machine" ? "#dc2626" : (t.owner === "p0" ? "#0284c7" : "#16a34a");
-      nodesSvg.push(`
-        <g class="territory-node" data-terr-jump="${t.id}" transform="translate(${spot.x}, ${spot.y})">
-          <title>LEVEL 4 · ${esc(t.name)} (${t.squads} Robot Squads, earns ${money(t.income)} a month) — Click to open Cyber War</title>
-          <rect x="-46" y="-17" width="92" height="34" rx="9" fill="rgba(6,16,31,0.88)" stroke="${fill}" stroke-width="2.4"/>
-          <text x="0" y="-2" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">L4 · 🤖 ${t.squads}</text>
-          <text x="0" y="11" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">${esc(spot.label)}</text>
-        </g>
-      `);
-    });
-  }
+  // Always show crisp, compact Level 4 Risk Territory Takeover spaces around the outer border (click any territory to open full Risk map!)
+  const l4Spots = [
+    { id: "t_solar_west", x: 295, y: 65, label: "Solar Valley" },
+    { id: "t_airbnb", x: 88, y: 260, label: "Airbnb Pods" },
+    { id: "t_dome_north", x: 705, y: 65, label: "Solar Ridge" },
+    { id: "t_machine_north", x: 912, y: 95, label: "Machine HQ" },
+    { id: "t_skyline", x: 922, y: 410, label: "Trade Coast" },
+    { id: "t_machine_mid", x: 908, y: 905, label: "Iron Citadel" },
+    { id: "t_cyber_core", x: 675, y: 938, label: "Cyber Grid" },
+    { id: "t_trade_hub", x: 315, y: 938, label: "Bot Foundry" },
+    { id: "t_machine_south", x: 92, y: 905, label: "Rogue Bots" },
+    { id: "t_north_gate", x: 88, y: 695, label: "Off-Grid Hub" },
+  ];
+  l4Spots.forEach((spot) => {
+    const t = app.territories.find((x) => x.id === spot.id);
+    if (!t) return;
+    const fill = t.owner === "machine" ? "#dc2626" : (t.owner === "p0" ? "#0284c7" : "#16a34a");
+    nodesSvg.push(`
+      <g class="territory-node" data-terr-jump="${t.id}" transform="translate(${spot.x}, ${spot.y})">
+        <title>LEVEL 4 RISK TERRITORY · ${esc(t.name)} (${t.squads} Squads, ${money(t.income)}/mo) — Click to Battle &amp; Capture</title>
+        <rect x="-44" y="-15" width="88" height="30" rx="15" fill="rgba(6,16,31,0.9)" stroke="${fill}" stroke-width="2.2"/>
+        <text x="0" y="-1" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">⚔ ${t.squads} · Risk</text>
+        <text x="0" y="10" text-anchor="middle" fill="#fde68a" font-size="7.8" font-weight="700">${esc(spot.label)}</text>
+      </g>
+    `);
+  });
 
   // Player tokens (Chrome Robot + Avatar ring markers)
   app.players.forEach((pl, idx) => {
@@ -1538,8 +1548,16 @@ function renderIllustratedBoard() {
         </svg>
       </div>
       <div class="board-asset-strip">
-        <strong style="color:var(--gold-soft);">${esc(active.name)} · ${esc(RING_LABELS[active.ring] || active.ring)}</strong>
-        <span style="color:#e2e8f0;">💵 Cash: <strong style="color:#86efac;">${money(active.cash)}</strong> · 🏠 Rentals: <strong>${active.rentals}</strong> · 🏢 Businesses: <strong>${active.businesses.length}</strong> · 📈 Stocks: <strong>${active.stocks}</strong></span>
+        <strong style="color:var(--gold-soft);">${esc(active.name)} (${esc(active.jobTitle)})</strong>
+        <span style="color:#e2e8f0;">
+          💵 Cash: <strong style="color:#86efac;">${money(active.cash)}</strong>
+          · 📈 Inc: <strong>${money(totalIncome(active, app.territories, app.market, app.players))}/mo</strong>
+          · 🧾 Exp: <strong style="color:#fca5a5;">-${money(totalExpenses(active))}/mo</strong>
+          · 🟢 NET: <strong style="color:#86efac;">${money(cashFlow(active, app.territories, app.market, app.players))}/mo</strong>
+          ${active.creditCard > 0 ? `· 💳 CC: <strong style="color:#fca5a5;">${money(active.creditCard)} (24% APR)</strong>` : ""}
+          ${active.debt > 0 ? `· 🎓 Debt: <strong style="color:#fde68a;">${money(active.debt)} (6.5% APR)</strong>` : ""}
+          · 🏠 ${active.rentals} · 🏢 ${active.businesses.length} · 📈 ${active.stocks}
+        </span>
       </div>
       ${!app.zoomedIn ? `
         <div class="center-hub">
@@ -1945,20 +1963,44 @@ function renderLandingPanel() {
     buttonsHtml = `<button data-act="use" class="btn btn-primary" ${p.rival ? "disabled" : ""}>Collect ${money(amt)}</button>`;
   } else if (pr.kind === "tax") {
     const tax = Math.round(jobPay(p) * 0.1);
-    bodyHtml = `<h3 class="card-title">Tax Day</h3><p style="margin:0;font-size:0.86rem;">10% of one month's job pay is due today (estimate, ask a CPA in real life).</p><div class="card-money negative">Takes ${money(tax)} from your cash</div>`;
+    const assetCount = p.businesses.length + p.rentals;
+    const estWriteOff = Math.round(assetCount * 220);
+    bodyHtml = `
+      <img src="art/ai-disruption-ledger.jpg" alt="Tax Day Economics Lesson" class="card-art-banner"/>
+      <h3 class="card-title">🏛 Tax Day — Real Economics Lesson</h3>
+      <div style="background:rgba(6,16,31,0.75);border:1px solid var(--border-gold);border-radius:10px;padding:9px 11px;font-size:0.79rem;display:grid;gap:4px;">
+        <div><strong>Monthly W-2 Job Pay:</strong> ${money(jobPay(p))}/mo · <strong>Expenses:</strong> -${money(totalExpenses(p))}/mo · <strong>NET Cash Flow:</strong> ${money(cashFlow(p, app.territories, app.market, app.players))}/mo</div>
+        <div style="color:#fca5a5;"><strong>W-2 Tax Reality:</strong> Employees pay taxes <em>before</em> spending. Today's 10% bill = <strong>${money(tax)}</strong>.</div>
+        <div style="color:#86efac;"><strong>How Owners Legally Lower Taxes (Est. — Ask a CPA):</strong> Owning <strong>Solar-Powered AC ($8k heat-pump rebates), AI Nodes + Solar Batteries, Business Equipment (Sec. 179 / Bonus Depreciation), &amp; Rental Houses</strong> creates real write-offs! Your current assets (${assetCount}): ~${money(estWriteOff)}/mo illustrative shelter.</div>
+      </div>
+      <div class="card-money negative">Takes ${money(tax)} from your cash</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-danger" ${p.rival ? "disabled" : ""}>Pay Taxes (${money(tax)})</button>`;
   } else if (pr.kind === "bill") {
     const cost = Math.round(totalExpenses(p) * 0.25);
-    bodyHtml = `<h3 class="card-title">Surprise Bill</h3><p style="margin:0;font-size:0.86rem;">An unexpected bill hits for a quarter of your monthly expenses.</p><div class="card-money negative">Takes ${money(cost)} from your cash</div>`;
+    bodyHtml = `
+      <img src="art/ai-disruption-ledger.jpg" alt="Monthly Expenses Breakdown" class="card-art-banner"/>
+      <h3 class="card-title">🧾 Surprise Bill &amp; Expense Check</h3>
+      <div style="background:rgba(6,16,31,0.72);border:1px solid rgba(239,68,68,0.45);border-radius:10px;padding:8px 10px;font-size:0.78rem;">
+        <strong>Your Monthly Bills:</strong> Housing ${money(p.housing)} · Car ${money(p.car)} · Living ${money(p.living)} · Phone ${money(p.phone)} · Kids ${money(p.kids * 400)} · Debt/CC Interest ${money(Math.round(p.debt * 0.0054) + Math.round(p.creditCard * 0.02))} (24% CC APR / 6.5% Loan APR) = <strong>${money(totalExpenses(p))}/mo</strong>.
+      </div>
+      <div class="card-money negative">Surprise 25% bill takes ${money(cost)} from your cash</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-danger" ${p.rival ? "disabled" : ""}>Pay Bill (${money(cost)})</button>`;
   } else if (pr.kind === "lower_bill") {
-    bodyHtml = `<img src="art/robots-solar-hvac.jpg" alt="Lower monthly bills" class="card-art-banner"/><h3 class="card-title">Lower a Bill</h3><div class="card-money">Cuts $125 a month off your monthly bills for good</div>`;
-    buttonsHtml = `<button data-act="use" class="btn btn-emerald" ${p.rival ? "disabled" : ""}>Apply Savings</button>`;
+    bodyHtml = `<img src="art/robots-solar-hvac.jpg" alt="Lower monthly bills" class="card-art-banner"/><h3 class="card-title">📉 Lower Bills AI Savings</h3><p style="margin:0;font-size:0.82rem;color:#cbd5e1;">Uses Fiber, Solar-AC &amp; Lower Bills AI optimization to permanently cut your monthly household expenses (currently ${money(totalExpenses(p))}/mo).</p><div class="card-money">Cuts $125 a month off your monthly bills for good</div>`;
+    buttonsHtml = `<button data-act="use" class="btn btn-emerald" ${p.rival ? "disabled" : ""}>Apply Savings (-$125/mo)</button>`;
   } else if (pr.kind === "stock" || pr.kind === "rental") {
     const cost = jobPay(p);
     const earn = pr.kind === "stock" ? stockUnitYield(p) : rentalUnitYield(p);
     const afford = p.cash >= cost;
-    bodyHtml = `<img src="${artSrc}" alt="Investment illustration" class="card-art-banner"/><h3 class="card-title">${pr.kind === "stock" ? "Stock Market Share" : "Rental Property"}</h3><div class="card-money">${plainBuySummary(cost, earn)}</div>${!afford ? `<div style="font-size:0.78rem;color:#fca5a5;">Need ${money(cost - p.cash)} more cash to buy.</div>` : ""}`;
+    const annualRoi = cost > 0 ? Math.round(((earn * 12) / cost) * 100) : 0;
+    const econBox = pr.kind === "rental"
+      ? `<div style="background:rgba(6,16,31,0.72);border:1px solid var(--border-gold);border-radius:10px;padding:8px 10px;font-size:0.78rem;">
+          <strong>🏠 Deal Sheet (Cashflow Economics):</strong> Down Payment <strong>${money(cost)}</strong> · Est. Mortgage @ <strong>7.0% APR</strong> · Gross Rent <strong>${money(earn + 1450)}/mo</strong> − Mortgage/Tax/Maint <strong>-$1,450/mo</strong> = <strong style="color:#86efac;">NET +${money(earn)}/mo Cash Flow (~${annualRoi}% CoC ROI)</strong>.
+        </div>`
+      : `<div style="background:rgba(6,16,31,0.72);border:1px solid var(--border-gold);border-radius:10px;padding:8px 10px;font-size:0.78rem;">
+          <strong>📈 Equity Economics:</strong> Buy Share Block <strong>${money(cost)}</strong> → Passive Dividend/Yield <strong style="color:#86efac;">+${money(earn)}/mo (~${annualRoi}% est. annual yield)</strong> · Your Cash: ${money(p.cash)}.
+        </div>`;
+    bodyHtml = `<img src="${artSrc}" alt="Investment illustration" class="card-art-banner"/><h3 class="card-title">${pr.kind === "stock" ? "📈 Stock Market Share" : "🏠 Rental House / Property"}</h3>${econBox}<div class="card-money">${plainBuySummary(cost, earn)}</div>${!afford ? `<div style="font-size:0.78rem;color:#fca5a5;">Need ${money(cost - p.cash)} more cash to buy.</div>` : ""}`;
     buttonsHtml = `<button data-act="buy" class="btn btn-emerald" ${p.rival || !afford ? "disabled" : ""}>Buy (${money(cost)})</button>${pr.kind === "stock" ? `<button id="btn-stocks" class="btn btn-primary" ${p.rival ? "disabled" : ""}>📈 Open Tech Charts &amp; Pick-3</button>` : ""}<button data-act="pass" class="btn" ${p.rival ? "disabled" : ""}>Pass</button><button id="btn-robots" class="btn btn-cyan btn-sm" ${p.rival ? "disabled" : ""}>🤖 Robot Crew</button>`;
   } else if (pr.kind === "audit") {
     if (!pr.subRoll) {
