@@ -958,7 +958,7 @@ const JOBS = [
   { id: "cs_major", title: "Computer Science Major", takeHome: 7500, debt: 80000, rent: 1600, car: 420, phone: 80, living: 850, creditCard: 2200, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
   { id: "accountant", title: "Accountant", takeHome: 6200, debt: 65000, rent: 1450, car: 380, phone: 75, living: 800, creditCard: 1800, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
   { id: "solar", title: "Solar Salesman", takeHome: 4500, debt: 0, rent: 1300, car: 450, phone: 90, living: 700, creditCard: 2500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Zero Student Debt · Fast-track to Solar + AI Compute Nodes" },
-  { id: "hvac", title: "HVAC Installer", takeHome: 3900, debt: 14000, rent: 1250, car: 450, phone: 70, living: 700, creditCard: 1500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Solar-Powered AC + $8k Heat Pump Rebates" },
+  { id: "hvac", title: "HVAC Installer", takeHome: 3900, debt: 14000, rent: 1250, car: 450, phone: 70, living: 700, creditCard: 1500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Solar-Powered AC + Heat Pump Rebates" },
   { id: "roofer", title: "Roofer", takeHome: 3500, debt: 2000, rent: 1200, car: 400, phone: 70, living: 650, creditCard: 1200, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Integrated Solar-Roofing + Roofing Robots" },
   { id: "trainer", title: "Fitness Coach · AI Ad Agency", takeHome: 2900, debt: 3000, rent: 1050, car: 250, phone: 60, living: 550, creditCard: 800, lossMult: 1, aiRisk: false, debtFreeStockBonus: 0, baseStockMult: 0.75, extraCardDraw: true, isInfluencer: true, perkLabel: "0.75x Stocks (less patience) · EXTRA CARD DRAW option + 10% AI Lead-Gen Affiliate on rivals!" },
 ];
@@ -1255,7 +1255,7 @@ function portfolioMarketValue(p, market) {
 /* ---------- Virtual 50/50 → 75% Training-Scaled Product Partner Desk + n8n Business Workflow Nodes ---------- */
 const PRODUCT_PARTNER_DEALS = [
   { id: "pp_load_ctrl", title: "Smart Peak-Load Controllers & LowerBills Kit", stake: 600, grossMonthly: 480, art: "art/robots-solar-hvac.jpg", desc: "Fund virtual local ads for smart home load controllers without running trucks — start at a 50/50 split and train up to 75%!" },
-  { id: "pp_solar_ac", title: "Solar-Powered AC + $8k Heat Pump Rebates", stake: 900, grossMonthly: 700, art: "art/robots-solar-hvac.jpg", desc: "Back virtual ad campaigns pairing $8k state heat-pump rebates with solar-powered AC — your profit share climbs as you level up." },
+  { id: "pp_solar_ac", title: "Solar-Powered AC + Heat Pump Rebates", stake: 900, grossMonthly: 700, art: "art/robots-solar-hvac.jpg", desc: "Back virtual ad campaigns pairing $8k state heat-pump rebates with solar-powered AC — your profit share climbs as you level up." },
   { id: "pp_trade_bots", title: "Neighborhood Robot Mower & Solar Drone Ad Blitz", stake: 1100, grossMonthly: 900, art: "art/robots-painter-mower.jpg", desc: "Sponsor virtual neighborhood marketing for autonomous yard & solar-cleaning crews — earn 50% to 75% of net cash flow." },
   { id: "pp_edge_compute", title: "PowrGrid Solar + Edge AI Compute Node", stake: 1500, grossMonthly: 1240, art: "art/level4-cyber-war.jpg", desc: "Co-fund virtual launch campaigns for solar-powered edge AI compute racks earning monthly residual profit." },
   { id: "pp_3d_home", title: "3D-Printed Solar Cabin & Air-to-Water Pod", stake: 2000, grossMonthly: 1680, art: "art/3d-printed-housing-resort.jpg", desc: "Back virtual marketing for off-grid 3D-printed concrete cabins with air-to-water systems — scales from 50% up to 75% share." },
@@ -1945,7 +1945,7 @@ function generateAiCoachTip(p, territories, market = null) {
   if (p.ring === "grind") {
     tips.push("Level 1 (The Grind): Study the Past 6-Month Market Report & 3 Chart Signals in the S&P 500 + Tech Stocks hub, complete 3 laps for 25% raises, and Get Married to enter Level 2.");
   } else if (p.ring === "suburban") {
-    tips.push("Level 2 (Business Owner): Launch Solar-Powered AC ($8k Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
+    tips.push("Level 2 (Business Owner): Launch Solar-Powered AC (Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
   } else if (p.ring === "corporate") {
     tips.push("Level 3 (Robot Empire): Market reports shift into Futuristic AI Forecasts! Deploy Window Bots, Solar Spray Drones, Robot Maids, Teslara Cybercabs, and Automated Factory Logistics to build your Level 4 army.");
   } else {
