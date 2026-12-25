@@ -754,6 +754,55 @@ button, input, select { font: inherit; color: inherit; }
 
 .trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 540px) { .trade-cols { grid-template-columns: 1fr; } }
+
+/* Dual-Option Interactive Hand Dice Tray */
+.dice-hand-tray {
+  margin-top: 6px;
+  border: 1px solid rgba(229, 190, 75, 0.45);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 83, 45, 0.55), rgba(6, 24, 22, 0.92));
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.dice-hand-tray.disabled { opacity: 0.6; pointer-events: none; }
+.dice-tray-hint { font-size: 0.75rem; color: #fde68a; }
+.dice-hand-stage {
+  position: relative;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px dashed rgba(229, 190, 75, 0.4);
+  background: rgba(4, 15, 24, 0.45);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.dice-hand-stage:active { cursor: grabbing; }
+.hand-die {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+  line-height: 1;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fffbeb, #f5d07a);
+  color: #071324;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 #ffffff;
+  pointer-events: none;
+  transition: box-shadow 0.12s ease;
+}
+.hand-die.grabbed {
+  box-shadow: 0 12px 24px rgba(229, 190, 75, 0.55), inset 0 1px 0 #ffffff;
+}
+.hand-cursor {
+  position: absolute;
+  font-size: 1.55rem;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
 .trade-col { background: rgba(6, 16, 31, 0.6); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
 
 .robot-upgrade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -2087,6 +2136,7 @@ const app = {
   zoomedIn: false,
   cashFlowOverlay: false,
   auditorMode: false,
+  allAiAutoPlay: false,
   inspectIdx: 0,
   showOffice: true,
   office3D: true,
@@ -2153,6 +2203,7 @@ function quickStart(mode = "full") {
   app.screen = "play";
   persistState();
   render();
+  maybeRunBotTurn();
 }
 
 function startCustomRollOff() {
@@ -2217,7 +2268,7 @@ function resumeSavedGame() {
 }
 
 /* ---------- Die Throw & Space-by-Space Hopping + Auto-Zoom on Landing ---------- */
-function throwDie() {
+function throwDie(preRolled = null) {
   if (app.phase !== "roll" || app.winner !== null) return;
   const p = app.players[app.turn];
 
@@ -2237,7 +2288,7 @@ function throwDie() {
     return;
   }
 
-  const roll = 1 + Math.floor(Math.random() * 6);
+  const roll = (Number.isInteger(preRolled) && preRolled >= 1 && preRolled <= 6) ? preRolled : (1 + Math.floor(Math.random() * 6));
   app.die = roll;
   app.dieRolling = true;
   app.zoomedIn = false; // Zoom out while traveling around the ring
@@ -2969,6 +3020,7 @@ function buyoutLap() {
     app.prompt = { kind: "marry", space: RING_SPACES.grind[0], flipped: true };
     persistState();
     render();
+    maybeRunBotTurn();
     return;
   }
   if (app.mode === "full" && updated.ring === "suburban" && updated.ringLaps >= 3) {
@@ -3062,61 +3114,115 @@ function checkForWinAndRender() {
   if (app.winner === null) maybeRunBotTurn();
 }
 
-/* ---------- AI Rival Automation ---------- */
+/* ---------- AI Rival & All-AI Auto-Play Automation (Freeze-Proof) ---------- */
 function maybeRunBotTurn() {
   if (app.screen !== "play" || app.winner !== null) return;
   const p = app.players[app.turn];
-  if (!p || !p.rival) return;
+  if (!p || (!p.rival && !app.allAiAutoPlay)) return;
   if (app.botTimer) clearTimeout(app.botTimer);
 
+  const delay = app.allAiAutoPlay ? 180 : 420;
   app.botTimer = setTimeout(() => {
     app.botTimer = null;
     const bot = app.players[app.turn];
-    if (!bot || !bot.rival || app.winner !== null) return;
+    if (!bot || (!bot.rival && !app.allAiAutoPlay) || app.winner !== null) return;
+    if (app.phase === "moving") return;
+
+    // Auto-close informational modals (like Legacy announcement) during All-AI Auto-Play
+    if (app.allAiAutoPlay && app.modal && app.modal.kind === "legacy") {
+      const un = getUnassignedHeirs(bot);
+      if (un > 0) {
+        const next = { ...getHeirAssignments(bot) };
+        const order = ["stocks", "trades", "war", "studio"];
+        let bonusWar = 0;
+        for (let i = 0; i < un; i++) {
+          const r = order[i % order.length];
+          next[r] = (next[r] || 0) + 1;
+          if (r === "war") bonusWar += 3;
+        }
+        app.players[app.turn] = { ...bot, heirAssignments: next, warSquadsReserve: (bot.warSquadsReserve || 0) + bonusWar };
+      }
+      app.modal = null;
+      render();
+    }
 
     if (bot.ring === "cyberwar") {
       if (app.phase === "roll") { throwDie(); return; }
-      // Bot deploys reserves and attempts 1 Risk attack if strong
       const mine = app.territories.filter((t) => t.owner === bot.id);
-      if (mine.length > 0 && bot.warSquadsReserve > 0) {
-        mine[0].squads += bot.warSquadsReserve;
+      const border = mine.find((t) => t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id)) || mine[0];
+      if (border && bot.warSquadsReserve > 0) {
+        border.squads += bot.warSquadsReserve;
         bot.warSquadsReserve = 0;
       }
-      const strong = mine.find((t) => t.squads >= 4);
+      const strong = mine.find((t) => t.squads >= 4 && t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id));
       if (strong) {
         const targetId = strong.neighbors.find((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id);
         if (targetId) attackTerritory(strong.id, targetId);
       }
-      endTurn();
+      if (app.winner === null) endTurn();
       return;
     }
 
     if (app.phase === "roll") {
       if (bot.creditCard > 1000 && bot.cash > 2500) { payCreditCard(Math.min(bot.creditCard, bot.cash - 1500)); return; }
-      if (!bot.buyoutUsed[bot.ring] && passiveIncome(bot, app.territories) >= 1000 && bot.cash >= 2200) { buyoutLap(); return; }
+      if (!bot.buyoutUsed[bot.ring] && passiveIncome(bot, app.territories, app.market, app.players) >= 1000 && bot.cash >= 2200) { buyoutLap(); return; }
       throwDie();
       return;
     }
 
     if (app.phase === "resolve") {
       if (!app.prompt) { endTurn(); return; }
+      if (app.prompt.auditPending) {
+        const a = app.prompt.auditPending;
+        app.prompt.auditPending = null;
+        a.onConfirmed();
+        return;
+      }
       if (!app.prompt.flipped) { flipLandingCard(); maybeRunBotTurn(); return; }
       const pr = app.prompt;
       if (pr.kind === "marry") { applySpaceAction(bot.cash >= 8000 ? "big" : "courthouse"); return; }
       if (pr.kind === "ai_disruption") { applySpaceAction(PIVOT_JOBS[0].id); return; }
-      if (pr.kind === "runaway_bot") { applySpaceAction(pr.subRoll ? "use" : "roll"); if (!pr.subRoll) maybeRunBotTurn(); return; }
-      if ((pr.kind === "life" || pr.kind === "audit") && !pr.subRoll) { applySpaceAction("roll"); maybeRunBotTurn(); return; }
-      if (pr.kind === "stock" || pr.kind === "rental") { applySpaceAction(bot.cash >= jobPay(bot) + 500 ? "buy" : "pass"); return; }
-      if (pr.kind === "business" || pr.kind === "deal_desk") {
-        if (pr.card?.keep) { applySpaceAction(bot.keptCards.length < MAX_KEPT_CARDS ? "keep" : "pass"); return; }
-        const cost = Math.round((pr.card?.down || Math.abs(pr.card?.cash || 2000)) * (hasSeat(bot, "deal_desk") ? 0.85 : 1));
-        applySpaceAction(bot.cash >= cost + 500 ? "buy" : "pass");
+      if (pr.kind === "runaway_bot") {
+        const hadRoll = !!pr.subRoll;
+        applySpaceAction(hadRoll ? "use" : "roll");
+        if (!hadRoll) maybeRunBotTurn();
         return;
       }
-      if (pr.card?.keep) { applySpaceAction(bot.keptCards.length < MAX_KEPT_CARDS ? "keep" : "use"); return; }
+      if ((pr.kind === "life" || pr.kind === "audit") && !pr.subRoll) {
+        applySpaceAction("roll");
+        maybeRunBotTurn();
+        return;
+      }
+      if (pr.kind === "stock" || pr.kind === "rental") {
+        const cost = jobPay(bot);
+        applySpaceAction(bot.cash >= cost + 500 ? "buy" : "pass");
+        if (app.prompt) applySpaceAction("pass");
+        return;
+      }
+      if (pr.kind === "business" || pr.kind === "deal_desk") {
+        if (!pr.card) { app.prompt = null; checkForWinAndRender(); return; }
+        if (pr.card.keep) {
+          applySpaceAction(bot.keptCards.length < MAX_KEPT_CARDS ? "keep" : "pass");
+          if (app.prompt) applySpaceAction("pass");
+          return;
+        }
+        const cost = Math.round((pr.card.down || Math.abs(pr.card.cash || 2000)) * (hasSeat(bot, "deal_desk") ? 0.85 : 1));
+        applySpaceAction(bot.cash >= cost + 500 ? "buy" : "pass");
+        if (app.prompt) applySpaceAction("pass");
+        return;
+      }
+      if (pr.card?.keep) {
+        applySpaceAction(bot.keptCards.length < MAX_KEPT_CARDS ? "keep" : "use");
+        if (app.prompt) { app.prompt = null; checkForWinAndRender(); }
+        return;
+      }
       applySpaceAction("use");
+      if (app.prompt && app.prompt === pr) {
+        app.prompt = null;
+        checkForWinAndRender();
+      }
     }
-  }, 500);
+  }, delay);
 }
 
 function executeTrade(fromIdx, toIdx, offer) {
@@ -3511,7 +3617,7 @@ function renderLandingPanel() {
         </div>
 
         <div class="action-row">
-          <button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>${p.ring === "cyberwar" ? "⚡ Collect Income & Squads" : "🎲 Throw Die"}</button>
+          <button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>${p.ring === "cyberwar" ? "⚡ Collect Income & Squads" : "🎲 Press to Roll Die"}</button>
           <button id="btn-stocks" class="btn btn-emerald" ${canAct ? "" : "disabled"}>📈 Stocks &amp; 6-Mo Report</button>
           <button id="btn-arena" class="btn btn-danger" ${canAct ? "" : "disabled"}>🏟 Bot Arena</button>
           <button id="btn-robots" class="btn btn-cyan" ${canAct ? "" : "disabled"}>🤖 Robot Hangar</button>
@@ -3521,6 +3627,16 @@ function renderLandingPanel() {
           ${canBuyout ? `<button id="btn-buyout" class="btn btn-emerald">⚡ Buy Out Lap ($1,000)</button>` : ""}
           ${canAct && p.creditCard > 0 && p.cash > 0 ? `<button id="btn-pay-cc" class="btn btn-danger">💳 Pay Card (${money(Math.min(p.cash, p.creditCard))})</button>` : ""}
         </div>
+
+        ${p.ring !== "cyberwar" ? `
+          <div id="dice-hand-tray" class="dice-hand-tray ${canAct ? "active" : "disabled"}" aria-label="Interactive Hand Dice Tray">
+            <div class="dice-tray-hint">${canAct ? "✋ <strong>Option 2 — Hand Roll:</strong> Grab the die, shake &amp; flick it across the felt tray (or press the Roll button above!)" : (app.phase === "moving" ? "🎲 Rolling &amp; moving (" + (app.die || "...") + ")..." : "🤖 AI player is rolling...")}</div>
+            <div id="dice-hand-stage" class="dice-hand-stage">
+              <div id="hand-die" class="hand-die" style="left:28px;top:16px;">${DIE_FACES[app.die || 6]}</div>
+              <div id="hand-cursor" class="hand-cursor" style="left:58px;top:24px;">✋</div>
+            </div>
+          </div>
+        ` : ""}
 
         ${renderKeptHandSection(p, canAct)}
       </section>
@@ -4542,6 +4658,7 @@ function renderPlayScreen() {
       </div>
 
       <div class="top-controls">
+        <label class="toggle-pill" title="Let all AI players run continuously without stopping"><input id="toggle-all-ai" type="checkbox" ${app.allAiAutoPlay ? "checked" : ""}/> 🤖 All-AI Auto-Play</label>
         <label class="toggle-pill"><input id="toggle-auditor" type="checkbox" ${app.auditorMode ? "checked" : ""}/> Auditor Math</label>
         <button id="btn-top-stocks" class="btn btn-sm btn-emerald">📈 Stocks &amp; AI Stats</button>
         <button id="btn-top-arena" class="btn btn-sm btn-danger">🏟 Bot Arena</button>
@@ -4799,6 +4916,101 @@ function bindEvents() {
   if (azChk) azChk.addEventListener("change", (e) => { app.autoZoomOnLand = e.target.checked; if (!e.target.checked) app.zoomedIn = false; render(); });
   const audChk = document.getElementById("toggle-auditor");
   if (audChk) audChk.addEventListener("change", (e) => { app.auditorMode = e.target.checked; persistState(); render(); });
+  const allAiChk = document.getElementById("toggle-all-ai");
+  if (allAiChk) allAiChk.addEventListener("change", (e) => {
+    app.allAiAutoPlay = e.target.checked;
+    addLog(app.allAiAutoPlay ? "🤖 All-AI Auto-Play ON — watching all AIs play continuously!" : "⏸ All-AI Auto-Play paused — back in manual control.");
+    render();
+    if (app.allAiAutoPlay) maybeRunBotTurn();
+  });
+
+  // Option 2: Interactive Hand Drag-and-Throw Dice Physics Tray
+  const stage = document.getElementById("dice-hand-stage");
+  const dieEl = document.getElementById("hand-die");
+  const handEl = document.getElementById("hand-cursor");
+  if (stage && dieEl && handEl && app.phase === "roll" && !app.players[app.turn]?.rival && app.winner === null) {
+    let dragging = false;
+    let x = 28, y = 16, vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0, shaking = 0;
+    const setPos = (nx, ny, rot = 0) => {
+      const maxX = Math.max(40, stage.clientWidth - 56);
+      const maxY = Math.max(20, stage.clientHeight - 54);
+      x = Math.max(6, Math.min(maxX, nx));
+      y = Math.max(4, Math.min(maxY, ny));
+      dieEl.style.left = x + "px";
+      dieEl.style.top = y + "px";
+      dieEl.style.transform = "rotate(" + rot + "deg)";
+      handEl.style.left = (x + 26) + "px";
+      handEl.style.top = (y + 10) + "px";
+    };
+    const onDown = (e) => {
+      if (app.phase !== "roll") return;
+      dragging = true;
+      shaking = 0;
+      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      const r = stage.getBoundingClientRect();
+      lastX = e.clientX - r.left;
+      lastY = e.clientY - r.top;
+      lastT = performance.now();
+      handEl.textContent = "✊";
+      dieEl.classList.add("grabbed");
+      setPos(lastX - 24, lastY - 24, -10);
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const r = stage.getBoundingClientRect();
+      const cx = e.clientX - r.left;
+      const cy = e.clientY - r.top;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      vx = ((cx - lastX) / dt) * 16;
+      vy = ((cy - lastY) / dt) * 16;
+      shaking += Math.hypot(cx - lastX, cy - lastY);
+      lastX = cx; lastY = cy; lastT = now;
+      if (shaking > 24) {
+        dieEl.textContent = DIE_FACES[1 + Math.floor(Math.random() * 6)];
+        shaking = 0;
+      }
+      setPos(cx - 24, cy - 24, Math.max(-28, Math.min(28, vx * 1.4)));
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      handEl.textContent = "🖐";
+      dieEl.classList.remove("grabbed");
+      if (Math.hypot(vx, vy) < 6) { vx = 12 + Math.random() * 6; vy = (Math.random() - 0.5) * 10; }
+      const finalRoll = 1 + Math.floor(Math.random() * 6);
+      let angle = 0;
+      let frames = 0;
+      const maxX = Math.max(40, stage.clientWidth - 56);
+      const maxY = Math.max(20, stage.clientHeight - 54);
+      const stepPhys = () => {
+        frames += 1;
+        x += vx; y += vy;
+        vx *= 0.90; vy *= 0.90;
+        angle += (vx + vy) * 2.4;
+        if (x < 6) { x = 6; vx = Math.abs(vx) * 0.78; }
+        if (x > maxX) { x = maxX; vx = -Math.abs(vx) * 0.78; }
+        if (y < 4) { y = 4; vy = Math.abs(vy) * 0.78; }
+        if (y > maxY) { y = maxY; vy = -Math.abs(vy) * 0.78; }
+        dieEl.style.left = x + "px";
+        dieEl.style.top = y + "px";
+        dieEl.style.transform = "rotate(" + Math.round(angle) + "deg)";
+        if (frames % 3 === 0) dieEl.textContent = DIE_FACES[1 + Math.floor(Math.random() * 6)];
+        if (frames < 24 && Math.hypot(vx, vy) > 0.7) {
+          requestAnimationFrame(stepPhys);
+        } else {
+          dieEl.textContent = DIE_FACES[finalRoll];
+          dieEl.style.transform = "rotate(0deg) scale(1.12)";
+          setTimeout(() => throwDie(finalRoll), 140);
+        }
+      };
+      requestAnimationFrame(stepPhys);
+    };
+    stage.addEventListener("pointerdown", onDown);
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerup", onUp);
+    stage.addEventListener("pointercancel", onUp);
+  }
   const aiInvChk = document.getElementById("toggle-autoinvest");
   if (aiInvChk) aiInvChk.addEventListener("change", (e) => {
     const p = app.players[app.turn];
