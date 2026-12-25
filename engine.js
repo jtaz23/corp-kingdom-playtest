@@ -36,9 +36,6 @@ const JOBS = [
   { id: "trainer", title: "Fitness Coach · AI Ad Agency", takeHome: 2900, debt: 3000, rent: 1050, car: 250, phone: 60, living: 550, creditCard: 800, lossMult: 1, aiRisk: false, debtFreeStockBonus: 0, baseStockMult: 0.75, extraCardDraw: true, isInfluencer: true, perkLabel: "0.75x Stocks (less patience) · EXTRA CARD DRAW option + 10% AI Lead-Gen Affiliate on rivals!" },
 ];
 
-// The six professions dealt to players. Multipliers live on JOBS and are unchanged.
-const DRAFT_JOBS = JOBS.filter((j) => ["doctor", "dentist", "trainer", "hvac", "solar", "roofer"].includes(j.id));
-
 const PIVOT_JOBS = [
   { id: "ai_ops_mgr", title: "AI Systems Operator", takeHome: 5600, lossMult: 2 },
   { id: "solar_pivot", title: "Solar Energy Consultant", takeHome: 5100, lossMult: 2 },
@@ -351,13 +348,12 @@ function n8nWorkflowMult(p) {
 }
 
 function partnerShareInfo(p) {
-  if (!p) return { pct: 50, tier: "Apprentice Partner (50/50)" };
+  if (!p) return { pct: 35, tier: "Marketing Sponsor (35%)" };
   const pts = (p.totalLaps || 0) + ((p.n8nNodes || []).length * 2) + ((p.seats || []).length);
-  if (pts >= 14) return { pct: 75, tier: "Master Partner (75/25 Split!)" };
-  if (pts >= 10) return { pct: 68, tier: "Executive Partner (68/32)" };
-  if (pts >= 6) return { pct: 62, tier: "Certified AI Operator (62/38)" };
-  if (pts >= 3) return { pct: 55, tier: "Trained Builder (55/45)" };
-  return { pct: 50, tier: "Apprentice Partner (50/50)" };
+  if (pts >= 12) return { pct: 75, tier: "Active Sales Pro — Door-to-Door / Digital (75%!)" };
+  if (pts >= 8) return { pct: 62, tier: "Certified Digital Marketer (62%)" };
+  if (pts >= 4) return { pct: 50, tier: "Trained Program Builder (50%)" };
+  return { pct: 35, tier: "Virtual Marketing Sponsor (35%)" };
 }
 
 function partnerDealsIncome(p) {
