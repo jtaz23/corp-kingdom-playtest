@@ -2595,9 +2595,9 @@ function throwDie(preRolled = null) {
         if (unlocked) note += " Unlocked AI seat: " + unlocked.title + "!";
         addLog(note);
 
-        // Ring 1 -> Ring 2 Transition (Under-2-Hour Pacing: 5 laps max OR 3+ laps with $1,200+/mo passive income!)
-        const l1Pass = passiveIncome(updated, app.territories, app.market, app.players);
-        if (app.mode === "full" && updated.ring === "grind" && (updated.ringLaps >= 5 || (updated.ringLaps >= 3 && l1Pass >= 1200)) && !updated.married) {
+        // Ring 1 -> Ring 2 Transition: $5,000/mo NET Positive Cash Flow after expenses (or Lap 10 max cap so nobody gets stuck!)
+        const l1Net = cashFlow(updated, app.territories, app.market, app.players);
+        if (app.mode === "full" && updated.ring === "grind" && (l1Net >= 5000 || updated.ringLaps >= 10) && !updated.married) {
           app.players[app.turn] = updated;
           app.phase = "resolve";
           app.zoomedIn = app.autoZoomOnLand && !updated.rival;
@@ -3940,7 +3940,7 @@ function renderLandingPanel() {
               <div style="font-size:0.78rem;color:var(--text-muted);">${esc(p.jobTitle)} · ${esc(ROBOT_TIER_NAMES[p.ring])}</div>
             </div>
           </div>
-          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · Legacy" : "Lap " + (p.ringLaps + 1) + " of " + (p.ring === "grind" ? 5 : 2)}</span>
+          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · Legacy" : "Lap " + (p.ringLaps + 1) + " of " + (p.ring === "grind" ? 10 : 2)}</span>
         </div>
 
         <div style="font-size:0.88rem;color:var(--text-main);">
@@ -5137,7 +5137,13 @@ function renderPlayScreen() {
   const p = app.players[app.turn];
   const pass = passiveIncome(p, app.territories, app.market, app.players);
   const exp = totalExpenses(p, app.territories);
-  const pct = Math.min(100, Math.round((pass / Math.max(1, exp)) * 100));
+  const netCf = cashFlow(p, app.territories, app.market, app.players);
+  const pct = p.ring === "grind"
+    ? Math.min(100, Math.max(0, Math.round((netCf / 5000) * 100)))
+    : Math.min(100, Math.round((pass / Math.max(1, exp)) * 100));
+  const goalText = p.ring === "grind"
+    ? `Level 1 Goal (${esc(p.name)}): ${money(netCf)} / $5,000/mo NET Cash Flow (${pct}%)`
+    : `Goal (${esc(p.name)}): Passive ${money(pass)} of ${money(exp)} expenses (${pct}%)`;
   const ccAlert = p.creditCard > 1000;
 
   return `
@@ -5152,8 +5158,8 @@ function renderPlayScreen() {
 
       <div class="goal-wrap">
         <div class="goal-row">
-          <span><strong>Goal (${esc(p.name)}):</strong> Passive ${money(pass)} of ${money(exp)} expenses (${pct}%)</span>
-          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 5 : 2)}</span>
+          <span><strong>${goalText}</strong></span>
+          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 10 : 2)}</span>
         </div>
         <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${pct}%;"></div></div>
         ${ccAlert ? `<div class="cc-alert">⚠ Credit Card ${money(p.creditCard)} (${money(creditCardPayment(p))} a month) ${!p.rival && p.cash > 0 ? `<button id="top-pay-cc" class="btn btn-sm" style="min-height:22px;padding:0 8px;font-size:0.72rem;">Pay Down</button>` : ""}</div>` : ""}
