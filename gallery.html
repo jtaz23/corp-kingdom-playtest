@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Corp Kingdom — 25 Visual Concepts, Youth Mission &amp; Robot Land Gallery</title>
+  <style>
+    :root { --bg: #06101f; --panel: #102544; --gold: #e5be4b; --soft: #f6dc88; --text: #f6f2e7; --muted: #9eb5d4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at 20% 0%, #122d54 0%, var(--bg) 65%); color: var(--text); min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(7,18,34,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(229,190,75,0.3); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 1.25rem; color: var(--soft); }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { min-height: 36px; padding: 0 13px; border-radius: 99px; border: 1px solid rgba(229,190,75,0.5); background: rgba(16,37,68,0.85); color: var(--soft); font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; font-size: 0.84rem; }
+    .btn.active, .btn-primary { background: linear-gradient(135deg, #f2cf63, #c89b28); color: #071324; border-color: #f6dc88; }
+    main { max-width: 1460px; margin: 0 auto; padding: 20px 18px 48px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .card { background: rgba(16,37,68,0.88); border: 1px solid rgba(229,190,75,0.28); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease; display: grid; align-content: start; }
+    .card:hover { transform: translateY(-3px); border-color: var(--gold); }
+    .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #071222; }
+    .card-body { padding: 12px; display: grid; gap: 4px; }
+    .tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #7dd3fc; }
+    .title { font-weight: 700; color: var(--soft); font-size: 0.96rem; }
+    .desc { font-size: 0.81rem; color: var(--muted); line-height: 1.35; }
+    .lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(4,10,20,0.92); backdrop-filter: blur(8px); display: none; place-items: center; padding: 20px; }
+    .lightbox.open { display: grid; }
+    .lb-inner { max-width: 1120px; width: 100%; display: grid; gap: 12px; justify-items: center; }
+    .lb-inner img { max-width: 100%; max-height: 76vh; border-radius: 14px; border: 2px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>👑 Corp Kingdom — 25 Visual Concepts, Youth Mission &amp; Robot Land</h1>
+      <div class="sub">Click any image to view full-screen · Arrow keys to flip through all 25 concepts</div>
+    </div>
+    <div class="filters">
+      <button class="btn active" data-cat="all">All 25</button>
+      <button class="btn" data-cat="youth">🎓 Youth &amp; New Levels (5)</button>
+      <button class="btn" data-cat="warzone">⚔ Robot Land Warzone (5)</button>
+      <button class="btn" data-cat="boards">🗺 4-Level Boards (4)</button>
+      <button class="btn" data-cat="robots">🤖 Trade Robots (3)</button>
+      <button class="btn" data-cat="ui">💻 App &amp; Boardroom UI (8)</button>
+      <a href="index.html" class="btn btn-primary">▶ Back to Playable Game</a>
+    </div>
+  </header>
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-inner">
+      <img id="lb-img" src="" alt=""/>
+      <div class="lb-bar">
+        <div>
+          <div id="lb-title" class="title" style="font-size:1.1rem;"></div>
+          <div id="lb-desc" class="desc"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="lb-prev" class="btn">← Prev</button>
+          <button id="lb-next" class="btn">Next →</button>
+          <button id="lb-close" class="btn btn-primary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const ITEMS = [
+      { cat: "youth", img: "gallery/25_youth_future_builders.jpg", title: "1. Youth Overcoming Doomscrolling & Building with AI", desc: "Students pushing aside passive feeds to collaborate around a 3D tabletop city of solar homes, helpful chrome bots, and financial cash-flow graphs." },
+      { cat: "youth", img: "gallery/21_ai_disruption_ledger.jpg", title: "2. Level 1 · AI Job Disruption & Cash-Flow Shield", desc: "White-collar office disruption meets financial literacy — teaching students to pivot from fear into active ownership and AI operations." },
+      { cat: "youth", img: "gallery/22_3d_printed_housing_resort.jpg", title: "3. Level 2–3 · 3D-Printed Apartments & Glamping Resort", desc: "Concrete gantry printer bots building curved solar apartments beside repurposed shipping-container lofts and a land-lease glamping park." },
+      { cat: "youth", img: "gallery/23_medical_ai_robot_surgery.jpg", title: "4. Level 2–3 · Medical AI & Robotic Surgery Clinic", desc: "Precision chrome-and-gold robotic surgery arms and holographic AI diagnostics empowering community clinics." },
+      { cat: "youth", img: "gallery/24_level5_colosseum_studio.jpg", title: "5. Level 5 · Cyber Colosseum, Neon Towers & AI Studio", desc: "Future Builders endgame: Battle Bot Arena probability lab, neon megatowers, flying cybercabs, and student-directed AI sci-fi cinema." },
+      { cat: "warzone", img: "gallery/09_4level_dimensional_expansion.jpg", title: "6. 4-Level Dimensional Expansion Board", desc: "Three concentric golden business rings unfolding upward into multi-tiered holographic Risk-style Robot Land territories leading to the central AI Citadel." },
+      { cat: "warzone", img: "gallery/10_central_corporate_ai_hq.jpg", title: "2. Central Corporate AI HQ (The Citadel)", desc: "The ultimate AI Takeover target — the skyscraper fortress crowned by a glowing AI brain core that runs the entire automated economy." },
+      { cat: "warzone", img: "gallery/11_cyber_shield_siege.jpg", title: "3. Solar Village Under Cyber Shield Siege", desc: "Golden trade defender bots holding a laser-lit circuit bridge beneath a glowing cyan hex energy dome against invading Machine mechs." },
+      { cat: "warzone", img: "gallery/12_battle_dice_tabletop.jpg", title: "4. Risk Battle-Dice Clash in Robot Land", desc: "Translucent blue and crimson battle dice colliding over illuminated hex territories surrounded by miniature chrome robot squads and solar homes." },
+      { cat: "warzone", img: "gallery/08_level4_cyber_war_hex.jpg", title: "5. Level 4 Cyber War Hex Territory Map", desc: "Full tabletop Risk-style warzone pitting cyan-shielded solar villages and energy domes against advancing crimson Machine legions." },
+      { cat: "boards", img: "gallery/01_original_4level_board.jpg", title: "6. Original 4-Level Illustrated Board", desc: "The Grind, Business Owner, and Dealmaker octagonal rings surrounded by the outer Empire vs The Machine territory world." },
+      { cat: "boards", img: "gallery/02_3d_navy_gold_board.jpg", title: "7. Sculpted 3D Navy & Gold Board", desc: "Luxury boardroom architectural interpretation of the Level 1 ring." },
+      { cat: "boards", img: "gallery/04_four_robot_tiers.jpg", title: "8. Four Evolving Chrome Robot Tokens", desc: "Helper Bot (Level 1) → Trade Worker Bot (Level 2) → Corporate AI Bot (Level 3) → Cyber King Bot (Level 4)." },
+      { cat: "boards", img: "gallery/03_corporate_kingdom_hero.jpg", title: "9. Corp Kingdom Executive Vista", desc: "Founder overlooking the automated corporate skyline." },
+      { cat: "robots", img: "gallery/05_robots_solar_hvac.jpg", title: "10. Solar Panel Lifters & HVAC Helper Bot", desc: "Friendly chrome-and-gold trade robots mounting rooftop solar panels and tuning an outdoor HVAC unit." },
+      { cat: "robots", img: "gallery/06_robots_painter_mower.jpg", title: "11. Robot Painter & Autonomous Grass Mower", desc: "Chrome robot rolling exterior paint while an autonomous robot mower stripes the front yard." },
+      { cat: "robots", img: "gallery/07_level3_robot_empire.jpg", title: "12. Level 3 Automated Robot Fleet HQ", desc: "Isometric solar-roofed trade headquarters deploying chrome robot fleets across glowing golden trade routes." },
+      { cat: "ui", img: "gallery/13_ui_landing.jpg", title: "13. App Landing & Entry Concept", desc: "Player onboarding screen linking the game to the AI office." },
+      { cat: "ui", img: "gallery/14_ui_company_setup.jpg", title: "14. Trade Company & Career Setup", desc: "Choosing starting trade businesses and vertical paths." },
+      { cat: "ui", img: "gallery/15_ui_level1_board.jpg", title: "15. Level 1 Interactive Cash/Debt Board UI", desc: "Live cash/debt meter, XP level bar, lap tracker, and 3D die roll button." },
+      { cat: "ui", img: "gallery/16_ui_event_card.jpg", title: "16. Event Card & 30-Second Lesson Popup", desc: "Crisis/opportunity card layout paired with optional 30-second video micro-lessons." },
+      { cat: "ui", img: "gallery/17_ui_boardroom_talk.jpg", title: "17. AI Boardroom Advisor Talk View", desc: "Consulting your virtual executive seats between turns." },
+      { cat: "ui", img: "gallery/18_ui_boardroom_meeting.jpg", title: "18. Multi-AI Executive Strategy Meeting", desc: "Nine AI advisors coordinating business growth and automation." },
+      { cat: "ui", img: "gallery/19_ui_referral_unlock.jpg", title: "19. Viral Referral & Stage Unlock Screen", desc: "Free unlock path via bill-savings check or friend referrals." },
+      { cat: "ui", img: "gallery/20_ui_empire_leaderboard.jpg", title: "20. Empire & Territory Leaderboard", desc: "Tracking top players by passive income and conquered Robot Land territories." },
+    ];
+    let currentCat = "all", visible = ITEMS, activeIdx = 0;
+    const grid = document.getElementById("grid"), lb = document.getElementById("lightbox");
+    function render() {
+      visible = currentCat === "all" ? ITEMS : ITEMS.filter(x => x.cat === currentCat);
+      grid.innerHTML = visible.map((it, i) => `
+        <article class="card" data-i="${i}">
+          <img src="${it.img}" alt="${it.title}" loading="lazy"/>
+          <div class="card-body">
+            <div class="tag">${it.cat}</div>
+            <div class="title">${it.title}</div>
+            <div class="desc">${it.desc}</div>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".card").forEach(el => el.addEventListener("click", () => openLb(Number(el.dataset.i))));
+    }
+    function openLb(i) {
+      activeIdx = (i + visible.length) % visible.length;
+      const it = visible[activeIdx];
+      document.getElementById("lb-img").src = it.img;
+      document.getElementById("lb-title").textContent = it.title;
+      document.getElementById("lb-desc").textContent = it.desc;
+      lb.classList.add("open");
+    }
+    document.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-cat]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      currentCat = b.dataset.cat;
+      render();
+    }));
+    document.getElementById("lb-prev").onclick = () => openLb(activeIdx - 1);
+    document.getElementById("lb-next").onclick = () => openLb(activeIdx + 1);
+    document.getElementById("lb-close").onclick = () => lb.classList.remove("open");
+    lb.addEventListener("click", e => { if (e.target === lb) lb.classList.remove("open"); });
+    window.addEventListener("keydown", e => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lb.classList.remove("open");
+      if (e.key === "ArrowLeft") openLb(activeIdx - 1);
+      if (e.key === "ArrowRight") openLb(activeIdx + 1);
+    });
+    render();
+  </script>
+</body>
+</html>
