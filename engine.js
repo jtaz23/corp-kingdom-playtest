@@ -1,0 +1,1020 @@
+/**
+ * Corp Kingdom — 4-Level Illustrated Hybrid Engine (Pure Logic, Zero DOM)
+ *
+ * Level 1: The Grind (Inner Octagon, 16 spaces) — Helper Bot Tier 1
+ * Level 2: Business Owner (Middle Octagon, 24 spaces) — Trade Companies & Worker Bots Tier 2
+ * Level 3: Dealmaker / Robot-Run Empire (Outer Octagon, 32 spaces) — Robot Painters, Mowers, HVAC & Solar Crews Tier 3
+ * Level 4: Empire vs The Machine (Risk-Style Cyber War Territory Map) — 10 Territories, Battle-Die Combat, Cyber Shields Tier 4
+ */
+
+const SAVE_KEY = "corp_kingdom_4level_save";
+const MAX_KEPT_CARDS = 3;
+
+const AVATARS = [
+  { id: "b1", label: "Alex", kind: "boy", skin: "#f1c27d", hair: "#5a3825", style: "short", shirt: "#4fc3f7" },
+  { id: "b2", label: "Marcus", kind: "boy", skin: "#8d5524", hair: "#1b1b1b", style: "buzz", shirt: "#d4af37" },
+  { id: "b3", label: "Devon", kind: "boy", skin: "#c68642", hair: "#2b1d14", style: "curly", shirt: "#66bb6a", glasses: true },
+  { id: "b4", label: "Tyler", kind: "boy", skin: "#ffdbac", hair: "#e6c35c", style: "spiky", shirt: "#ef5350" },
+  { id: "b5", label: "Liam", kind: "boy", skin: "#f5d0b0", hair: "#b5502b", style: "sidePart", shirt: "#ba68c8" },
+  { id: "b6", label: "Jordan", kind: "boy", skin: "#5c3a21", hair: "#141414", style: "afro", shirt: "#ffb74d" },
+  { id: "g1", label: "Maya", kind: "girl", skin: "#e0ac69", hair: "#141414", style: "long", shirt: "#ef5350" },
+  { id: "g2", label: "Chloe", kind: "girl", skin: "#ffdbac", hair: "#6b4226", style: "ponytail", shirt: "#4fc3f7" },
+  { id: "g3", label: "Zoe", kind: "girl", skin: "#8d5524", hair: "#2b1d14", style: "bun", shirt: "#d4af37", glasses: true },
+  { id: "g4", label: "Hannah", kind: "girl", skin: "#f5d0b0", hair: "#e6c35c", style: "bob", shirt: "#66bb6a" },
+  { id: "g5", label: "Nia", kind: "girl", skin: "#5c3a21", hair: "#1b1b1b", style: "braids", shirt: "#ba68c8" },
+  { id: "g6", label: "Ruby", kind: "girl", skin: "#f1c27d", hair: "#b5502b", style: "curlyLong", shirt: "#ffb74d" },
+];
+
+const JOBS = [
+  { id: "dentist", title: "Dentist (new grad)", takeHome: 9000, debt: 340000, rent: 1700, car: 500, phone: 80, living: 950, creditCard: 3000, lossMult: 4, aiRisk: false, debtFreeStockBonus: 0.20, perkLabel: "Pay off student debt to unlock 1.2x Discipline Stock Multiplier (+20%)" },
+  { id: "doctor", title: "Doctor (attending)", takeHome: 9500, debt: 380000, rent: 1850, car: 520, phone: 80, living: 1000, creditCard: 3200, lossMult: 4, aiRisk: false, debtFreeStockBonus: 0.20, perkLabel: "Pay off student debt to unlock 1.2x Discipline Stock Multiplier (+20%)" },
+  { id: "cs_major", title: "Computer Science Major", takeHome: 7500, debt: 80000, rent: 1600, car: 420, phone: 80, living: 850, creditCard: 2200, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
+  { id: "accountant", title: "Accountant", takeHome: 6200, debt: 65000, rent: 1450, car: 380, phone: 75, living: 800, creditCard: 1800, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
+  { id: "solar", title: "Solar Salesman", takeHome: 4500, debt: 0, rent: 1300, car: 450, phone: 90, living: 700, creditCard: 2500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Zero Student Debt · Fast-track to Solar + AI Compute Nodes" },
+  { id: "hvac", title: "HVAC Installer", takeHome: 3900, debt: 14000, rent: 1250, car: 450, phone: 70, living: 700, creditCard: 1500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Solar-Powered AC + $8k Heat Pump Rebates" },
+  { id: "roofer", title: "Roofer", takeHome: 3500, debt: 2000, rent: 1200, car: 400, phone: 70, living: 650, creditCard: 1200, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Integrated Solar-Roofing + Roofing Robots" },
+  { id: "trainer", title: "Fitness Coach · AI Ad Agency", takeHome: 2900, debt: 3000, rent: 1050, car: 250, phone: 60, living: 550, creditCard: 800, lossMult: 1, aiRisk: false, debtFreeStockBonus: 0, baseStockMult: 0.75, extraCardDraw: true, isInfluencer: true, perkLabel: "0.75x Stocks (less patience) · EXTRA CARD DRAW option + 10% AI Lead-Gen Affiliate on rivals!" },
+];
+
+const PIVOT_JOBS = [
+  { id: "ai_ops_mgr", title: "AI Systems Operator", takeHome: 5600, lossMult: 2 },
+  { id: "solar_pivot", title: "Solar Energy Consultant", takeHome: 5100, lossMult: 2 },
+  { id: "hvac_pivot", title: "HVAC Controls Tech", takeHome: 4800, lossMult: 2 },
+];
+
+const TECH_STOCKS_BASE = [
+  { ticker: "SP500", name: "S&P 500 Index ETF", sector: "Index ETF", price: 590, dividend: 18, vol: 0.06, link: "Tracks broad U.S. market stability" },
+  { ticker: "NVIDX", name: "Nvidion AI Chips", sector: "Semiconductors", price: 145, dividend: 5, vol: 0.20, link: "Powers AI data centers & robot brains" },
+  { ticker: "SOLAC", name: "SunCool Solar HVAC", sector: "Solar HVAC", price: 118, dividend: 9, vol: 0.16, link: "Solar-powered AC, $8k heat pump rebates & load controllers" },
+  { ticker: "CMPUT", name: "PowrGrid Compute", sector: "Compute & Power", price: 165, dividend: 14, vol: 0.18, link: "Solar microgrids + residual AI compute income" },
+  { ticker: "TSLR", name: "Teslara Cybercabs", sector: "Robotics", price: 295, dividend: 6, vol: 0.24, link: "Autonomous cybercabs & home service bots" },
+  { ticker: "CLDAI", name: "MicroCloud AI", sector: "Computer AI", price: 410, dividend: 15, vol: 0.12, link: "Enterprise AI agents & cloud models" },
+  { ticker: "AMZRX", name: "AmazGrid Logistics", sector: "Auto-Shipping", price: 225, dividend: 8, vol: 0.15, link: "Automated factories & robot fulfillment" },
+  { ticker: "ORCHD", name: "Orchard Devices", sector: "Consumer Tech", price: 230, dividend: 9, vol: 0.10, link: "Edge AI phones & smart home hubs" },
+  { ticker: "SNTNX", name: "Sentinex Cyber AI", sector: "Cyber Defense", price: 82, dividend: 4, vol: 0.22, link: "AI grid firewalls & Cyber War defense" },
+];
+
+const CHART_SIGNALS = [
+  { id: "uptrend", badge: "📈 Higher Lows", hint: "Price keeps bouncing higher — strong upward momentum.", bias: 0.10 },
+  { id: "dip", badge: "🔥 Dip at Support", hint: "Pulled back sharply to a floor — classic bounce setup.", bias: 0.09 },
+  { id: "overheated", badge: "⚠ Overheated Peak", hint: "Spiked fast above average — often cools off next.", bias: -0.10 },
+];
+
+const HISTORICAL_6MO_REPORTS = [
+  {
+    era: "Past 6-Month Report · Month 1",
+    title: "AI Data Center Electricity Jumps 50% Year-over-Year (IEA)",
+    summary: "Global data center power hits ~485 TWh as hyperscale AI training surges. Utilities warn of summer peak-demand strain, lifting Semiconductors, Compute & Power, and Solar HVAC.",
+    impacts: { "Semiconductors": 0.14, "Compute & Power": 0.13, "Solar HVAC": 0.11, "Computer AI": 0.08, "Index ETF": 0.03 },
+  },
+  {
+    era: "Past 6-Month Report · Month 2",
+    title: "DOE Unfreezes $8,000 HEEHR Heat Pump Rebates Across States",
+    summary: "State portals open for up to $8,000 electric heat pump rebates (paired with weatherization). Homeowners rush to pair heat pumps with solar-powered AC and smart load controllers.",
+    impacts: { "Solar HVAC": 0.17, "Compute & Power": 0.09, "Consumer Tech": 0.04, "Index ETF": 0.02 },
+  },
+  {
+    era: "Past 6-Month Report · Month 3",
+    title: "Big Beautiful Bill Shift: Solar Lease-Loans & Bonus Depreciation Surge",
+    summary: "After residential 25D tax credits expire, commercial Section 48E solar leases with 100% bonus depreciation become the primary engine funding rooftop solar + load controller deployments.",
+    impacts: { "Solar HVAC": 0.15, "Compute & Power": 0.12, "Index ETF": 0.03, "Consumer Tech": -0.04 },
+  },
+  {
+    era: "Past 6-Month Report · Month 4",
+    title: "Data Center Water Use Tops 560 Billion Liters · Utility Rates Climb",
+    summary: "Cooling towers and power generation strain local electricity and water grids. Investors rotate into peak-shaving Solar HVAC, closed-loop Compute nodes, and Automated Logistics.",
+    impacts: { "Solar HVAC": 0.14, "Compute & Power": 0.11, "Auto-Shipping": 0.07, "Computer AI": -0.05 },
+  },
+  {
+    era: "Past 6-Month Report · Month 5",
+    title: "Semiconductor Supply Bottleneck & Robotics Factory Rollout",
+    summary: "Chip lead times tighten as warehouse bots, window-cleaning drones, and Teslara Cybercab pilot fleets scale across major metros.",
+    impacts: { "Semiconductors": 0.12, "Robotics": 0.16, "Auto-Shipping": 0.11, "Consumer Tech": -0.06 },
+  },
+  {
+    era: "Past 6-Month Report · Month 6",
+    title: "Distributed Power + Edge Compute Pays Monthly Residual Yields",
+    summary: "Home and commercial microgrids sell off-peak storage and edge AI compute back to the network, creating recurring residual cash flow.",
+    impacts: { "Compute & Power": 0.16, "Solar HVAC": 0.10, "Cyber Defense": 0.09, "Index ETF": 0.04 },
+  },
+];
+
+const FUTURISTIC_AI_REPORTS = [
+  {
+    era: "Future Forecast · Year +1 (Level 3–4)",
+    title: "U.S. AI Data Centers Approach 12% of National Electricity (LBNL/DOE)",
+    summary: "ERCOT and regional grids hit peak-demand alerts. Governments fund mass Solar-Powered AC + Load Controller retrofits to strip daytime AC load off the grid.",
+    impacts: { "Solar HVAC": 0.20, "Compute & Power": 0.16, "Semiconductors": 0.10, "Consumer Tech": -0.05 },
+  },
+  {
+    era: "Future Forecast · Year +2 (Level 3–4)",
+    title: "Autonomous Cybercab & Robot Maid Fleets Reach 1 Million Units",
+    summary: "Teslara Cybercabs, solar-spray drones, and weed-picking yard bots turn neighborhood trades into 24-hour autonomous cash-flow networks.",
+    impacts: { "Robotics": 0.21, "Auto-Shipping": 0.14, "Computer AI": 0.09, "Index ETF": 0.05 },
+  },
+  {
+    era: "Future Forecast · Year +3 (Level 3–4)",
+    title: "Peak-Demand Grid Emergency · Mandatory Load Controllers Enacted",
+    summary: "Utilities pay bounty rebates for every smart load controller and solar AC unit installed, triggering a massive boom for local trade operators.",
+    impacts: { "Solar HVAC": 0.19, "Compute & Power": 0.15, "Cyber Defense": 0.12, "Consumer Tech": -0.07 },
+  },
+  {
+    era: "Future Forecast · Year +4 (Cyber War)",
+    title: "Central AI Network Surge · Compute & Cyber Defense Breakout",
+    summary: "Rogue server spires battle decentralized edge-compute microgrids. Cyber Defense, Robotics, and PowrGrid Compute surge while legacy stocks whipsaw.",
+    impacts: { "Cyber Defense": 0.22, "Compute & Power": 0.17, "Robotics": 0.13, "Semiconductors": 0.11, "Consumer Tech": -0.09 },
+  },
+];
+
+const AI_ENERGY_REAL_STATS = [
+  {
+    label: "Global Data Center Power (IEA)",
+    value: "~485 TWh (2025) → ~1,000 TWh (2030)",
+    detail: "AI-focused data center electricity jumped 50% in 2025 alone and is projected to more than double globally by 2030.",
+  },
+  {
+    label: "U.S. Grid Share (DOE / LBNL)",
+    value: "4.4% Now → 6.7% to 15.3% by 2030",
+    detail: "Texas ERCOT alone logged up to 160 GW in data center interconnection requests, driving severe peak-demand electricity inflation.",
+  },
+  {
+    label: "Global Cooling Water Draw",
+    value: "560+ Billion Liters per Year",
+    detail: "Direct server cooling plus power-plant water draw strains municipal supplies and accelerates utility rate hikes.",
+  },
+  {
+    label: "DOE HEEHR Heat Pump Rebates",
+    value: "Up to $8,000 Unfrozen by State",
+    detail: "State portals cover electric-to-electric heat pump upgrades (with weatherization), pairing cleanly with solar-powered AC and load controllers to shave peak demand.",
+  },
+  {
+    label: "Solar Lease-Loan + Bonus Depreciation",
+    value: "Commercial Sec. 48E + 100% MACRS (est.)",
+    detail: "After residential 25D expired Dec 31, 2025, commercial lease-loan structures let qualifying fleets capture tax credits and bonus depreciation (not tax advice — consult a CPA).",
+  },
+  {
+    label: "Power + Edge Compute Residual",
+    value: "Solar + Load Controller + Compute Node",
+    detail: "On-site solar AC cuts peak utility draw while surplus power runs edge AI compute workloads for recurring monthly residual cash flow (game est.).",
+  },
+];
+
+function buildInitialHistory(basePrice, vol) {
+  const pts = [Math.round(basePrice * 0.88)];
+  for (let i = 1; i < 8; i++) {
+    const prev = pts[i - 1];
+    const step = (Math.random() * 2 - 0.85) * vol * 0.65;
+    pts.push(Math.max(15, Math.round(prev * (1 + step))));
+  }
+  pts.push(basePrice);
+  return pts;
+}
+
+function detectChartSignal(history) {
+  const n = history.length;
+  if (n < 4) return CHART_SIGNALS[0];
+  const last = history[n - 1], prev = history[n - 2], prev2 = history[n - 3];
+  const avg = history.reduce((a, b) => a + b, 0) / n;
+  if (last > avg * 1.11 && last > prev && prev > prev2) return CHART_SIGNALS[2];
+  if (last < avg * 0.94 && last < prev) return CHART_SIGNALS[1];
+  return CHART_SIGNALS[0];
+}
+
+function createInitialMarket() {
+  const firstReport = HISTORICAL_6MO_REPORTS[0];
+  return {
+    cycleIdx: 0,
+    eraMode: "historical", // historical (Levels 1-2) | future (Levels 3-4)
+    interestRate: 6.5, // fluctuating commercial loan rate (5.0% to 10.5%)
+    currentReport: firstReport,
+    nextReport: HISTORICAL_6MO_REPORTS[1],
+    headline: firstReport.era + ": " + firstReport.title,
+    predictions: {}, // { ticker: "up" | "down" } (max 3 picks)
+    lastPredictionSummary: "",
+    stocks: TECH_STOCKS_BASE.map((s) => {
+      const history = buildInitialHistory(s.price, s.vol);
+      return { ...s, prevPrice: history[history.length - 2], history, signal: detectChartSignal(history) };
+    }),
+  };
+}
+
+function getReportForCycle(cycleIdx, playerRing) {
+  const useFuture = playerRing === "corporate" || playerRing === "cyberwar" || cycleIdx >= HISTORICAL_6MO_REPORTS.length;
+  if (!useFuture) return HISTORICAL_6MO_REPORTS[cycleIdx % HISTORICAL_6MO_REPORTS.length];
+  const fIdx = Math.max(0, cycleIdx - (playerRing === "corporate" || playerRing === "cyberwar" ? 0 : HISTORICAL_6MO_REPORTS.length));
+  return FUTURISTIC_AI_REPORTS[fIdx % FUTURISTIC_AI_REPORTS.length];
+}
+
+function tickStockMarket(market, playerRing) {
+  const activeReport = market.nextReport || getReportForCycle((market.cycleIdx || 0) + 1, playerRing);
+  const nextCycle = (market.cycleIdx || 0) + 1;
+  const upcoming = getReportForCycle(nextCycle + 1, playerRing);
+  const hasCyberWar = playerRing === "cyberwar";
+
+  const stocks = market.stocks.map((s) => {
+    const prevPrice = s.price;
+    const sig = s.signal || detectChartSignal(s.history || [prevPrice]);
+    const sectorRipple = (activeReport.impacts && activeReport.impacts[s.sector]) || 0;
+    const warBoost = hasCyberWar && (s.sector === "Cyber Defense" || s.sector === "Compute & Power" || s.sector === "Solar HVAC") ? 0.04 : 0;
+    const noise = (Math.random() * 2 - 1) * s.vol * 0.45;
+    const pct = Math.max(-0.26, Math.min(0.34, sig.bias * 0.55 + sectorRipple + warBoost + noise));
+    const nextPrice = Math.max(15, Math.round(prevPrice * (1 + pct)));
+    const history = [...(s.history || [prevPrice]), nextPrice].slice(-10);
+    return { ...s, prevPrice, price: nextPrice, history, signal: detectChartSignal(history) };
+  });
+
+  // Grade player's Pick-3 chart predictions!
+  let predDelta = 0;
+  let hits = 0;
+  let picks = 0;
+  const details = [];
+  for (const [ticker, dir] of Object.entries(market.predictions || {})) {
+    const st = stocks.find((x) => x.ticker === ticker);
+    if (!st) continue;
+    picks += 1;
+    const wentUp = st.price >= st.prevPrice;
+    const right = (dir === "up" && wentUp) || (dir === "down" && !wentUp);
+    if (right) {
+      hits += 1;
+      predDelta += 250;
+      details.push(ticker + " ✓ (" + (wentUp ? "UP" : "DOWN") + ")");
+    } else {
+      predDelta -= 200;
+      details.push(ticker + " ✕ (" + (wentUp ? "UP" : "DOWN") + ")");
+    }
+  }
+
+  const predSummary = picks > 0
+    ? "Pick-3 Chart Score: " + hits + " of " + picks + " right (" + details.join(", ") + ") — " + (predDelta >= 0 ? "adds " + money(predDelta) + " to cash!" : "takes " + money(Math.abs(predDelta)) + " from cash.")
+    : "";
+
+  const rateShift = (Math.random() * 1.4 - 0.7);
+  const nextRate = Number(Math.max(5.0, Math.min(10.5, (market.interestRate || 6.5) + rateShift)).toFixed(1));
+
+  return {
+    predDelta,
+    predSummary,
+    market: {
+      cycleIdx: nextCycle,
+      eraMode: (playerRing === "corporate" || playerRing === "cyberwar" || nextCycle >= HISTORICAL_6MO_REPORTS.length) ? "future" : "historical",
+      interestRate: nextRate,
+      currentReport: activeReport,
+      nextReport: upcoming,
+      headline: activeReport.era + ": " + activeReport.title,
+      predictions: {},
+      lastPredictionSummary: predSummary,
+      stocks,
+    },
+  };
+}
+
+const HEIR_ROLES = [
+  { id: "stocks", icon: "📈", label: "Stock & Discipline Heir", desc: "Inherits your Discipline Stock Multiplier (+15% stock & dividend yield per Heir, amplified by debt-free Doctors/Dentists)." },
+  { id: "trades", icon: "🤖", label: "Trade & Robot Fleet Heir", desc: "Leads your Trade Companies & Robot Crews (+15% business & robot crew income per Heir)." },
+  { id: "war", icon: "⚔", label: "Cyber War Commander Heir", desc: "Commands Level 4 territories (+3 reserve Robot Squads on assign + $300/mo territory command bonus)." },
+  { id: "studio", icon: "🎬", label: "Future Builder & Studio Heir", desc: "Drives Level 5 Neon Towers, Homesteads & AI Movie Studio (+12% total generational passive boost)." },
+];
+
+function getHeirAssignments(p) {
+  const raw = (p && p.heirAssignments) || {};
+  return { stocks: raw.stocks || 0, trades: raw.trades || 0, war: raw.war || 0, studio: raw.studio || 0 };
+}
+
+function getUnassignedHeirs(p) {
+  const a = getHeirAssignments(p);
+  const used = a.stocks + a.trades + a.war + a.studio;
+  return Math.max(0, (p.kids || 0) - used);
+}
+
+function disciplineCatchupMult(p) {
+  if (!p) return 1;
+  const lapDiscipline = 1 + Math.min(0.60, (p.totalLaps || 0) * 0.05);
+  const debtFreeBoost = (p.debtFreeStockBonus > 0 && (p.studentLoan || 0) <= 0) ? p.debtFreeStockBonus : 0;
+  return Number((lapDiscipline + debtFreeBoost).toFixed(2));
+}
+
+function effectiveStockMult(p) {
+  if (!p) return 1;
+  const base = p.baseStockMult || 1;
+  const debtBonus = (p.debtFreeStockBonus > 0 && (p.studentLoan || 0) <= 0) ? p.debtFreeStockBonus : 0;
+  const heirStockBoost = p.ring === "cyberwar" ? (getHeirAssignments(p).stocks * 0.15 * disciplineCatchupMult(p)) : 0;
+  return Number((base + debtBonus + heirStockBoost).toFixed(2));
+}
+
+function portfolioDividendIncome(p, market) {
+  if (!p.portfolio || !market) return 0;
+  const seatMult = hasSeat(p, "analyst") ? 1.2 : 1;
+  const jobMult = effectiveStockMult(p);
+  let total = 0;
+  for (const [ticker, pos] of Object.entries(p.portfolio)) {
+    if (!pos || pos.shares <= 0) continue;
+    const st = market.stocks.find((x) => x.ticker === ticker);
+    if (st) total += pos.shares * st.dividend;
+  }
+  return Math.round(total * seatMult * jobMult);
+}
+
+function portfolioMarketValue(p, market) {
+  if (!p.portfolio || !market) return 0;
+  let total = 0;
+  for (const [ticker, pos] of Object.entries(p.portfolio)) {
+    if (!pos || pos.shares <= 0) continue;
+    const st = market.stocks.find((x) => x.ticker === ticker);
+    if (st) total += pos.shares * st.price;
+  }
+  return Math.round(total);
+}
+
+const STARTER_COMPANIES = [
+  { id: "co_land_lease", trade: "Real Estate", title: "Land Lease-Option · Glamping & Zipline Resort", cost: 1600, monthly: 720, art: "art/3d-printed-housing-resort.jpg", desc: "Control acreage with a lease-option to buy! Start with short-term stay glamping tents, zip lines, pools & water slides to build cash & traffic, then exercise the buyout!" },
+  { id: "co_shipping_import", trade: "Shipping", title: "Shipping Container Import & Repurpose Co.", cost: 2300, monthly: 920, art: "art/3d-printed-housing-resort.jpg", desc: "Import goods & lease shipping containers with fluctuating loan rates — if freight slows down, convert idle containers directly into modular housing & apartments!" },
+  { id: "co_3d_apartments", trade: "3D Housing", title: "Polymer-Reinforced 3D-Printed Apartment Complex", cost: 4100, monthly: 1550, art: "art/3d-printed-housing-resort.jpg", desc: "Advanced petroleum-polymer reinforced concrete poured by gantry robots prints high-strength multi-story apartment complexes fast." },
+  { id: "co_solar_ac", trade: "Solar HVAC", title: "Solar-Powered AC + $8k Heat Pump Rebate Co.", cost: 3200, monthly: 920, art: "art/robots-solar-hvac.jpg", desc: "Pairs DOE $8,000 unfrozen heat pump rebates with solar-powered AC and smart load controllers to shave peak utility demand." },
+  { id: "co_solar_lease", trade: "Solar Lease", title: "Solar Lease-Loan & Bonus Depreciation Fund", cost: 3400, monthly: 1350, art: "art/level3-robot-empire.jpg", desc: "Commercial Section 48E solar lease-loan portfolio using accelerated bonus depreciation (rough game estimate, consult a CPA)." },
+  { id: "co_compute", trade: "Compute", title: "PowrGrid Solar + Edge Compute Residual Co.", cost: 3200, monthly: 1280, art: "art/level4-cyber-war.jpg", desc: "Deploys solar-backed edge AI compute nodes with load controllers to generate recurring monthly compute residual income." },
+  { id: "co_lawn", trade: "Lawn", title: "Smart Lawn & Turf Co.", cost: 1800, monthly: 650, art: "art/robots-painter-mower.jpg", desc: "Neighborhood yard care ready for autonomous lawn mowing and weed-picking robot crews." },
+  { id: "co_painting", trade: "Painting", title: "Pro Painting & Window Wash Co.", cost: 2200, monthly: 750, art: "art/robots-painter-mower.jpg", desc: "Exterior painting and high-rise glass care ready for robot painter and window-cleaning fleets." },
+  { id: "co_hvac", trade: "HVAC", title: "HVAC & Peak Load Controller Co.", cost: 3000, monthly: 950, art: "art/robots-solar-hvac.jpg", desc: "High-efficiency cooling retrofits with smart load controllers backed by diagnostic helper bots." },
+  { id: "co_roofing_solar", trade: "Roofing", title: "Solar-Integrated Roofing Co.", cost: 2400, monthly: 880, art: "art/robots-solar-hvac.jpg", desc: "Bundles roof replacements with Solar + HVAC referrals to trigger Tri-Trade Affiliate payouts." },
+  { id: "co_dental_clinic", trade: "Healthcare", title: "Acquire Dental Practice Clinic", cost: 4600, monthly: 1650, art: "art/medical-ai-robot-surgery.jpg", desc: "Any entrepreneur (even a Fitness Coach!) can acquire a cash-flowing dental clinic without medical school debt." },
+  { id: "co_medical_clinic", trade: "Healthcare", title: "Acquire Medical Clinic Group", cost: 5400, monthly: 1950, art: "art/medical-ai-robot-surgery.jpg", desc: "Buy an outpatient clinic with AI scheduling bots and collect steady recurring practice cash flow." },
+];
+
+const ROBOT_CREW_UPGRADES = [
+  { id: "bot_surgery", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite", cost: 4400, monthlyBonus: 1950, squads: 3, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics! Huge mid-game growth — protect with AI Legal & Kept Shields against malpractice hits." },
+  { id: "bot_3d_printer", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots", cost: 2900, monthlyBonus: 1180, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Buy out your Glamping Land Lease-Option and robot-print concrete 3D homes with solar-AC & air-to-water systems + 3 War squads!" },
+  { id: "bot_roofing", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew", cost: 2000, monthlyBonus: 780, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely while feeding Solar + HVAC affiliates + 2 War squads." },
+  { id: "bot_window", trade: "Windows", title: "Window-Cleaning Robot Crew", cost: 1400, monthlyBonus: 520, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Autonomous glass-climbing bots wash commercial and home windows nonstop and add 2 Cyber War squads." },
+  { id: "bot_mower", trade: "Lawn", title: "Lawn Mower & Weed-Picker Bots", cost: 1600, monthlyBonus: 600, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Vision-guided yard bots stripe lawns and pull weeds with zero chemicals while adding 2 Cyber War squads." },
+  { id: "bot_solar_drone", trade: "Solar", title: "Solar-Panel-Cleaning Spray Drones", cost: 1900, monthlyBonus: 720, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Autonomous wash drones spray dust off solar arrays to boost energy output 18% and add 2 Cyber War squads." },
+  { id: "bot_maid", trade: "Home", title: "Robot Maid & Home Cleaning Service", cost: 2100, monthlyBonus: 800, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Subscription fleet of indoor helper bots servicing busy households and short-term rentals + 2 War squads." },
+  { id: "bot_painter", trade: "Painting", title: "Robot Painter Crew", cost: 1800, monthlyBonus: 650, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Precision chrome robot painters roll exteriors twice as fast and add 2 Cyber War squads." },
+  { id: "bot_hvac", trade: "Solar HVAC", title: "Solar AC + Load Controller Bot Crew", cost: 2400, monthlyBonus: 960, squads: 3, art: "art/robots-solar-hvac.jpg", desc: "Installs solar-powered AC, $8k-rebate heat pumps, and peak-shaving load controllers + 3 War squads." },
+  { id: "bot_compute", trade: "Compute", title: "Edge Compute Residual Rack + Solar", cost: 3200, monthlyBonus: 1250, squads: 3, art: "art/level4-cyber-war.jpg", desc: "Solar-powered microgrid running AI compute jobs 24 hours a day for recurring residual income + 3 War squads." },
+  { id: "bot_cybercab", trade: "Cybercab", title: "Teslara Autonomous Cybercab Fleet", cost: 3600, monthlyBonus: 1400, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Self-driving Teslara ride-hailing fleet earning fares around the clock + 4 Cyber War squads." },
+  { id: "bot_factory", trade: "Logistics", title: "Automated Factory & Shipping Hub", cost: 4200, monthlyBonus: 1580, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Lights-out manufacturing arms and autonomous cargo vans running nonstop supply chains + 4 War squads." },
+  { id: "bot_hq", trade: "Empire", title: "Automated Robot Fleet HQ", cost: 4800, monthlyBonus: 1750, squads: 5, art: "art/level3-robot-empire.jpg", desc: "Solar-roofed dispatch center commanding all trade fleets, compute racks, and 5 Cyber War squads." },
+];
+
+const OFFICE_SEATS = [
+  { id: "analyst", ring: "grind", lap: 1, title: "AI Analyst", perk: "Stocks earn 6% of monthly pay instead of 5% (est.)", realSeatName: "DeepSeek" },
+  { id: "bookkeeper", ring: "grind", lap: 2, title: "AI Bookkeeper", perk: "Cancels 1 Tax Audit penalty per ring", realSeatName: "Codex" },
+  { id: "scout", ring: "grind", lap: 3, title: "AI Scout", perk: "Adds $150 to every Side Job payout (est.)", realSeatName: "Gemini" },
+  { id: "marketer", ring: "suburban", lap: 1, title: "AI Marketer", perk: "Rentals earn 7% of monthly pay instead of 5% (est.)", realSeatName: "Lane check" },
+  { id: "hr", ring: "suburban", lap: 2, title: "AI HR", perk: "Lowers kid expenses to $100 a month instead of $150 (est.)", realSeatName: "Loop keeper" },
+  { id: "legal", ring: "suburban", lap: 3, title: "AI Legal", perk: "Prevents moving back on bad Life rolls", realSeatName: "Office maintenance" },
+  { id: "ops", ring: "corporate", lap: 1, title: "AI Ops", perk: "Cuts Robot Chaos costs in half + +1 Cyber Defense die", realSeatName: "Kimi" },
+  { id: "deal_desk", ring: "corporate", lap: 2, title: "AI Deal Desk", perk: "Cuts Business, Robot Upgrade & Deal Desk costs by 15%", realSeatName: "Claude" },
+  { id: "ceo", ring: "corporate", lap: 3, title: "AI CEO", perk: "Boosts total monthly passive income by 10% + unlocks Cyber War", realSeatName: "John" },
+];
+
+/* ---------- Level 4 Cyber War (Risk-Style Territory Map) ---------- */
+const CYBER_TERRITORIES_TEMPLATE = [
+  { id: "t_solar_west", name: "Solar Ridge Village", x: 18, y: 30, income: 650, neighbors: ["t_skyline", "t_dome_north", "t_airbnb"], owner: "p0", squads: 4, shield: true },
+  { id: "t_airbnb", name: "3D-Printed Airbnb Coast", x: 18, y: 66, income: 600, neighbors: ["t_solar_west", "t_skyline", "t_trade_hub"], owner: "p0", squads: 3, shield: false },
+  { id: "t_dome_north", name: "Off-Grid Energy Dome", x: 34, y: 24, income: 800, neighbors: ["t_solar_west", "t_skyline", "t_cyber_core", "t_north_gate"], owner: "p1", squads: 3, shield: false },
+  { id: "t_skyline", name: "Automated Trade HQ", x: 40, y: 50, income: 950, neighbors: ["t_solar_west", "t_airbnb", "t_dome_north", "t_trade_hub", "t_cyber_core"], owner: "p0", squads: 5, shield: true },
+  { id: "t_trade_hub", name: "Robot Crew Foundry", x: 42, y: 78, income: 850, neighbors: ["t_airbnb", "t_skyline", "t_cyber_core", "t_machine_south"], owner: "p2", squads: 3, shield: false },
+  { id: "t_cyber_core", name: "Central Cyber Grid", x: 56, y: 48, income: 1200, neighbors: ["t_dome_north", "t_skyline", "t_trade_hub", "t_north_gate", "t_machine_mid"], owner: "machine", squads: 4, shield: false },
+  { id: "t_north_gate", name: "Solar Array Firewall", x: 60, y: 24, income: 750, neighbors: ["t_dome_north", "t_cyber_core", "t_machine_north"], owner: "p3", squads: 3, shield: false },
+  { id: "t_machine_north", name: "Machine Drone Port", x: 80, y: 24, income: 900, neighbors: ["t_north_gate", "t_machine_mid"], owner: "machine", squads: 4, shield: false },
+  { id: "t_machine_mid", name: "Central Corporate AI HQ", x: 82, y: 52, income: 1800, neighbors: ["t_cyber_core", "t_machine_north", "t_machine_south"], owner: "machine", squads: 6, shield: true, isBossHq: true },
+  { id: "t_machine_south", name: "Rogue Server Spire", x: 76, y: 78, income: 850, neighbors: ["t_trade_hub", "t_machine_mid"], owner: "machine", squads: 4, shield: false },
+];
+
+const SPACE_META = {
+  start_payday: { name: "Start / Payday", short: "START", hint: "Collect one month of cash flow. Passing Start gives a 25% raise and unlocks an AI Office seat.", color: "green", art: "art/youth-future-builders.jpg" },
+  payday: { name: "Payday", short: "PAYDAY", hint: "Collect one month of net cash flow (job pay plus passive income minus monthly expenses).", color: "green", art: "art/youth-future-builders.jpg" },
+  life: { name: "Life Roll", short: "LIFE", hint: "Roll a die: 1 to 3 draws a tough Life card and moves back; 4 to 5 draws a good Life card; 6 gives a free stock.", color: "blue", art: "art/ai-disruption-ledger.jpg" },
+  side_job: { name: "Side Job + Helper Bot", short: "SIDE JOB", hint: "Earn hustle pay with your helper robot (25% of monthly pay, plus 25% more under $4,000, plus $150 with AI Scout).", color: "green", art: "art/robots-solar-hvac.jpg" },
+  tax: { name: "Tax Day", short: "TAX", hint: "Pay 10% of one month's job pay in taxes (rough estimate, ask a CPA in real life).", color: "yellow", art: "art/ai-disruption-ledger.jpg" },
+  bill: { name: "Surprise Bill", short: "BILL", hint: "An unexpected bill hits for a quarter of your monthly expenses.", color: "red", art: "art/ai-disruption-ledger.jpg" },
+  stock: { name: "Stock Market", short: "STOCK", hint: "Buy a stock share for 1 month of job pay. Earns 5% a month (6% with AI Analyst), growing with every raise.", color: "purple", art: "art/level3-robot-empire.jpg" },
+  rental: { name: "Rental Property", short: "RENTAL", hint: "Buy a rental for 1 month of job pay. Earns 5% a month (7% with AI Marketer), growing with every raise.", color: "purple", art: "art/3d-printed-housing-resort.jpg" },
+  audit: { name: "Tax Audit", short: "AUDIT", hint: "Roll a die: 1 to 3 pays 20% of monthly pay; 4 to 6 passes clean. AI Bookkeeper cancels 1 audit per ring.", color: "yellow", art: "art/ai-disruption-ledger.jpg" },
+  lower_bill: { name: "Lower a Bill", short: "SAVE", hint: "Shop your bills and cut $125 a month off your monthly expenses for good.", color: "green", art: "art/robots-solar-hvac.jpg" },
+  business: { name: "Business & Robot Crew", short: "BIZ", hint: "Draw from the Business deck, launch a Trade Company, or deploy Robot Painters, Mowers, HVAC & Solar Bots.", color: "purple", art: "art/level3-robot-empire.jpg" },
+  deal_desk: { name: "Outer Deal Desk", short: "DEAL", hint: "High-yield Corporate business acquisition or Robot Fleet upgrade (15% off with AI Deal Desk).", color: "purple", art: "art/level3-robot-empire.jpg" },
+  robot_chaos: { name: "Robot Chaos / Cyber Skirmish", short: "ROBOT", hint: "Draw from the 120-card Robot Chaos deck. AI Ops cuts cash losses in half!", color: "red", art: "art/level4-cyber-war.jpg" },
+};
+
+function buildRingSpaces(ring, kinds) {
+  return kinds.map((kind, id) => ({ id, ring, kind, name: SPACE_META[kind].name, short: SPACE_META[kind].short }));
+}
+
+const RING_SPACES = {
+  grind: buildRingSpaces("grind", [
+    "start_payday", "life", "side_job", "life", "tax", "stock", "life", "bill",
+    "payday", "life", "rental", "side_job", "life", "audit", "lower_bill", "life",
+  ]),
+  suburban: buildRingSpaces("suburban", [
+    "start_payday", "life", "business", "rental", "tax", "life", "stock", "bill",
+    "business", "life", "lower_bill", "business", "payday", "life", "rental", "tax",
+    "business", "stock", "life", "bill", "business", "audit", "life", "business",
+  ]),
+  corporate: buildRingSpaces("corporate", [
+    "start_payday", "business", "robot_chaos", "deal_desk", "life", "stock", "tax", "robot_chaos",
+    "payday", "business", "deal_desk", "rental", "robot_chaos", "business", "audit", "deal_desk",
+    "payday", "business", "robot_chaos", "stock", "deal_desk", "business", "tax", "robot_chaos",
+    "payday", "business", "rental", "deal_desk", "robot_chaos", "business", "life", "deal_desk",
+  ]),
+};
+
+const RING_LABELS = {
+  grind: "Level 1 · The Grind (Helper Bot)",
+  suburban: "Level 2 · Business Owner (Trade Bots)",
+  corporate: "Level 3 · Dealmaker & Robot Empire",
+  cyberwar: "Level 4 · Generational Legacy & Cyber War",
+};
+
+const ROBOT_TIER_NAMES = {
+  grind: "Tier 1 · Helper Bot",
+  suburban: "Tier 2 · Trade Bot",
+  corporate: "Tier 3 · Corporate AI Bot",
+  cyberwar: "Tier 4 · Cyber King Bot",
+};
+
+/* ---------- Plain Money Formatting (G22: Plain Money Words Everywhere) ---------- */
+function money(n) {
+  const rounded = Math.round(n || 0);
+  const abs = Math.abs(rounded).toLocaleString("en-US");
+  return rounded < 0 ? "-$" + abs : "$" + abs;
+}
+
+function plainBuySummary(cost, monthlyEarn) {
+  return "Costs " + money(cost) + " · earns " + money(monthlyEarn) + " a month (est.)";
+}
+
+function plainCardMoneyLine(card, discountPct = 0, halveLoss = false) {
+  const parts = [];
+  if (card.down && card.down > 0) {
+    const cost = Math.round(card.down * (1 - discountPct));
+    parts.push("Costs " + money(cost) + " down");
+    if (card.monthly > 0) parts.push("earns " + money(card.monthly) + " a month (est.)");
+    return parts.join(" · ");
+  }
+  if (card.cash) {
+    const amt = card.cash < 0 && halveLoss ? Math.round(card.cash / 2) : card.cash;
+    if (amt > 0) parts.push("adds " + money(amt) + " to your cash");
+    else parts.push("takes " + money(Math.abs(amt)) + " from your cash");
+  }
+  if (card.monthly) {
+    if (card.monthly > 0) parts.push("adds " + money(card.monthly) + " to your monthly cash flow");
+    else parts.push("adds " + money(Math.abs(card.monthly)) + " to your monthly bills");
+  }
+  if (card.effect === "backToGrind") {
+    return "Drops you to Level 1 for one full salary-only loop, then returns you to your ring.";
+  }
+  if (card.keep) {
+    return "Kept card — hold in your hand (max 3) and play to shield hits or boost cash.";
+  }
+  return parts.length ? parts.join(" · ") + " (est.)" : "No direct cash change.";
+}
+
+/* ---------- Financial Math Selectors ---------- */
+function hasSeat(p, seatId) { return p.seats.includes(seatId); }
+function jobPay(p) { return Math.round(p.baseSalary * Math.pow(1.25, p.totalLaps)); }
+function carInsurance(p) {
+  const pay = jobPay(p);
+  const base = pay >= 6000 ? 150 : pay >= 3800 ? 125 : 100;
+  return Math.round(base * Math.pow(1.25, p.accidents));
+}
+function studentLoanPayment(p) { return Math.round(p.studentLoan * 0.005); }
+function creditCardPayment(p) { return Math.round(p.creditCard * 0.03); }
+function kidsCost(p) {
+  if (p.ring === "cyberwar") return 0; // In Level 4 Legacy, your kids are grown Heirs running the Kingdom!
+  return p.kids * (hasSeat(p, "hr") ? 100 : 150);
+}
+function heirLegacyMult(p) {
+  if (!p || p.ring !== "cyberwar") return 1;
+  const a = getHeirAssignments(p);
+  const studioBoost = a.studio * 0.12;
+  const baseHeirBoost = Math.min(0.30, Math.max(0, p.kids || 0) * 0.05);
+  return Number((1 + baseHeirBoost + studioBoost).toFixed(2));
+}
+function heirTradeMult(p) {
+  if (!p || p.ring !== "cyberwar") return 1;
+  return 1 + getHeirAssignments(p).trades * 0.15;
+}
+function heirWarBonusIncome(p) {
+  if (!p || p.ring !== "cyberwar") return 0;
+  return getHeirAssignments(p).war * 300;
+}
+function computeLegacyTransition(p) {
+  const heirs = Math.max(0, p.kids || 0);
+  const hasTrust = hasSeat(p, "legal") || hasSeat(p, "bookkeeper");
+  const probateFee = hasTrust ? 0 : Math.round(Math.max(0, p.cash) * 0.15);
+  const heirSquads = heirs > 0 ? heirs * 3 : 2; // Each Heir brings +3 Robot Squads; 0 kids = Community Trust (+2)
+  const discMult = disciplineCatchupMult(p);
+  const legacyPct = Math.round(((1 + Math.min(0.30, heirs * 0.05)) - 1) * 100);
+  return {
+    heirs,
+    hasTrust,
+    probateFee,
+    heirSquads,
+    discMult,
+    legacyPct,
+    heirLabel: heirs > 0 ? heirs + (heirs === 1 ? " Next-Gen Heir" : " Next-Gen Heirs") : "Community Foundation Trust",
+  };
+}
+function stockUnitYield(p) { return Math.round(jobPay(p) * (hasSeat(p, "analyst") ? 0.06 : 0.05) * effectiveStockMult(p)); }
+function rentalUnitYield(p) { return Math.round(jobPay(p) * (hasSeat(p, "marketer") ? 0.07 : 0.05)); }
+function stockIncome(p) { return p.stocks * stockUnitYield(p); }
+function rentalIncome(p) { return p.rentals * rentalUnitYield(p); }
+function businessIncome(p) { return Math.round(p.businesses.reduce((s, b) => s + b.monthly, 0) * heirTradeMult(p)); }
+function robotCrewIncome(p) {
+  const base = p.robotUpgrades.reduce((s, r) => s + r.monthlyBonus, 0);
+  const effMult = neighborhoodDispatchMult(p) * heirTradeMult(p);
+  return Math.round(base * effMult);
+}
+
+function neighborhoodDispatchMult(p) {
+  const distinct = new Set((p.robotUpgrades || []).map((r) => r.trade || r.id)).size;
+  if (distinct >= 6) return 1.35;
+  if (distinct >= 4) return 1.20;
+  if (distinct >= 2) return 1.10;
+  return 1.0;
+}
+
+function getTriTradeStatus(p) {
+  const all = [...(p.businesses || []), ...(p.robotUpgrades || [])];
+  const hasHvac = all.some((x) => /hvac|solar hvac|ac/i.test((x.trade || "") + " " + (x.title || "")));
+  const hasSolar = all.some((x) => /solar|compute/i.test((x.trade || "") + " " + (x.title || "")));
+  const hasRoof = all.some((x) => /roof/i.test((x.trade || "") + " " + (x.title || "")));
+  const count = (hasHvac ? 1 : 0) + (hasSolar ? 1 : 0) + (hasRoof ? 1 : 0);
+  const bonus = count >= 3 ? 800 : count === 2 ? 300 : 0;
+  return { hasHvac, hasSolar, hasRoof, count, bonus };
+}
+
+function affiliateIncome(p, allPlayers = null) {
+  let total = getTriTradeStatus(p).bonus;
+  if (p.isInfluencer && Array.isArray(allPlayers)) {
+    let rivalBiz = 0;
+    for (const other of allPlayers) {
+      if (!other || other.id === p.id) continue;
+      rivalBiz += businessIncome(other) + robotCrewIncome(other);
+    }
+    total += Math.min(1200, Math.round(rivalBiz * 0.10));
+  }
+  return total;
+}
+
+function territoryIncomeForPlayer(p, territories) {
+  if (!territories || p.ring !== "cyberwar") return 0;
+  return territories.filter((t) => t.owner === p.id).reduce((s, t) => s + t.income, 0);
+}
+
+function passiveIncome(p, territories = null, market = null, allPlayers = null) {
+  const raw = stockIncome(p) + portfolioDividendIncome(p, market) + rentalIncome(p) + businessIncome(p) + robotCrewIncome(p) + affiliateIncome(p, allPlayers) + p.cardPassiveBonus + territoryIncomeForPlayer(p, territories) + heirWarBonusIncome(p);
+  const ceoMult = hasSeat(p, "ceo") ? 1.1 : 1;
+  return Math.round(raw * ceoMult * heirLegacyMult(p));
+}
+
+function totalIncome(p, territories = null, market = null, allPlayers = null) {
+  if (p.backToGrindReturn) return jobPay(p);
+  return jobPay(p) + p.partnerPay + passiveIncome(p, territories, market, allPlayers);
+}
+
+function aiCreditRentalCost(p, territories = null) {
+  const fleets = (p.robotUpgrades || []).length;
+  if (fleets === 0) return 0;
+  const raw = fleets * 220; // $220 a month in rented AI compute credits per robot crew
+  const ownedDCs = territories
+    ? territories.filter((t) => t.owner === p.id && ["t_cyber_core", "t_machine_north", "t_machine_mid", "t_machine_south"].includes(t.id)).length
+    : 0;
+  const discount = Math.min(1, ownedDCs * 0.25); // Each of the 4 AI Data Centers cuts credit fees 25%!
+  return Math.round(raw * (1 - discount));
+}
+
+function liabilityLossMult(p) {
+  return p && p.lossMult >= 4 ? 1.4 : 1.0; // Doctors & Dentists face 1.4x liability on negative card hits
+}
+
+function totalExpenses(p, territories = null) {
+  const raw =
+    p.housing + p.carPayment + carInsurance(p) + p.phone + p.living +
+    studentLoanPayment(p) + creditCardPayment(p) + kidsCost(p) +
+    aiCreditRentalCost(p, territories) +
+    p.cardExpenseDelta - p.billsLowered;
+  return Math.max(400, Math.round(raw));
+}
+
+function cashFlow(p, territories = null, market = null, allPlayers = null) { return totalIncome(p, territories, market, allPlayers) - totalExpenses(p, territories); }
+
+function sideJobPayout(p) {
+  const pay = jobPay(p);
+  let amt = Math.round(pay * 0.25);
+  if (pay < 4000) amt = Math.round(amt * 1.25);
+  if (hasSeat(p, "scout")) amt += 150;
+  return amt;
+}
+
+function applyCashDelta(p, delta) {
+  let cash = p.cash + Math.round(delta);
+  let creditCard = p.creditCard;
+  if (cash < 0) {
+    creditCard += Math.abs(cash);
+    cash = 0;
+  }
+  return { ...p, cash, creditCard };
+}
+
+/* ---------- Risk-Style Battle-Die Combat Resolver (Level 4 Cyber War) ---------- */
+function rollBattleDice(count) {
+  return Array.from({ length: count }, () => 1 + Math.floor(Math.random() * 6)).sort((a, b) => b - a);
+}
+
+function resolveCyberBattle(attackerSquads, defenderSquads, defenderShield, attackerHasOps) {
+  const atkCount = Math.min(3, Math.max(1, attackerSquads - 1));
+  const defCount = Math.min(2, Math.max(1, defenderSquads));
+  const atkDice = rollBattleDice(atkCount);
+  const defDice = rollBattleDice(defCount);
+  if (defenderShield && defDice.length > 0) {
+    defDice[0] = Math.min(6, defDice[0] + 1); // Energy shield boosts top defense die
+  }
+  if (attackerHasOps && atkDice.length > 0) {
+    atkDice[0] = Math.min(6, atkDice[0] + 1); // AI Ops boosts top attack die
+  }
+  let atkLost = 0;
+  let defLost = 0;
+  const pairs = Math.min(atkDice.length, defDice.length);
+  for (let i = 0; i < pairs; i++) {
+    if (atkDice[i] > defDice[i]) defLost += 1;
+    else atkLost += 1;
+  }
+  return { atkDice, defDice, atkLost, defLost };
+}
+
+/* ---------- AI-Predicted Battle Bot Arena (Virtual Game Cash, Probability & EV) ---------- */
+const ARENA_BOTS = [
+  { id: "ab_solar", name: "Solar-Lifter Titan", role: "Heavy Roof Gladiator", power: 86, armor: 88, speed: 62 },
+  { id: "ab_cybercab", name: "Teslara Cyber-Brawler", role: "Hover-Lane Striker", power: 82, armor: 76, speed: 91 },
+  { id: "ab_hvac", name: "Cryo-HVAC Crusher", role: "Peak-Load Behemoth", power: 79, armor: 85, speed: 70 },
+  { id: "ab_roof", name: "Shingle-Hammer Mk4", role: "Thunder-Hammer Bot", power: 84, armor: 80, speed: 68 },
+  { id: "ab_drone", name: "Solar-Spray Viper", role: "Neon Arena Assassin", power: 75, armor: 64, speed: 96 },
+  { id: "ab_compute", name: "PowrGrid Overlord", role: "Edge AI Colosseum King", power: 90, armor: 82, speed: 74 },
+];
+
+const LEVEL5_NEON_TOWERS = [
+  { id: "l5_homestead", title: "3D-Printed Solar-AC Air-to-Water Homestead", cost: 4500, monthly: 1850, squads: 4, desc: "3D-printed off-grid home with solar panels, batteries, heat-pump hot water tank, atmospheric air-to-water generator, and monthly crop credits!" },
+  { id: "l5_district", title: "Hydro-Crop District & Water Co-Op", cost: 5600, monthly: 2150, squads: 4, desc: "District farming microgrid earning survival crop & clean-water tribute credits when AI data centers strain regional water supplies." },
+  { id: "l5_skyway", title: "Neon Skyway High-Rise", cost: 6500, monthly: 2400, squads: 4, desc: "Multi-tiered futuristic megatower with flying-cab sky docks and solar glass facades." },
+  { id: "l5_marsdome", title: "Red-Frontier Bio-Dome", cost: 7800, monthly: 2950, squads: 5, desc: "Pressurized off-world style solar-HVAC colony dome powered by closed-loop AI compute." },
+  { id: "l5_colosseum", title: "Cyber Colosseum VIP Suite", cost: 9200, monthly: 3600, squads: 6, desc: "Owns arena broadcast rights & holographic ad rings across the Level 5 Gladiator Pit." },
+  { id: "l5_arcology", title: "Orbital Compute Arcology", cost: 11500, monthly: 4500, squads: 8, desc: "Vertical neon megacity tower combining autonomous factories, robot maids, and quantum compute." },
+];
+
+/* ---------- Level 5 AI Movie Studio & 3-Act Script Pitch ---------- */
+const MOVIE_PITCH_OPTIONS = {
+  protagonists: [
+    { id: "solar_rebel", label: "Rogue Solar-HVAC Founder", score: 30 },
+    { id: "bot_gladiator", label: "Self-Aware Chrome Gladiator Bot", score: 28 },
+    { id: "debt_doc", label: "Debt-Free Cyber Surgeon", score: 25 },
+  ],
+  antagonists: [
+    { id: "ai_monopoly", label: "Central Corporate AI Megacorp", score: 32 },
+    { id: "grid_cartel", label: "Peak-Demand Utility Cartel", score: 28 },
+    { id: "rogue_swarm", label: "Rogue Drone Overlord", score: 26 },
+  ],
+  directors: [
+    { id: "neon_auteur", label: "Neon Cyberpunk Visionary (Director + Producer)", score: 26 },
+    { id: "action_titan", label: "Colosseum Action Showrunner (Director + Talent Agent)", score: 24 },
+    { id: "ai_indie", label: "Lean AI Indie Studio Crew (Lower Budget, High Margin)", score: 22 },
+  ],
+  acts: [
+    { id: "act_heist", label: "Act 1–3: Data Center Heist → Colosseum Trial → Grid Liberation", score: 20 },
+    { id: "act_uprising", label: "Act 1–3: Job Automation → Trade Bot Army → Orbital Showdown", score: 22 },
+    { id: "act_thriller", label: "Act 1–3: Memory Glitch → Flying-Cab Chase → AI Core Takeover", score: 19 },
+  ],
+};
+
+function evaluateMoviePitch(pick) {
+  const pro = MOVIE_PITCH_OPTIONS.protagonists.find((x) => x.id === pick.protagonist) || MOVIE_PITCH_OPTIONS.protagonists[0];
+  const ant = MOVIE_PITCH_OPTIONS.antagonists.find((x) => x.id === pick.antagonist) || MOVIE_PITCH_OPTIONS.antagonists[0];
+  const dir = MOVIE_PITCH_OPTIONS.directors.find((x) => x.id === pick.director) || MOVIE_PITCH_OPTIONS.directors[0];
+  const act = MOVIE_PITCH_OPTIONS.acts.find((x) => x.id === pick.act) || MOVIE_PITCH_OPTIONS.acts[0];
+  const raw = Math.min(99, Math.max(55, pro.score + ant.score + dir.score + act.score - 8 + Math.floor(Math.random() * 14)));
+  const openingBonus = raw >= 88 ? 4200 : raw >= 76 ? 2600 : 1200;
+  const monthlyRoyalty = raw >= 88 ? 1450 : raw >= 76 ? 950 : 500;
+  const verdict = raw >= 88 ? "BLOCKBUSTER HIT!" : raw >= 76 ? "CERTIFIED FRESH STREAMING HIT!" : "CULT SCI-FI SLEEPER!";
+  return {
+    rating: raw,
+    openingBonus,
+    monthlyRoyalty,
+    verdict,
+    title: pro.label.split(" ").slice(-2).join(" ") + " vs " + ant.label.split(" ").slice(-2).join(" "),
+    summary: "AI Studio Rating: " + raw + "/100 — " + verdict + " Opening weekend adds " + money(openingBonus) + " to cash + " + money(monthlyRoyalty) + " a month in streaming royalties!",
+  };
+}
+
+function createArenaMatchup() {
+  const pair = shuffle(ARENA_BOTS).slice(0, 2);
+  const score = (b) => b.power * 0.45 + b.armor * 0.3 + b.speed * 0.25 + (Math.random() * 8 - 4);
+  const s0 = score(pair[0]);
+  const s1 = score(pair[1]);
+  const prob0 = Math.max(0.28, Math.min(0.72, 0.5 + (s0 - s1) / 45));
+  const prob1 = 1 - prob0;
+  return {
+    bots: [
+      { ...pair[0], aiProb: Math.round(prob0 * 100), mult: Number((0.96 / prob0).toFixed(2)) },
+      { ...pair[1], aiProb: Math.round(prob1 * 100), mult: Number((0.96 / prob1).toFixed(2)) },
+    ],
+    result: null,
+  };
+}
+
+function runArenaBout(matchup, pickIdx, stake) {
+  const b0 = matchup.bots[0], b1 = matchup.bots[1];
+  const roll0 = b0.power * 0.4 + b0.armor * 0.3 + b0.speed * 0.3 + Math.random() * 36;
+  const roll1 = b1.power * 0.4 + b1.armor * 0.3 + b1.speed * 0.3 + Math.random() * 36;
+  const winIdx = roll0 >= roll1 ? 0 : 1;
+  const winner = matchup.bots[winIdx];
+  const loser = matchup.bots[1 - winIdx];
+  const won = pickIdx === winIdx;
+  const payout = won ? Math.round(stake * winner.mult) : 0;
+  const netDelta = payout - stake;
+  return {
+    winIdx,
+    won,
+    payout,
+    netDelta,
+    summary: winner.name + " overpowered " + loser.name + " in Round 3! " + (won ? "Your pick won " + money(payout) + " (net gain " + money(netDelta) + ")!" : "Tough break — lost " + money(stake) + " virtual stake."),
+  };
+}
+
+/* ---------- Auditor Math Check (#280) ---------- */
+function checkAuditMath(starting, delta, answer) {
+  const expected = Math.round(starting + delta);
+  const parsed = Number(String(answer).replace(/[$,\s]/g, ""));
+  if (!Number.isFinite(parsed) || String(answer).trim() === "") {
+    return { correct: false, expected, summary: "Enter a whole dollar number. Expected " + money(expected) + "." };
+  }
+  const rounded = Math.round(parsed);
+  if (rounded === expected) {
+    return { correct: true, expected, summary: "Auditor approved: " + money(expected) + " is exact." };
+  }
+  return {
+    correct: false,
+    expected,
+    summary: "Not quite — you entered " + money(rounded) + ". Try again! (Hint: " + money(starting) + (delta >= 0 ? " plus " : " minus ") + money(Math.abs(delta)) + ")",
+  };
+}
+
+/* ---------- Cash-Flow Overlay Calculator ---------- */
+function spaceOverlayInfo(p, space) {
+  const pay = jobPay(p);
+  const exp = totalExpenses(p);
+  const cf = cashFlow(p);
+  switch (space.kind) {
+    case "start_payday":
+    case "payday":
+      return { color: "green", badge: money(cf), detail: "Payday adds " + money(cf) + " to cash" };
+    case "side_job":
+      return { color: "green", badge: money(sideJobPayout(p)), detail: "Side job adds " + money(sideJobPayout(p)) + " to cash" };
+    case "lower_bill":
+      return { color: "green", badge: "Save $125", detail: "Cuts $125 a month off bills" };
+    case "bill":
+      return { color: "red", badge: "-" + money(Math.round(exp * 0.25)), detail: "Surprise bill takes " + money(Math.round(exp * 0.25)) };
+    case "robot_chaos":
+      return { color: "red", badge: hasSeat(p, "ops") ? "Half Chaos" : "Chaos", detail: "Robot Chaos deck (AI Ops halves cost)" };
+    case "tax":
+      return { color: "yellow", badge: "-" + money(Math.round(pay * 0.1)), detail: "Tax Day takes " + money(Math.round(pay * 0.1)) };
+    case "audit": {
+      const pen = Math.round(pay * 0.2);
+      const shield = hasSeat(p, "bookkeeper") && !p.auditShieldUsed[p.ring];
+      return { color: "yellow", badge: shield ? "Shielded" : "Risk " + money(pen), detail: shield ? "AI Bookkeeper shields 1 audit" : "Roll 1 to 3 pays " + money(pen) };
+    }
+    case "stock":
+      return { color: "purple", badge: money(stockUnitYield(p)) + " ea", detail: "Costs " + money(pay) + " · earns " + money(stockUnitYield(p)) + " a month" };
+    case "rental":
+      return { color: "purple", badge: money(rentalUnitYield(p)) + " ea", detail: "Costs " + money(pay) + " · earns " + money(rentalUnitYield(p)) + " a month" };
+    case "business":
+      return { color: "purple", badge: "Biz / Bot", detail: "Business Deal or Robot Crew upgrade" };
+    case "deal_desk":
+      return { color: "purple", badge: hasSeat(p, "deal_desk") ? "15% Off" : "Big Deal", detail: "Outer Deal Desk acquisition" };
+    case "life":
+    default:
+      return { color: "blue", badge: "Roll 1-6", detail: "1-3 tough · 4-5 good · 6 free stock" };
+  }
+}
+
+/* ---------- 360-Card Deck Manager ---------- */
+function shuffle(arr) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function createDeckQueues(rawDecks) {
+  const lifeGrindGood = [], lifeGrindBad = [], lifeSubGood = [], lifeSubBad = [];
+  for (const c of rawDecks.life) {
+    const isBad = (c.cash < 0 || c.monthly < 0) && !c.keep;
+    if (c.ring === "grind") (isBad ? lifeGrindBad : lifeGrindGood).push(c);
+    else (isBad ? lifeSubBad : lifeSubGood).push(c);
+  }
+  return {
+    lifeGrindGood: shuffle(lifeGrindGood),
+    lifeGrindBad: shuffle(lifeGrindBad),
+    lifeSubGood: shuffle(lifeSubGood),
+    lifeSubBad: shuffle(lifeSubBad),
+    bizSub: shuffle(rawDecks.business.filter((c) => c.ring === "suburbia")),
+    bizCorp: shuffle(rawDecks.business.filter((c) => c.ring === "robot")),
+    robot: shuffle([...rawDecks.robot]),
+    discards: { lifeGrindGood: [], lifeGrindBad: [], lifeSubGood: [], lifeSubBad: [], bizSub: [], bizCorp: [], robot: [] },
+  };
+}
+
+function drawFromDeck(decks, key) {
+  let pile = [...decks[key]];
+  let discard = [...decks.discards[key]];
+  if (pile.length === 0 && discard.length > 0) {
+    pile = shuffle(discard);
+    discard = [];
+  }
+  const card = pile.shift();
+  if (card) discard.push(card);
+  return { card, decks: { ...decks, [key]: pile, discards: { ...decks.discards, [key]: discard } } };
+}
+
+/* ---------- Trade Valuation & Bot Negotiation ---------- */
+function bundleValue(owner, bundle) {
+  let val = bundle.cash || 0;
+  val += (bundle.stocks || 0) * stockUnitYield(owner) * 12;
+  val += (bundle.rentals || 0) * rentalUnitYield(owner) * 12;
+  val += (bundle.keptCardIds || []).length * 250;
+  return Math.round(val);
+}
+
+function evaluateTradeForBot(fromPlayer, toBot, offer) {
+  const botGets = bundleValue(fromPlayer, offer.give);
+  const botGives = bundleValue(toBot, offer.get);
+  if (botGets >= botGives) return { decision: "accept", message: toBot.name + " says: Fair deal! Accepted." };
+  const gap = Math.max(100, Math.ceil((botGives - botGets) / 50) * 50);
+  if (fromPlayer.cash >= (offer.give.cash || 0) + gap) {
+    return { decision: "counter", counterCash: (offer.give.cash || 0) + gap, message: toBot.name + " counters: Add " + money(gap) + " cash and it is a deal." };
+  }
+  return { decision: "decline", message: toBot.name + " declines: Offer is short by about " + money(gap) + "." };
+}
+
+/* ---------- Player Creation & Initialization ---------- */
+function makePlayer(idx, name, rival, avatarId, job, mode) {
+  const startRing =
+    mode === "sandbox-suburban" ? "suburban" :
+    mode === "sandbox-corporate" ? "corporate" :
+    mode === "sandbox-cyberwar" ? "cyberwar" : "grind";
+  const married = startRing !== "grind";
+  const starterSeats =
+    startRing === "suburban" ? ["analyst", "bookkeeper", "scout"] :
+    startRing === "corporate" ? ["analyst", "bookkeeper", "scout", "marketer", "hr", "legal"] :
+    startRing === "cyberwar" ? OFFICE_SEATS.map((s) => s.id) : [];
+  const startLaps = startRing === "suburban" ? 3 : startRing === "corporate" ? 6 : startRing === "cyberwar" ? 9 : 0;
+
+  return {
+    id: "p" + idx,
+    name: name.trim() || "Player " + (idx + 1),
+    rival: !!rival,
+    avatarId,
+    jobId: job.id,
+    jobTitle: job.title,
+    aiRisk: !!job.aiRisk,
+    aiDisrupted: false,
+    debtFreeStockBonus: job.debtFreeStockBonus || 0,
+    baseStockMult: job.baseStockMult || 1,
+    extraCardDraw: !!job.extraCardDraw,
+    isInfluencer: !!job.isInfluencer,
+    perkLabel: job.perkLabel || "",
+    autoInvest: false,
+    lossMult: job.lossMult,
+    ring: startRing,
+    pos: 0,
+    ringLaps: 0,
+    totalLaps: startLaps,
+    married,
+    partnerPay: married ? 2500 : 0,
+    baseSalary: job.takeHome,
+    cash: startRing === "cyberwar" ? 14000 : startRing === "corporate" ? 8500 : startRing === "suburban" ? 4500 : 2000,
+    housing: job.rent + (married ? 400 : 0),
+    carPayment: job.car,
+    accidents: 0,
+    phone: job.phone,
+    living: job.living,
+    studentLoan: job.debt,
+    creditCard: job.creditCard,
+    kids: 0,
+    billsLowered: 0,
+    cardExpenseDelta: 0,
+    cardPassiveBonus: 0,
+    stocks: startRing === "corporate" || startRing === "cyberwar" ? 2 : 0,
+    portfolio: {},
+    rentals: startRing === "corporate" || startRing === "cyberwar" ? 2 : 0,
+    businesses: startRing === "corporate" || startRing === "cyberwar"
+      ? [{ id: "seed_biz_" + idx, title: "Solar Install Co.", monthly: 1200, ring: "suburban", trade: "Solar" }]
+      : [],
+    robotUpgrades: startRing === "cyberwar"
+      ? [
+          { id: "bot_solar", title: "Solar Panel Lifter Bots", monthlyBonus: 950, trade: "Solar" },
+          { id: "bot_painter", title: "Robot Painter Crew", monthlyBonus: 650, trade: "Painting" },
+        ]
+      : [],
+    warSquadsReserve: startRing === "cyberwar" ? 5 : startRing === "corporate" ? 2 : 0,
+    keptCards: [],
+    seats: starterSeats,
+    auditShieldUsed: { grind: false, suburban: false, corporate: false, cyberwar: false },
+    buyoutUsed: { grind: false, suburban: false, corporate: false, cyberwar: false },
+    backToGrindReturn: null,
+  };
+}
+
+function createInitialTerritories(players) {
+  // Fair territory distribution for 1 to 6 players (no p0 3-territory snowball or p4/p5 0-territory lockout!)
+  const starterSlots = ["t_solar_west", "t_dome_north", "t_trade_hub", "t_north_gate", "t_airbnb", "t_skyline"];
+  const assigned = {};
+  players.forEach((p, idx) => {
+    if (starterSlots[idx]) assigned[starterSlots[idx]] = p.id;
+  });
+  return CYBER_TERRITORIES_TEMPLATE.map((t) => {
+    const owner = assigned[t.id] || "machine";
+    const squads = owner === "machine" ? t.squads : 4;
+    const shield = owner === "machine" ? t.shield : false;
+    return { ...t, owner, squads, shield };
+  });
+}
+
+function unlockSeatForLap(p, ring, lapNumber) {
+  const seat = OFFICE_SEATS.find((s) => s.ring === ring && s.lap === lapNumber);
+  if (!seat || p.seats.includes(seat.id)) return { seats: p.seats, unlocked: null };
+  return { seats: [...p.seats, seat.id], unlocked: seat };
+}
+
+function checkWinner(players, mode, territories, market = null) {
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    if (mode === "sandbox-cyberwar" || p.ring === "cyberwar") {
+      const owned = territories.filter((t) => t.owner === p.id).length;
+      const citadelHeld = territories.find((t) => t.id === "t_machine_mid")?.owner === p.id;
+      if ((owned >= 6 || citadelHeld) && passiveIncome(p, territories, market, players) >= totalExpenses(p, territories)) {
+        return i;
+      }
+    } else if (mode !== "full" && passiveIncome(p, territories, market, players) >= totalExpenses(p, territories)) {
+      return i;
+    }
+  }
+  return null;
+}
+
+/* ---------- AI Coach Tip Generator ---------- */
+function generateAiCoachTip(p, territories, market = null) {
+  const pass = passiveIncome(p, territories, market);
+  const exp = totalExpenses(p, territories);
+  const gap = Math.max(0, exp - pass);
+  const tips = [];
+
+  if (p.creditCard > 1000) {
+    tips.push("Pay down your " + money(p.creditCard) + " credit card balance first — it costs " + money(creditCardPayment(p)) + " a month.");
+  }
+  if (p.ring === "grind") {
+    tips.push("Level 1 (The Grind): Study the Past 6-Month Market Report & 3 Chart Signals in the S&P 500 + Tech Stocks hub, complete 3 laps for 25% raises, and Get Married to enter Level 2.");
+  } else if (p.ring === "suburban") {
+    tips.push("Level 2 (Business Owner): Launch Solar-Powered AC ($8k Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
+  } else if (p.ring === "corporate") {
+    tips.push("Level 3 (Robot Empire): Market reports shift into Futuristic AI Forecasts! Deploy Window Bots, Solar Spray Drones, Robot Maids, Teslara Cybercabs, and Automated Factory Logistics to build your Level 4 army.");
+  } else {
+    const owned = territories.filter((t) => t.owner === p.id).length;
+    tips.push("Level 4 (Cyber War): You control " + owned + " of 10 territories. Deploy squads, activate Cyber Shields, and capture the Central Corporate AI HQ to win!");
+  }
+  tips.push("Goal tracker: Passive income is " + money(pass) + " of " + money(exp) + " expenses (remaining gap: " + money(gap) + " a month).");
+  return tips;
+}
+
+/* ---------- Save Validator ---------- */
+function isValidSave(v) {
+  if (!v || typeof v !== "object") return false;
+  if (!Array.isArray(v.players) || v.players.length < 1 || v.players.length > 6) return false;
+  if (!Number.isInteger(v.turn) || v.turn < 0 || v.turn >= v.players.length) return false;
+  if (!v.decks || !Array.isArray(v.decks.robot)) return false;
+  return v.players.every((p) => (
+    p && typeof p.name === "string" &&
+    (p.ring === "cyberwar" || !!RING_SPACES[p.ring]) &&
+    Number.isFinite(p.cash) && Number.isFinite(p.baseSalary) &&
+    Array.isArray(p.keptCards) && p.keptCards.length <= MAX_KEPT_CARDS &&
+    Array.isArray(p.robotUpgrades)
+  ));
+}
+
+function saveGame(state) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); return true; } catch { return false; }
+}
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return isValidSave(parsed) ? parsed : null;
+  } catch { return null; }
+}
+function clearGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+}
