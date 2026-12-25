@@ -175,17 +175,16 @@ function renderBoardActionPopup() {
     const kindIcons = {
       start_payday: "💰", payday: "💵", side_job: "⚡", lower_bill: "📉", life: "🃏",
       tax: "🏛", audit: "🔍", bill: "🧾", stock: "📈", rental: "🏠", business: "🏢",
-      deal_desk: "💎", robot_chaos: "🤖", marry: "💍", ai_disruption: "⚡", runaway_bot: "🛡",
+      deal_desk: "💎", robot_chaos: "🤖", family: "👶", marry: "💍", ai_disruption: "⚡", runaway_bot: "🛡",
     };
     const icon = kindIcons[pr.kind] || "🎲";
-    const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Rental House / Duplex (7.0% APR Mortgage)" : pr.kind === "stock" ? "📈 Stock Share (Passive Dividend Yield)" : pr.kind === "tax" ? "🏛 Tax Day — W-2 vs. Asset Write-Offs" : sp.name);
+    const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Rental House / Duplex (7.0% APR Mortgage)" : pr.kind === "stock" ? "📈 Stock Share (Passive Dividend Yield)" : pr.kind === "tax" ? "🏛 Tax Day — Write-Offs & Depreciation" : pr.kind === "family" ? "👶 Family Milestone · Welcome a Child!" : sp.name);
     const incMo = totalIncome(active, app.territories, app.market, app.players);
     const expMo = totalExpenses(active);
     const netMo = incMo - expMo;
-    const ccAprNote = active.creditCard > 0 ? ` · CC ${money(active.creditCard)} @ 24% APR` : "";
-    const debtAprNote = active.debt > 0 ? ` · Loans ${money(active.debt)} @ 6.5% APR` : "";
-    const econLine = `Income ${money(incMo)}/mo − Expenses ${money(expMo)}/mo = NET ${netMo >= 0 ? "+" : ""}${money(netMo)}/mo${ccAprNote}${debtAprNote}`;
-    const cardText = card ? card.text : (pr.kind === "tax" ? "W-2 job pay gets taxed first; owning Solar-AC, $8k Heat Pumps, AI Nodes & Rentals unlocks depreciation write-offs (est., ask a CPA)." : ov.detail);
+    const eq = propertyEquity(active, app.market);
+    const econLine = `IN: +${money(incMo)}/mo · OUT: -${money(expMo)}/mo · NET: ${netMo >= 0 ? "+" : ""}${money(netMo)}/mo · Equity: ${money(eq.netWorth)}`;
+    const cardText = card ? card.text : (pr.kind === "tax" ? "W-2 pay gets taxed first; computers, >6,000 lb work trucks, Solar-AC ($8k rebates), AI Nodes & rentals unlock Sec. 179/depreciation write-offs (est., ask a CPA)." : pr.kind === "family" ? "Food +$100/mo & childcare today — and in Level 4 your child grows up into a +1 Heir Multiplier with $0 monthly bills!" : ov.detail);
     const badgeColor = (pr.kind === "bill" || pr.kind === "tax" || pr.kind === "audit" || pr.kind === "robot_chaos" || pr.kind === "runaway_bot") ? "rgba(185,28,28,0.85)" : "rgba(21,128,61,0.85)";
     const badgeLabel = card && card.cost ? `Cost ${money(card.cost)}${card.monthly ? " → +" + money(card.monthly) + "/mo" : ""}`
       : card && card.cash ? (card.cash > 0 ? "+" + money(card.cash) : money(card.cash))
@@ -711,13 +710,29 @@ function applySpaceAction(choice) {
   }
 
   if (pr.kind === "tax") {
-    const tax = Math.round(jobPay(p) * 0.1);
+    const rawTax = Math.round(jobPay(p) * 0.1);
+    const wo = taxWriteOffSummary(p);
+    const saved = Math.round(rawTax * wo.reductionPct);
+    const tax = Math.max(100, rawTax - saved);
     runWithOptionalAudit(-tax, "Tax Day", () => {
       app.players[app.turn] = applyCashDelta(app.players[app.turn], -tax);
-      addLog(p.name + " paid Tax Day: takes " + money(tax) + " from cash.");
+      addLog(p.name + " paid Tax Day: " + money(tax) + (saved > 0 ? " (saved " + money(saved) + " via Sec. 179/depreciation write-offs!)" : " (W-2 rate — buy assets/trucks/computers for write-offs!)"));
       app.prompt = null;
       checkForWinAndRender();
     });
+    return;
+  }
+
+  if (pr.kind === "family") {
+    if (p.kids < 4) {
+      app.players[app.turn] = { ...p, kids: p.kids + 1 };
+      addLog("👶 " + p.name + " welcomed child #" + (p.kids + 1) + "! Food +$100/mo & childcare now — grows into a Level 4 Heir Multiplier!");
+    } else {
+      app.players[app.turn] = applyCashDelta(p, 400);
+      addLog("👨‍👩‍👧‍👦 " + p.name + " received a $400 Family Tax Credit!");
+    }
+    app.prompt = null;
+    checkForWinAndRender();
     return;
   }
 
@@ -1183,23 +1198,25 @@ function buyoutLap() {
   checkForWinAndRender();
 }
 
-function payCreditCard(amount) {
-  const p = app.players[app.turn];
+function payCreditCard(amount, playerIdx = app.turn) {
+  const p = app.players[playerIdx];
+  if (!p) return;
   const pay = Math.min(amount, p.cash, p.creditCard);
   if (pay <= 0) return;
-  app.players[app.turn] = { ...p, cash: p.cash - pay, creditCard: p.creditCard - pay };
-  addLog(p.name + " paid " + money(pay) + " toward their credit card balance.");
+  app.players[playerIdx] = { ...p, cash: p.cash - pay, creditCard: p.creditCard - pay };
+  addLog("💳 " + p.name + " paid " + money(pay) + " toward their 24% APR credit card (remaining: " + money(p.creditCard - pay) + ")!");
   checkForWinAndRender();
 }
 
-function payStudentLoan(amount) {
-  const p = app.players[app.turn];
+function payStudentLoan(amount, playerIdx = app.turn) {
+  const p = app.players[playerIdx];
+  if (!p) return;
   const pay = Math.min(amount, p.cash, p.studentLoan);
   if (pay <= 0) return;
   const rem = p.studentLoan - pay;
-  app.players[app.turn] = { ...p, cash: p.cash - pay, studentLoan: rem };
+  app.players[playerIdx] = { ...p, cash: p.cash - pay, studentLoan: rem };
   const unlockMsg = rem === 0 && p.debtFreeStockBonus > 0 ? " 🎓 DEBT FREE! Unlocked permanent 1.2x Discipline Stock Multiplier (+20%)!" : "";
-  addLog(p.name + " paid " + money(pay) + " toward student loans (remaining: " + money(rem) + ")." + unlockMsg);
+  addLog("🎓 " + p.name + " paid " + money(pay) + " toward student loans (remaining: " + money(rem) + ")." + unlockMsg);
   checkForWinAndRender();
 }
 
@@ -1461,7 +1478,7 @@ function renderIllustratedBoard() {
   const spaceShortIcons = {
     start_payday: "💰Start", payday: "💵Pay", side_job: "⚡Job", lower_bill: "📉Save",
     life: "🃏Life", tax: "🏛Tax", audit: "🔍Aud", bill: "🧾Bill",
-    stock: "📈Stk", rental: "🏠Rent", business: "🏢Biz", deal_desk: "💎Deal", robot_chaos: "🤖Bot",
+    stock: "📈Stk", rental: "🏠Rent", business: "🏢Biz", deal_desk: "💎Deal", robot_chaos: "🤖AI", family: "👶Kid",
   };
   let nodesSvg = [];
   for (const rId of ["grind", "suburban", "corporate"]) {
@@ -1485,33 +1502,6 @@ function renderIllustratedBoard() {
       }
     });
   }
-
-  // Always show crisp, compact Level 4 Risk Territory Takeover spaces around the outer border (click any territory to open full Risk map!)
-  const l4Spots = [
-    { id: "t_solar_west", x: 295, y: 65, label: "Solar Valley" },
-    { id: "t_airbnb", x: 88, y: 260, label: "Airbnb Pods" },
-    { id: "t_dome_north", x: 705, y: 65, label: "Solar Ridge" },
-    { id: "t_machine_north", x: 912, y: 95, label: "Machine HQ" },
-    { id: "t_skyline", x: 922, y: 410, label: "Trade Coast" },
-    { id: "t_machine_mid", x: 908, y: 905, label: "Iron Citadel" },
-    { id: "t_cyber_core", x: 675, y: 938, label: "Cyber Grid" },
-    { id: "t_trade_hub", x: 315, y: 938, label: "Bot Foundry" },
-    { id: "t_machine_south", x: 92, y: 905, label: "Rogue Bots" },
-    { id: "t_north_gate", x: 88, y: 695, label: "Off-Grid Hub" },
-  ];
-  l4Spots.forEach((spot) => {
-    const t = app.territories.find((x) => x.id === spot.id);
-    if (!t) return;
-    const fill = t.owner === "machine" ? "#dc2626" : (t.owner === "p0" ? "#0284c7" : "#16a34a");
-    nodesSvg.push(`
-      <g class="territory-node" data-terr-jump="${t.id}" transform="translate(${spot.x}, ${spot.y})">
-        <title>LEVEL 4 RISK TERRITORY · ${esc(t.name)} (${t.squads} Squads, ${money(t.income)}/mo) — Click to Battle &amp; Capture</title>
-        <rect x="-44" y="-15" width="88" height="30" rx="15" fill="rgba(6,16,31,0.9)" stroke="${fill}" stroke-width="2.2"/>
-        <text x="0" y="-1" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">⚔ ${t.squads} · Risk</text>
-        <text x="0" y="10" text-anchor="middle" fill="#fde68a" font-size="7.8" font-weight="700">${esc(spot.label)}</text>
-      </g>
-    `);
-  });
 
   // Player tokens (Chrome Robot + Avatar ring markers)
   app.players.forEach((pl, idx) => {
@@ -1571,7 +1561,7 @@ function renderIllustratedBoard() {
         <span class="zoom-badge">${app.zoomedIn ? "🔍 Zoomed into " + esc(RING_SPACES[active.ring]?.[active.pos]?.name || "Sector") : "🗺 Sharp 4-Level Map · Active Ring Labeled"}</span>
         <div style="display:flex;gap:6px;">
           <button id="btn-toggle-zoom-cam" class="btn btn-sm btn-primary">${app.zoomedIn ? "🔍 Zoom Out Full Map" : "🔍 Zoom to My Piece"}</button>
-          <button id="btn-open-cyberwar" class="btn btn-sm btn-cyan">⚔ Level 4 Cyber War</button>
+          <button id="btn-open-cyberwar" class="btn btn-sm btn-cyan">🌟 Level 4 Family Legacy</button>
         </div>
       </div>
     </div>
@@ -1732,7 +1722,7 @@ function renderCyberWarBoard() {
   return `
     <div>
       <div class="cyberwar-stage">
-        <img src="art/level4-cyber-war.jpg" alt="Level 4 Cyber War Risk-Style Territory Map" class="cyberwar-bg"/>
+        <img src="art/level4-cyber-war.jpg" alt="Level 4 Family Legacy Community Expansion Map" class="cyberwar-bg"/>
         <svg class="cyberwar-svg" viewBox="0 0 1000 625">
           ${linesSvg.join("")}
           ${nodesSvg.join("")}
@@ -1742,7 +1732,7 @@ function renderCyberWarBoard() {
       <div class="cyberwar-hud">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
-            <strong style="color:#7dd3fc;">⚔ Level 4: Empire vs The Machine (Risk-Style Cyber War)</strong>
+            <strong style="color:#7dd3fc;">🌟 Level 4: Family Legacy &amp; Community Hub Expansion</strong>
             <div style="font-size:0.78rem;color:var(--text-muted);">
               ${esc(p.name)} controls <strong>${myCount}/10</strong> territories · The Machine holds <strong>${machineCount}</strong> · Robot Squad Reserve: <strong>${p.warSquadsReserve}</strong>
             </div>
@@ -1822,7 +1812,7 @@ function renderLandingPanel() {
           ${p.rival
             ? "AI rival is making its move..."
             : (p.ring === "cyberwar"
-                ? "Collect your Level 4 Cyber War income & Robot Squad reinforcements, then deploy and attack on the Risk map!"
+                ? "Collect your Level 4 Family Legacy income & AI Builder Teams, then deploy and expand community hubs on the map!"
                 : (app.phase === "moving" ? "Hopping space by space around the ring..." : "Throw the die to move (board zooms into your landing spot!), launch a Trade Company, or upgrade Robot Crews."))}
         </div>
 
@@ -1861,7 +1851,7 @@ function renderLandingPanel() {
     return `
       <section class="panel landing-panel" aria-label="Turn Complete Panel">
         <div class="landing-header">
-          <strong style="color:var(--gold-soft);">${p.ring === "cyberwar" ? "⚔ Command Your Cyber War Turn" : "Action Complete"}</strong>
+          <strong style="color:var(--gold-soft);">${p.ring === "cyberwar" ? "🌟 Lead Your Family Legacy Expansion" : "Action Complete"}</strong>
           <span class="pill">${esc(p.name)}</span>
         </div>
         <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">${p.ring === "cyberwar" ? "Deploy squads, activate Cyber Shields, and attack adjacent territories on the map, then click End Turn." : "Everything for this turn is settled. Ready to pass the die?"}</p>
@@ -1962,19 +1952,29 @@ function renderLandingPanel() {
     bodyHtml = `<img src="art/robots-solar-hvac.jpg" alt="Helper robots completing a side job" class="card-art-banner"/><h3 class="card-title">Helper Bot Side Job</h3><p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Your chrome trade helper bots knocked out a paid neighborhood job!</p><div class="card-money">Adds ${money(amt)} to your cash (est.)</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-primary" ${p.rival ? "disabled" : ""}>Collect ${money(amt)}</button>`;
   } else if (pr.kind === "tax") {
-    const tax = Math.round(jobPay(p) * 0.1);
-    const assetCount = p.businesses.length + p.rentals;
-    const estWriteOff = Math.round(assetCount * 220);
+    const rawTax = Math.round(jobPay(p) * 0.1);
+    const wo = taxWriteOffSummary(p);
+    const saved = Math.round(rawTax * wo.reductionPct);
+    const tax = Math.max(100, rawTax - saved);
     bodyHtml = `
       <img src="art/ai-disruption-ledger.jpg" alt="Tax Day Economics Lesson" class="card-art-banner"/>
-      <h3 class="card-title">🏛 Tax Day — Real Economics Lesson</h3>
-      <div style="background:rgba(6,16,31,0.75);border:1px solid var(--border-gold);border-radius:10px;padding:9px 11px;font-size:0.79rem;display:grid;gap:4px;">
-        <div><strong>Monthly W-2 Job Pay:</strong> ${money(jobPay(p))}/mo · <strong>Expenses:</strong> -${money(totalExpenses(p))}/mo · <strong>NET Cash Flow:</strong> ${money(cashFlow(p, app.territories, app.market, app.players))}/mo</div>
-        <div style="color:#fca5a5;"><strong>W-2 Tax Reality:</strong> Employees pay taxes <em>before</em> spending. Today's 10% bill = <strong>${money(tax)}</strong>.</div>
-        <div style="color:#86efac;"><strong>How Owners Legally Lower Taxes (Est. — Ask a CPA):</strong> Owning <strong>Solar-Powered AC ($8k heat-pump rebates), AI Nodes + Solar Batteries, Business Equipment (Sec. 179 / Bonus Depreciation), &amp; Rental Houses</strong> creates real write-offs! Your current assets (${assetCount}): ~${money(estWriteOff)}/mo illustrative shelter.</div>
+      <h3 class="card-title">🏛 Tax Day — Write-Offs &amp; Depreciation</h3>
+      <div style="background:rgba(6,16,31,0.78);border:1px solid var(--border-gold);border-radius:10px;padding:9px 11px;font-size:0.78rem;display:grid;gap:5px;">
+        <div><strong>IN:</strong> ${money(totalIncome(p, app.territories, app.market, app.players))}/mo · <strong>OUT:</strong> -${money(totalExpenses(p))}/mo · <strong>Base Tax (10%):</strong> ${money(rawTax)}</div>
+        ${wo.items.length ? `
+          <div style="color:#86efac;font-weight:700;">✅ Your Itemized Business Write-Offs (${money(wo.totalWriteOff)} est. — saves ${money(saved)} today!):</div>
+          ${wo.items.map((it) => `<div style="display:flex;justify-content:space-between;color:#e2e8f0;"><span>${it.icon} ${esc(it.label)}</span><strong>${money(it.amount)}</strong></div>`).join("")}
+        ` : `<div style="color:#fca5a5;"><strong>W-2 Only (Zero Write-Offs Yet):</strong> Buy a Business, Work Computer, Heavy Work Truck (&gt;6,000 lbs Sec. 179), Solar-AC ($8k rebate), or Rental to unlock real tax depreciation!</div>`}
+        <div style="font-size:0.71rem;color:var(--text-muted);">Educational tax model only — always consult a licensed CPA in real life.</div>
       </div>
-      <div class="card-money negative">Takes ${money(tax)} from your cash</div>`;
+      <div class="card-money negative">Final Tax Due: ${money(tax)} ${saved > 0 ? `(saved ${money(saved)}!)` : ""}</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-danger" ${p.rival ? "disabled" : ""}>Pay Taxes (${money(tax)})</button>`;
+  } else if (pr.kind === "family") {
+    bodyHtml = `
+      <img src="art/youth-future-builders.jpg" alt="Family Milestone" class="card-art-banner"/>
+      <h3 class="card-title">👶 Family Milestone — Growing Your Legacy</h3>
+      <p style="margin:0;font-size:0.84rem;color:#e2e8f0;">${p.kids < 4 ? "Welcome a new child to your family! Food goes up +$100/mo &amp; childcare +$150/mo now — and in Level 4 every child grows into an assignable Heir Multiplier with $0 monthly cost!" : "Your family of 4 kids earned a $400 Family Tax Credit!"}</p>`;
+    buttonsHtml = `<button data-act="use" class="btn btn-emerald" ${p.rival ? "disabled" : ""}>${p.kids < 4 ? "👶 Welcome Child #" + (p.kids + 1) : "Collect $400 Family Credit"}</button>`;
   } else if (pr.kind === "bill") {
     const cost = Math.round(totalExpenses(p) * 0.25);
     bodyHtml = `
@@ -2124,8 +2124,13 @@ function renderExpenseSheet() {
   const tri = getTriTradeStatus(p);
   const isTurnHuman = app.inspectIdx === app.turn && !p.rival;
 
+  const budget = itemizedBudget(p);
+  const eq = propertyEquity(p, app.market);
+  const wo = taxWriteOffSummary(p);
+  const canPayHumanBetweenTurns = !p.rival && app.winner === null;
+
   return `
-    <section class="panel" aria-label="Player Expense Sheet">
+    <section class="panel" aria-label="Player Balance Sheet and Monthly Budget">
       <div class="player-tabs">
         ${app.players.map((pl, idx) => `
           <button type="button" data-inspect="${idx}" class="player-tab ${idx === app.turn ? "active-turn" : ""} ${idx === app.inspectIdx ? "inspected" : ""}">
@@ -2140,8 +2145,8 @@ function renderExpenseSheet() {
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
         <div>
-          <strong style="color:var(--gold-soft);">${esc(p.name)} — ${esc(p.jobTitle)}</strong>
-          <div style="font-size:0.75rem;color:var(--text-muted);">${esc(RING_LABELS[p.ring])} · 🤖 ${p.robotUpgrades.length} Fleets · ⚔ ${p.warSquadsReserve} Squads</div>
+          <strong style="color:var(--gold-soft);">📊 Balance Sheet: ${esc(p.name)} — ${esc(p.jobTitle)}</strong>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${esc(RING_LABELS[p.ring])} · 💎 Net Equity: <strong style="color:#86efac;">${money(eq.netWorth)}</strong></div>
           ${p.perkLabel ? `<div style="font-size:0.73rem;color:#7dd3fc;">${p.debtFreeStockBonus > 0 ? (p.studentLoan <= 0 ? "🎓 1.2x Debt-Free Stock Multiplier ACTIVE!" : "🔒 Pay student debt to unlock 1.2x Stock Multiplier") : esc(p.perkLabel)}</div>` : ""}
         </div>
         <span class="pill">Cash: ${money(p.cash)}</span>
@@ -2156,26 +2161,42 @@ function renderExpenseSheet() {
           ${portDiv > 0 || portVal > 0 ? `<div class="ledger-line" style="color:#86efac;"><span>Tech Portfolio (${money(portVal)})</span><span>${money(portDiv)}</span></div>` : ""}
           <div class="ledger-line"><span>Rentals (${p.rentals})</span><span>${money(rentalIncome(p))}</span></div>
           <div class="ledger-line"><span>Businesses (${p.businesses.length})</span><span>${money(businessIncome(p))}</span></div>
-          <div class="ledger-line" style="color:#7dd3fc;"><span>Robot &amp; Compute Fleets (${p.robotUpgrades.length})</span><span>${money(robotCrewIncome(p))}</span></div>
-          ${affInc > 0 || tri.count > 0 ? `<div class="ledger-line" style="color:#fde68a;"><span>Affiliate Synergy (${tri.count}/3 Triad${p.isInfluencer ? " + TikTok" : ""})</span><span>${money(affInc)}</span></div>` : ""}
-          ${terrInc > 0 ? `<div class="ledger-line" style="color:#c084fc;"><span>Cyber War Territories</span><span>${money(terrInc)}</span></div>` : ""}
+          <div class="ledger-line" style="color:#7dd3fc;"><span>AI &amp; Trade Fleets (${p.robotUpgrades.length})</span><span>${money(robotCrewIncome(p))}</span></div>
+          ${affInc > 0 || tri.count > 0 ? `<div class="ledger-line" style="color:#fde68a;"><span>Affiliate Synergy (${tri.count}/3 Triad${p.isInfluencer ? " + Ad" : ""})</span><span>${money(affInc)}</span></div>` : ""}
+          ${terrInc > 0 ? `<div class="ledger-line" style="color:#c084fc;"><span>Community Expansion Hubs</span><span>${money(terrInc)}</span></div>` : ""}
           <div class="ledger-line total" style="color:#86efac;"><span>Passive Income</span><span>${money(pass)}</span></div>
-          <div class="ledger-line total"><span>Total Income</span><span>${money(totalIncome(p, app.territories, app.market, app.players))}</span></div>
+          <div class="ledger-line total"><span>Total Coming In</span><span>${money(totalIncome(p, app.territories, app.market, app.players))}</span></div>
         </div>
 
         <div class="ledger-col">
-          <h4>Expenses (Monthly est.)</h4>
-          <div class="ledger-line"><span>${p.married ? "House payment" : "Apartment rent"}</span><span>${money(p.housing)}</span></div>
-          <div class="ledger-line"><span>Car + Insurance</span><span>${money(p.carPayment + carInsurance(p))}</span></div>
-          <div class="ledger-line"><span>Phone + Living</span><span>${money(p.phone + p.living)}</span></div>
-          <div class="ledger-line"><span>Student loans (${money(p.studentLoan)})</span><span>${money(studentLoanPayment(p))}</span></div>
-          ${isTurnHuman && p.studentLoan > 0 && p.cash >= 1000 ? `<button id="btn-pay-loan" class="btn btn-sm btn-cyan" style="min-height:24px;font-size:0.72rem;">Pay Loan (${money(Math.min(p.cash, p.studentLoan))})</button>` : ""}
-          <div class="ledger-line ${ccWarn ? "warn" : ""}"><span>Credit card (${money(p.creditCard)})</span><span>${money(creditCardPayment(p))}</span></div>
-          ${p.kids > 0 ? `<div class="ledger-line"><span>Kids (${p.kids})</span><span>${money(kidsCost(p))}</span></div>` : ""}
-          ${aiCredits > 0 ? `<div class="ledger-line" style="color:#fde68a;"><span>Rented AI Credits (buy 4 Data Centers to cut to $0)</span><span>${money(aiCredits)}</span></div>` : ""}
-          ${p.billsLowered > 0 ? `<div class="ledger-line" style="color:#86efac;"><span>Bills lowered</span><span>-${money(p.billsLowered)}</span></div>` : ""}
-          <div class="ledger-line total"><span>Total Expenses</span><span>${money(exp)}</span></div>
-          <div class="ledger-line total" style="color:${cf >= 0 ? "#86efac" : "#fca5a5"};"><span>Monthly Cash Flow</span><span>${money(cf)}</span></div>
+          <h4>Expenses Going Out (Monthly)</h4>
+          <div class="ledger-line"><span>🏠 ${p.married ? "House payment" : "Apartment rent"}</span><span>${money(budget.housing)}</span></div>
+          <div class="ledger-line"><span>🚗 Car + Insurance</span><span>${money(budget.car)}</span></div>
+          <div class="ledger-line"><span>🌐 Internet</span><span>${money(budget.internet)}</span></div>
+          <div class="ledger-line"><span>📱 Phone bill</span><span>${money(budget.phone)}</span></div>
+          <div class="ledger-line"><span>🛒 Food (${p.kids > 0 ? "$400 + $" + budget.kidFood + " kids" : "base"})</span><span>${money(budget.food)}</span></div>
+          ${budget.otherLiving > 0 ? `<div class="ledger-line"><span>Utilities &amp; Living</span><span>${money(budget.otherLiving)}</span></div>` : ""}
+          ${p.kids > 0 ? `<div class="ledger-line"><span>👶 Kids Childcare (${p.kids})</span><span>${money(budget.childcare)}</span></div>` : ""}
+          <div class="ledger-line"><span>🎓 Student Loans (${money(p.studentLoan)} @ 6.5%)</span><span>${money(budget.studentLoan)}</span></div>
+          ${canPayHumanBetweenTurns && p.studentLoan > 0 && p.cash >= 500 ? `<button id="btn-pay-loan" class="btn btn-sm btn-cyan" style="min-height:24px;font-size:0.72rem;">🎓 Pay Loan Anytime (${money(Math.min(p.cash, p.studentLoan))})</button>` : ""}
+          <div class="ledger-line ${ccWarn ? "warn" : ""}"><span>💳 Credit Card (${money(p.creditCard)} @ 24% APR)</span><span>${money(budget.creditCard)}</span></div>
+          ${canPayHumanBetweenTurns && p.creditCard > 0 && p.cash > 0 ? `<button id="btn-sheet-pay-cc" class="btn btn-sm btn-danger" style="min-height:24px;font-size:0.72rem;">💳 Pay Credit Card Anytime (${money(Math.min(p.cash, p.creditCard))})</button>` : ""}
+          ${aiCredits > 0 ? `<div class="ledger-line" style="color:#fde68a;"><span>AI Compute Credits</span><span>${money(aiCredits)}</span></div>` : ""}
+          ${p.billsLowered > 0 ? `<div class="ledger-line" style="color:#86efac;"><span>📉 Lower Bills AI Savings</span><span>-${money(p.billsLowered)}</span></div>` : ""}
+          <div class="ledger-line total"><span>Total Going Out</span><span>${money(exp)}</span></div>
+          <div class="ledger-line total" style="color:${cf >= 0 ? "#86efac" : "#fca5a5"};"><span>🟢 NET Monthly Cash Flow</span><span>${money(cf)}</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(6,16,31,0.72);border:1px solid var(--border-subtle);font-size:0.74rem;display:grid;gap:4px;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <strong style="color:var(--gold-soft);">💎 Assets &amp; Equity: ${money(eq.assets)}</strong>
+          <span style="color:#fca5a5;">Liabilities: -${money(eq.liabilities)}</span>
+          <strong style="color:#86efac;">Net Worth: ${money(eq.netWorth)}</strong>
+        </div>
+        <div style="color:#cbd5e1;">
+          <strong>🏛 Live Tax Write-Offs &amp; Depreciation (${money(wo.totalWriteOff)} est. · CPA review):</strong>
+          ${wo.items.length ? wo.items.map((it) => `${it.icon} ${esc(it.label)} (${money(it.amount)})`).join(" · ") : "None yet — buy a Business, Computer, >6,000 lb Work Truck, Solar-AC, or Rental to unlock Sec. 179 &amp; depreciation!"}
         </div>
       </div>
     </section>
@@ -2194,7 +2215,7 @@ function renderVirtualOffice() {
     legal: "Open 🤖 AI Coach Brief",
     ops: "Open 🤖 Fleet & Compute Hub",
     deal_desk: "Open 🏢 Acquisitions & Rebates",
-    ceo: "Open ⚔ Level 4 Cyber War",
+    ceo: "Open 🌟 Level 4 Family Legacy",
   };
   const groups = [
     { id: "grind", title: "Level 1 · Inner Office" },
@@ -2208,7 +2229,7 @@ function renderVirtualOffice() {
           <img src="art/robot-tokens.jpg" alt="4 Evolving Chrome Robot Tiers" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border-gold);"/>
           <div>
             <strong style="color:var(--gold-soft);">🏢 ${esc(p.name)}'s 3D Virtual Office Command (${p.seats.length}/9 AI Desks) · ${esc(ROBOT_TIER_NAMES[p.ring])}</strong>
-            <div style="font-size:0.76rem;color:var(--text-muted);">Mirrors your real 9-seat office — click any AI desk to launch live Stock Charts, Solar AC Deals, Robot Fleets, or Cyber War!</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);">Mirrors your real 9-seat office — click any AI desk to launch live Stock Charts, Solar AC Deals, AI Fleets, or Family Legacy!</div>
           </div>
         </div>
         <div style="display:flex;gap:6px;">
@@ -2585,7 +2606,7 @@ function renderModal() {
                   <option value="Level 1 (The Grind)">Level 1 · The Grind</option>
                   <option value="Level 2 (Business Owner)">Level 2 · Business Owner</option>
                   <option value="Level 3 (Robot Empire)">Level 3 · Robot Empire</option>
-                  <option value="Level 4 (Cyber War)">Level 4 · Cyber War</option>
+                  <option value="Level 4 (Family Legacy)">Level 4 · Family Legacy</option>
                   <option value="Level 5 (Colosseum & Studio)">Level 5 · Colosseum &amp; Studio</option>
                   <option value="Whole Game / Classroom">Whole Game / Classroom</option>
                 </select>
@@ -2757,6 +2778,37 @@ function renderModal() {
     `;
   }
 
+  if (app.modal.kind === "mission") {
+    return `
+      <div class="modal-backdrop">
+        <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Mission Statement and Contact Info">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;color:var(--gold-soft);">🌟 Mission Statement &amp; Contact Info</h2>
+              <div style="font-size:0.78rem;color:var(--text-muted);">100% Free Educational Simulator · Zero Logins · Classroom &amp; Family Night Ready</div>
+            </div>
+            <button id="btn-close-modal" class="btn btn-sm">Close</button>
+          </div>
+          <img src="art/youth-future-builders.jpg" alt="Youth Overcoming Doomscrolling and Building with AI" class="card-art-banner" style="max-height:180px;object-fit:cover;"/>
+          <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(229,190,75,0.5);border-radius:12px;padding:14px 16px;display:grid;gap:8px;font-size:0.86rem;line-height:1.5;color:#e2e8f0;">
+            <div><strong>Our Mission:</strong> Help <strong>inner-city and underprivileged kids</strong> overcome adversity, beat doomscrolling, and line up real careers and a bright future by learning practical AI, real personal finance &amp; balance-sheet economics, and modern technologies.</div>
+            <div><strong>Real-World Technologies Featured:</strong> High-speed <strong>Fiber</strong>, <strong>Solar-Powered Air Conditioning</strong>, <strong>AI Nodes with solar batteries</strong>, <strong>$8,000 heat-pump rebates</strong>, and <strong>business tax write-offs &amp; depreciation</strong> (computers, &gt;6,000 lb heavy work trucks Sec. 179, and rentals — educational estimates only; always consult a licensed CPA), paired with <strong>Lower Bills AI</strong> programs helping families facing rising living costs.</div>
+          </div>
+          <div style="background:rgba(6,16,31,0.78);border:1px solid var(--border-gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:0.84rem;">
+            <div>
+              <strong style="color:var(--gold-soft);">📬 Contact &amp; Community Programs:</strong><br/>
+              Email: <a href="mailto:john@lowerbillsai.com" style="color:#7dd3fc;font-weight:700;">john@lowerbillsai.com</a> · Website: <a href="https://lowerbillsai.com" target="_blank" rel="noopener" style="color:#86efac;font-weight:700;">lowerbillsai.com</a>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="gallery.html" class="btn btn-sm btn-primary" style="text-decoration:none;">🎨 View All 28 Artworks</a>
+              <button id="btn-open-ideas-from-lab" class="btn btn-sm">💡 Pitch an Idea</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   if (app.modal.kind === "legacy") {
     const leg = computeLegacyTransition(p);
     const assign = getHeirAssignments(p);
@@ -2839,30 +2891,20 @@ function renderSetupScreen() {
             <img src="art/logo.jpg" alt="Corp Kingdom Logo" style="height:56px;width:fit-content;border-radius:10px;border:1px solid var(--border-gold);"/>
             <div class="pill" style="width:fit-content;">🎓 Youth &amp; School Program Edition · Beat Doomscrolling · 375 Cards · 5 Stages</div>
             <h1 class="hero-title">Corp Kingdom: Rise Above the Machine</h1>
-            <p class="hero-desc">Built to help <strong>kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world excitement! Learn personal finance, skilled trades, <strong>Robot Crews &amp; 3D Housing</strong>, and lead humanity in the <strong>Level 4 Cyber War &amp; Level 5 Future Studio</strong>.</p>
+            <p class="hero-desc">Built to help <strong>inner-city kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world skills! Learn personal finance, balance sheets, tax write-offs, skilled trades, <strong>AI Fleets &amp; 3D Housing</strong>, and build your <strong>Level 4 Family Legacy &amp; Level 5 Future Studio</strong>.</p>
             <div class="action-row" style="margin-top:4px;">
-              <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (Full Game)</button>
-              <button data-sandbox="sandbox-cyberwar" class="btn btn-cyan" style="min-height:48px;">⚔ Jump Into Level 4 Cyber War</button>
-              ${saved ? `<button id="btn-resume" class="btn btn-emerald" style="min-height:48px;">↺ Resume Saved</button>` : ""}
+              <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (6 Players)</button>
+              <button id="btn-setup-mission" class="btn btn-emerald" style="min-height:48px;">🌟 Mission &amp; Contact</button>
+              <a href="gallery.html" class="btn btn-cyan" style="min-height:48px;text-decoration:none;">🎨 28-Art Gallery</a>
+              ${saved ? `<button id="btn-resume" class="btn" style="min-height:48px;">↺ Resume Saved</button>` : ""}
               <button id="btn-setup-ideas" class="btn" style="min-height:48px;">💡 Suggest Card / Idea</button>
-              <a href="gallery.html" class="btn" style="min-height:48px;text-decoration:none;">🎨 28-Art Gallery</a>
             </div>
           </div>
           <div class="hero-art-grid">
-            <img src="art/board-4level-original.jpg" alt="Original 4-level board" class="hero-thumb tall"/>
+            <img src="art/board-4level-original.jpg" alt="Razor-Sharp 4-level board" class="hero-thumb tall"/>
             <img src="art/youth-future-builders.jpg" alt="Youth Overcoming Doomscrolling & Building with AI" class="hero-thumb"/>
-            <img src="art/level5-colosseum-studio.jpg" alt="Level 5 Cyber Colosseum & AI Studio" class="hero-thumb"/>
+            <img src="art/level5-colosseum-studio.jpg" alt="Level 5 Future Builders & AI Studio" class="hero-thumb"/>
           </div>
-        </div>
-
-        <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(229,190,75,0.10));border:1px solid rgba(229,190,75,0.45);border-radius:14px;padding:14px 16px;display:grid;gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-            <strong style="color:var(--gold-soft);font-size:0.92rem;">🌟 Our Mission: Inner-City Youth Careers, Lower Bills AI &amp; Future-Ready Skills</strong>
-            <span class="pill" style="font-size:0.7rem;">100% Free · Virtual Cash Simulator · Classroom Ready</span>
-          </div>
-          <p style="margin:0;font-size:0.84rem;color:#e2e8f0;line-height:1.45;">
-            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, $8,000 heat-pump rebates, and tax write-offs / bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs designed to help families facing rising living costs.
-          </p>
         </div>
 
         <div class="ring-preview-grid">
@@ -2879,8 +2921,8 @@ function renderSetupScreen() {
             <p>Outer octagon (32 spaces). Upgrade into Robot Painters, Grass Mowers, HVAC &amp; Solar Lifters while surviving 120 Robot Chaos cards.</p>
           </div>
           <div class="ring-preview-box" style="border-color:rgba(56,189,248,0.5);">
-            <h3 style="color:#7dd3fc;">Level 4 · Family Legacy &amp; Cyber War</h3>
-            <p>You stay in command—and all the kids you raised in Levels 1–3 grow up to join your empire! Distribute each Heir's Discipline Multiplier across Stocks, Robots, Cyber War &amp; Level 5.</p>
+            <h3 style="color:#7dd3fc;">Level 4 · Family Legacy &amp; AI Expansion</h3>
+            <p>You stay in command—and all the kids you raised in Levels 1–3 grow up to join your family legacy! Distribute each Heir's Discipline Multiplier across Stocks, Trades, Community Hubs &amp; Level 5.</p>
           </div>
         </div>
 
@@ -2889,7 +2931,7 @@ function renderSetupScreen() {
             <button data-sandbox="sandbox-grind" class="btn btn-sm">Sandbox 1: Grind</button>
             <button data-sandbox="sandbox-suburban" class="btn btn-sm">Sandbox 2: Business</button>
             <button data-sandbox="sandbox-corporate" class="btn btn-sm">Sandbox 3: Robot Empire</button>
-            <button data-sandbox="sandbox-cyberwar" class="btn btn-sm btn-cyan">Sandbox 4: Cyber War</button>
+            <button data-sandbox="sandbox-cyberwar" class="btn btn-sm btn-cyan">Sandbox 4: Family Legacy</button>
           </div>
           <button id="btn-toggle-custom" class="btn btn-sm">${app.showCustom ? "Hide Custom Setup" : "⚙ Custom Players & Avatars"}</button>
         </div>
@@ -2904,7 +2946,7 @@ function renderSetupScreen() {
               <option value="sandbox-grind" ${app.mode === "sandbox-grind" ? "selected" : ""}>Level 1: The Grind</option>
               <option value="sandbox-suburban" ${app.mode === "sandbox-suburban" ? "selected" : ""}>Level 2: Business Owner</option>
               <option value="sandbox-corporate" ${app.mode === "sandbox-corporate" ? "selected" : ""}>Level 3: Robot Empire</option>
-              <option value="sandbox-cyberwar" ${app.mode === "sandbox-cyberwar" ? "selected" : ""}>Level 4: Cyber War (Risk Map)</option>
+              <option value="sandbox-cyberwar" ${app.mode === "sandbox-cyberwar" ? "selected" : ""}>Level 4: Family Legacy &amp; Expansion</option>
             </select>
           </div>
           <div style="display:grid;gap:8px;">
@@ -2990,6 +3032,7 @@ function renderPlayScreen() {
         <button id="btn-top-arena" class="btn btn-sm btn-danger">🏟 Bot Arena</button>
         ${p.ring === "cyberwar" ? `<button id="btn-top-legacy" class="btn btn-sm btn-cyan">🕯 Heirs (${p.kids})</button>` : ""}
         <button id="btn-card-lab" class="btn btn-sm">🃏 Card Lab (375)</button>
+        <button id="btn-top-mission" class="btn btn-sm btn-emerald">🌟 Mission &amp; Contact</button>
         <button id="btn-ideas" class="btn btn-sm btn-primary">💡 Pitch Idea</button>
         <button id="btn-ai-coach" class="btn btn-sm">🤖 Ask My AI</button>
         <button id="btn-reset-menu" class="btn btn-sm">Menu</button>
@@ -3004,7 +3047,7 @@ function renderPlayScreen() {
               <button id="tab-illustrated" role="tab" aria-selected="${app.boardView === "illustrated"}" class="tab-btn ${app.boardView === "illustrated" ? "active" : ""}">🗺 Illustrated Map</button>
               <button id="tab-rings" role="tab" aria-selected="${app.boardView === "rings"}" class="tab-btn ${app.boardView === "rings" ? "active" : ""}">🎯 Cash-Flow Rings</button>
               <button id="tab-zoom" role="tab" aria-selected="${app.boardView === "zoom"}" class="tab-btn ${app.boardView === "zoom" ? "active" : ""}">🔍 5-Space Strip</button>
-              <button id="tab-cyberwar" role="tab" aria-selected="${app.boardView === "cyberwar"}" class="tab-btn ${app.boardView === "cyberwar" ? "active" : ""}">⚔ L4 Cyber War</button>
+              <button id="tab-cyberwar" role="tab" aria-selected="${app.boardView === "cyberwar"}" class="tab-btn ${app.boardView === "cyberwar" ? "active" : ""}">🌟 L4 Family Legacy</button>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <label class="toggle-pill"><input id="toggle-autozoom" type="checkbox" ${app.autoZoomOnLand ? "checked" : ""}/> Auto-Zoom</label>
@@ -3080,9 +3123,10 @@ function bindEvents() {
   on("btn-extra-card", drawExtraOptionCard);
   on("btn-end-turn", endTurn);
   on("btn-buyout", buyoutLap);
-  on("btn-pay-cc", () => { const p = app.players[app.turn]; payCreditCard(Math.min(p.cash, p.creditCard)); });
-  on("top-pay-cc", () => { const p = app.players[app.turn]; payCreditCard(Math.min(p.cash, p.creditCard)); });
-  on("btn-pay-loan", () => { const p = app.players[app.turn]; payStudentLoan(Math.min(p.cash, p.studentLoan)); });
+  on("btn-pay-cc", () => { const p = app.players[app.turn]; payCreditCard(Math.min(p.cash, p.creditCard), app.turn); });
+  on("top-pay-cc", () => { const p = app.players[app.turn]; payCreditCard(Math.min(p.cash, p.creditCard), app.turn); });
+  on("btn-sheet-pay-cc", () => { const idx = app.inspectIdx; const p = app.players[idx]; if (p && !p.rival) payCreditCard(Math.min(p.cash, p.creditCard), idx); });
+  on("btn-pay-loan", () => { const idx = app.inspectIdx; const p = app.players[idx]; if (p && !p.rival) payStudentLoan(Math.min(p.cash, p.studentLoan), idx); });
 
   on("tab-illustrated", () => { app.boardView = "illustrated"; render(); });
   on("tab-rings", () => { app.boardView = "rings"; render(); });
@@ -3168,6 +3212,8 @@ function bindEvents() {
     checkForWinAndRender();
   }));
   on("btn-card-lab", () => { app.modal = { kind: "cardlab", deckTab: "life", query: "" }; render(); });
+  on("btn-setup-mission", () => { app.modal = { kind: "mission" }; render(); });
+  on("btn-top-mission", () => { app.modal = { kind: "mission" }; render(); });
   on("btn-ideas", () => { app.modal = { kind: "ideas", statusMsg: "" }; render(); });
   on("btn-setup-ideas", () => { app.modal = { kind: "ideas", statusMsg: "" }; render(); });
   on("btn-open-ideas-from-lab", () => { app.modal = { kind: "ideas", statusMsg: "" }; render(); });
