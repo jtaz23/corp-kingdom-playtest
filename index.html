@@ -963,9 +963,6 @@ const JOBS = [
   { id: "trainer", title: "Fitness Coach · AI Ad Agency", takeHome: 2900, debt: 3000, rent: 1050, car: 250, phone: 60, living: 550, creditCard: 800, lossMult: 1, aiRisk: false, debtFreeStockBonus: 0, baseStockMult: 0.75, extraCardDraw: true, isInfluencer: true, perkLabel: "0.75x Stocks (less patience) · EXTRA CARD DRAW option + 10% AI Lead-Gen Affiliate on rivals!" },
 ];
 
-// The six professions dealt to players. Multipliers live on JOBS and are unchanged.
-const DRAFT_JOBS = JOBS.filter((j) => ["doctor", "dentist", "trainer", "hvac", "solar", "roofer"].includes(j.id));
-
 const PIVOT_JOBS = [
   { id: "ai_ops_mgr", title: "AI Systems Operator", takeHome: 5600, lossMult: 2 },
   { id: "solar_pivot", title: "Solar Energy Consultant", takeHome: 5100, lossMult: 2 },
@@ -1278,13 +1275,12 @@ function n8nWorkflowMult(p) {
 }
 
 function partnerShareInfo(p) {
-  if (!p) return { pct: 50, tier: "Apprentice Partner (50/50)" };
+  if (!p) return { pct: 35, tier: "Marketing Sponsor (35%)" };
   const pts = (p.totalLaps || 0) + ((p.n8nNodes || []).length * 2) + ((p.seats || []).length);
-  if (pts >= 14) return { pct: 75, tier: "Master Partner (75/25 Split!)" };
-  if (pts >= 10) return { pct: 68, tier: "Executive Partner (68/32)" };
-  if (pts >= 6) return { pct: 62, tier: "Certified AI Operator (62/38)" };
-  if (pts >= 3) return { pct: 55, tier: "Trained Builder (55/45)" };
-  return { pct: 50, tier: "Apprentice Partner (50/50)" };
+  if (pts >= 12) return { pct: 75, tier: "Active Sales Pro — Door-to-Door / Digital (75%!)" };
+  if (pts >= 8) return { pct: 62, tier: "Certified Digital Marketer (62%)" };
+  if (pts >= 4) return { pct: 50, tier: "Trained Program Builder (50%)" };
+  return { pct: 35, tier: "Virtual Marketing Sponsor (35%)" };
 }
 
 function partnerDealsIncome(p) {
@@ -2229,7 +2225,7 @@ function quickStart(mode = "full") {
     { name: "Marcus (AI)", rival: true, avatarId: "b2" },
     { name: "Chloe (AI)", rival: true, avatarId: "g2" },
   ];
-  const shuffledJobs = shuffle(DRAFT_JOBS);
+  const shuffledJobs = shuffle(JOBS);
   app.players = roster.map((r, i) => makePlayer(i, r.name, r.rival, r.avatarId, shuffledJobs[i], mode));
   app.territories = createInitialTerritories(app.players);
   app.market = createInitialMarket();
@@ -2263,41 +2259,14 @@ function startCustomRollOff() {
     .map((p, idx) => ({ idx, p, roll: 1 + Math.floor(Math.random() * 6), tie: Math.random() }))
     .sort((a, b) => b.roll - a.roll || b.tie - a.tie);
   const assignments = [];
-  ranked.forEach((entry, rank) => { assignments[entry.idx] = { ...entry, rank, job: null }; });
+  ranked.forEach((entry, rankIdx) => { assignments[entry.idx] = { ...entry, job: JOBS[rankIdx % JOBS.length] }; });
   app.rolloffData = assignments;
   app.screen = "rolloff";
-  runAiDraftPicks();
-  render();
-}
-
-/* Highest roll picks first, then down the order. */
-function draftPicker() {
-  return (app.rolloffData || []).filter((r) => !r.job).sort((a, b) => a.rank - b.rank)[0] || null;
-}
-
-function draftRemaining() {
-  return DRAFT_JOBS.filter((j) => !app.rolloffData.some((r) => r.job && r.job.id === j.id));
-}
-
-function runAiDraftPicks() {
-  let r = draftPicker();
-  while (r && r.p.rival) {
-    r.job = shuffle(draftRemaining())[0];
-    r = draftPicker();
-  }
-}
-
-function pickDraftJob(jobId) {
-  const r = draftPicker();
-  const job = draftRemaining().find((j) => j.id === jobId);
-  if (!r || !job) return;
-  r.job = job;
-  runAiDraftPicks();
   render();
 }
 
 function confirmRollOffAndPlay() {
-  if (!app.rolloffData || draftPicker()) return;
+  if (!app.rolloffData) return;
   app.players = app.rolloffData.map((a, i) => makePlayer(i, a.p.name, a.p.rival, a.p.avatarId, a.job, app.mode));
   app.territories = createInitialTerritories(app.players);
   app.market = createInitialMarket();
@@ -4592,14 +4561,19 @@ function renderModal() {
         <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="50/50 to 75% Virtual Product Partner Desk and n8n Workflow Lab">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <h2 style="margin:0;color:var(--gold-soft);">🤝 Family Partner Desk (50% → 75% as You Train!) &amp; ⚡ n8n Lab</h2>
+              <h2 style="margin:0;color:var(--gold-soft);">🤝 Family Marketing &amp; Sales Lab (35% → 75%!) &amp; ⚡ n8n Studio</h2>
               <div style="font-size:0.78rem;color:var(--text-muted);">100% Virtual Game Cash (Educational Simulator) · Tier: <strong style="color:#fde68a;">${esc(shareInfo.tier)}</strong> · Partner Income: <strong style="color:#86efac;">${money(partnerDealsIncome(p))}/mo</strong> · n8n Synergy: <strong style="color:#7dd3fc;">+${wfPct}%</strong></div>
             </div>
             <button id="btn-close-modal" class="btn btn-sm">Close</button>
           </div>
 
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            <img src="art/n8n-workflow-studio.jpg" alt="n8n Visual Business Automation Studio" class="card-art-banner" style="max-height:150px;object-fit:cover;"/>
+            <img src="art/family-partner-ad-studio.jpg" alt="Family Night Marketing and Ad-Campaign Command Table" class="card-art-banner" style="max-height:150px;object-fit:cover;"/>
+          </div>
+
           <div style="background:rgba(229,190,75,0.1);border:1px solid var(--border-gold);border-radius:10px;padding:8px 12px;font-size:0.78rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
-            <span>🎓 <strong>Training Profit-Share Ladder:</strong> Start at <strong>50/50</strong> → Train through laps, AI Office seats &amp; n8n nodes to climb <strong>55% → 62% → 68% → 75%</strong>!</span>
+            <span>🎓 <strong>Training Ladder (Virtual Cash):</strong> Start at <strong>35% Marketing Spend</strong> → Train &amp; sell (<strong>Door-to-Door or Digital Marketing</strong>) to climb <strong>50% → 62% → 75%</strong>!</span>
             <span style="color:#86efac;font-weight:700;">Current Split: ${shareInfo.pct}% You / ${100 - shareInfo.pct}% Operator</span>
           </div>
 
@@ -4822,7 +4796,7 @@ function renderRollOffScreen() {
     <div class="setup-shell">
       <section class="hero-card">
         <h2 style="margin:0;color:var(--gold-soft);">🎲 Job Roll-Off Results</h2>
-        <p style="margin:0;color:var(--text-muted);">Highest roll picks a profession first, then down the order. Pay and debt are estimates.</p>
+        <p style="margin:0;color:var(--text-muted);">Highest roll gets the biggest paycheck — and the biggest bills (est.).</p>
         <div class="ring-preview-grid">
           ${app.rolloffData.map((r) => `
             <div class="ring-preview-box">
@@ -4830,19 +4804,14 @@ function renderRollOffScreen() {
                 ${renderAvatarSvg(r.p.avatarId, 32)}
                 <div><strong>${esc(r.p.name)}</strong><div style="font-size:0.76rem;color:var(--gold-soft);">Rolled ${DIE_FACES[r.roll]} (${r.roll})</div></div>
               </div>
-              <strong style="color:var(--gold-soft);">${r.job ? esc(r.job.title) : "Waiting to pick"}</strong>
-              <div style="font-size:0.78rem;color:var(--text-muted);">${r.job ? "Pay: " + money(r.job.takeHome) + " a month · Debt: " + money(r.job.debt) : ""}</div>
+              <strong style="color:var(--gold-soft);">${esc(r.job.title)}</strong>
+              <div style="font-size:0.78rem;color:var(--text-muted);">Pay: ${money(r.job.takeHome)} a month · Debt: ${money(r.job.debt)}</div>
             </div>
           `).join("")}
         </div>
-        ${draftPicker() ? `
-          <p style="margin:0;"><strong>${esc(draftPicker().p.name)}, pick your profession:</strong></p>
-          <div class="action-row" style="flex-wrap:wrap;">
-            ${draftRemaining().map((j) => `<button data-draft="${j.id}" class="btn">${esc(j.title)} · ${money(j.takeHome)} a month · debt ${money(j.debt)}</button>`).join("")}
-          </div>` : ""}
         <div class="action-row">
           <button id="btn-reroll-jobs" class="btn">🎲 Re-Roll</button>
-          <button id="btn-confirm-rolloff" class="btn btn-primary" ${draftPicker() ? "disabled" : ""}>Start Game →</button>
+          <button id="btn-confirm-rolloff" class="btn btn-primary">Start Game →</button>
         </div>
       </section>
     </div>
@@ -4953,7 +4922,6 @@ function bindEvents() {
   on("btn-start-rolloff", startCustomRollOff);
   on("btn-reroll-jobs", startCustomRollOff);
   on("btn-confirm-rolloff", confirmRollOffAndPlay);
-  document.querySelectorAll("[data-draft]").forEach((el) => el.addEventListener("click", () => pickDraftJob(el.getAttribute("data-draft"))));
 
   const modeSel = document.getElementById("setup-mode");
   if (modeSel) modeSel.addEventListener("change", (e) => { app.mode = e.target.value; });
