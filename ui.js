@@ -2716,6 +2716,7 @@ function renderSetupScreen() {
   return `
     <div class="setup-shell">
       <section class="hero-card">
+        <div style="background:#ffd60a;color:#111;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:1.05rem;line-height:1.4;grid-column:1/-1;"><strong>Help kids and students break free from doomscrolling.</strong> Learn to budget, handle taxes, practice investing with AI and try AI-assisted marketing campaigns: real-life skills school often skips.</div>
         <div class="hero-banner">
           <div style="display:grid;gap:10px;">
             <img src="art/logo.jpg" alt="Corp Kingdom Logo" style="height:56px;width:fit-content;border-radius:10px;border:1px solid var(--border-gold);"/>
