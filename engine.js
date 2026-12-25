@@ -31,7 +31,7 @@ const JOBS = [
   { id: "cs_major", title: "Computer Science Major", takeHome: 7500, debt: 80000, rent: 1600, car: 420, phone: 80, living: 850, creditCard: 2200, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
   { id: "accountant", title: "Accountant", takeHome: 6200, debt: 65000, rent: 1450, car: 380, phone: 75, living: 800, creditCard: 1800, lossMult: 3, aiRisk: true, debtFreeStockBonus: 0, perkLabel: "AI Disruption Risk on Level 2 (must pivot career)" },
   { id: "solar", title: "Solar Salesman", takeHome: 4500, debt: 0, rent: 1300, car: 450, phone: 90, living: 700, creditCard: 2500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Zero Student Debt · Fast-track to Solar + AI Compute Nodes" },
-  { id: "hvac", title: "HVAC Installer", takeHome: 3900, debt: 14000, rent: 1250, car: 450, phone: 70, living: 700, creditCard: 1500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Solar-Powered AC + Heat Pump Rebates" },
+  { id: "hvac", title: "HVAC Installer", takeHome: 3900, debt: 14000, rent: 1250, car: 450, phone: 70, living: 700, creditCard: 1500, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Solar-Powered AC + $8k Heat Pump Rebates" },
   { id: "roofer", title: "Roofer", takeHome: 3500, debt: 2000, rent: 1200, car: 400, phone: 70, living: 650, creditCard: 1200, lossMult: 2, aiRisk: false, debtFreeStockBonus: 0, perkLabel: "Fast-track to Integrated Solar-Roofing + Roofing Robots" },
   { id: "trainer", title: "Fitness Coach · AI Ad Agency", takeHome: 2900, debt: 3000, rent: 1050, car: 250, phone: 60, living: 550, creditCard: 800, lossMult: 1, aiRisk: false, debtFreeStockBonus: 0, baseStockMult: 0.75, extraCardDraw: true, isInfluencer: true, perkLabel: "0.75x Stocks (less patience) · EXTRA CARD DRAW option + 10% AI Lead-Gen Affiliate on rivals!" },
 ];
@@ -51,7 +51,7 @@ const TECH_STOCKS_BASE = [
   { ticker: "CLDAI", name: "MicroCloud AI", sector: "Computer AI", price: 410, dividend: 15, vol: 0.12, link: "Enterprise AI agents & cloud models" },
   { ticker: "AMZRX", name: "AmazGrid Logistics", sector: "Auto-Shipping", price: 225, dividend: 8, vol: 0.15, link: "Automated factories & robot fulfillment" },
   { ticker: "ORCHD", name: "Orchard Devices", sector: "Consumer Tech", price: 230, dividend: 9, vol: 0.10, link: "Edge AI phones & smart home hubs" },
-  { ticker: "SNTNX", name: "Sentinex Cyber AI", sector: "Cyber Defense", price: 82, dividend: 4, vol: 0.22, link: "AI grid firewalls & Cyber War defense" },
+  { ticker: "SNTNX", name: "Sentinex Cyber AI", sector: "Cyber Security", price: 82, dividend: 4, vol: 0.22, link: "AI grid firewalls & digital safety protection" },
 ];
 
 const CHART_SIGNALS = [
@@ -119,7 +119,7 @@ const FUTURISTIC_AI_REPORTS = [
     impacts: { "Solar HVAC": 0.19, "Compute & Power": 0.15, "Cyber Defense": 0.12, "Consumer Tech": -0.07 },
   },
   {
-    era: "Future Forecast · Year +4 (Cyber War)",
+    era: "Future Forecast · Year +4 (Family Legacy)",
     title: "Central AI Network Surge · Compute & Cyber Defense Breakout",
     summary: "Rogue server spires battle decentralized edge-compute microgrids. Cyber Defense, Robotics, and PowrGrid Compute surge while legacy stocks whipsaw.",
     impacts: { "Cyber Defense": 0.22, "Compute & Power": 0.17, "Robotics": 0.13, "Semiconductors": 0.11, "Consumer Tech": -0.09 },
@@ -271,7 +271,7 @@ function tickStockMarket(market, playerRing) {
 const HEIR_ROLES = [
   { id: "stocks", icon: "📈", label: "Stock & Discipline Heir", desc: "Inherits your Discipline Stock Multiplier (+15% stock & dividend yield per Heir, amplified by debt-free Doctors/Dentists)." },
   { id: "trades", icon: "🤖", label: "Trade & Robot Fleet Heir", desc: "Leads your Trade Companies & Robot Crews (+15% business & robot crew income per Heir)." },
-  { id: "war", icon: "⚔", label: "Cyber War Commander Heir", desc: "Commands Level 4 territories (+3 reserve Robot Squads on assign + $300/mo territory command bonus)." },
+  { id: "war", icon: "🌍", label: "Community Expansion Director Heir", desc: "Leads Level 4 community hubs (+3 AI Builder Teams on assign + $300/mo expansion bonus)." },
   { id: "studio", icon: "🎬", label: "Future Builder & Studio Heir", desc: "Drives Level 5 Neon Towers, Homesteads & AI Movie Studio (+12% total generational passive boost)." },
 ];
 
@@ -328,7 +328,7 @@ function portfolioMarketValue(p, market) {
 /* ---------- Virtual 50/50 → 75% Training-Scaled Product Partner Desk + n8n Business Workflow Nodes ---------- */
 const PRODUCT_PARTNER_DEALS = [
   { id: "pp_load_ctrl", title: "Smart Peak-Load Controllers & LowerBills Kit", stake: 600, grossMonthly: 480, art: "art/robots-solar-hvac.jpg", desc: "Fund virtual local ads for smart home load controllers without running trucks — start at a 50/50 split and train up to 75%!" },
-  { id: "pp_solar_ac", title: "Solar-Powered AC + Heat Pump Rebates", stake: 900, grossMonthly: 700, art: "art/robots-solar-hvac.jpg", desc: "Back virtual ad campaigns pairing $8k state heat-pump rebates with solar-powered AC — your profit share climbs as you level up." },
+  { id: "pp_solar_ac", title: "Solar-Powered AC + $8k Heat Pump Rebates", stake: 900, grossMonthly: 700, art: "art/robots-solar-hvac.jpg", desc: "Back virtual ad campaigns pairing $8k state heat-pump rebates with solar-powered AC — your profit share climbs as you level up." },
   { id: "pp_trade_bots", title: "Neighborhood Robot Mower & Solar Drone Ad Blitz", stake: 1100, grossMonthly: 900, art: "art/robots-painter-mower.jpg", desc: "Sponsor virtual neighborhood marketing for autonomous yard & solar-cleaning crews — earn 50% to 75% of net cash flow." },
   { id: "pp_edge_compute", title: "PowrGrid Solar + Edge AI Compute Node", stake: 1500, grossMonthly: 1240, art: "art/level4-cyber-war.jpg", desc: "Co-fund virtual launch campaigns for solar-powered edge AI compute racks earning monthly residual profit." },
   { id: "pp_3d_home", title: "3D-Printed Solar Cabin & Air-to-Water Pod", stake: 2000, grossMonthly: 1680, art: "art/3d-printed-housing-resort.jpg", desc: "Back virtual marketing for off-grid 3D-printed concrete cabins with air-to-water systems — scales from 50% up to 75% share." },
@@ -378,19 +378,19 @@ const STARTER_COMPANIES = [
 ];
 
 const ROBOT_CREW_UPGRADES = [
-  { id: "bot_surgery", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite", cost: 4400, monthlyBonus: 1950, squads: 3, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics! Huge mid-game growth — protect with AI Legal & Kept Shields against malpractice hits." },
-  { id: "bot_3d_printer", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots", cost: 2900, monthlyBonus: 1180, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Buy out your Glamping Land Lease-Option and robot-print concrete 3D homes with solar-AC & air-to-water systems + 3 War squads!" },
-  { id: "bot_roofing", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew", cost: 2000, monthlyBonus: 780, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely while feeding Solar + HVAC affiliates + 2 War squads." },
-  { id: "bot_window", trade: "Windows", title: "Window-Cleaning Robot Crew", cost: 1400, monthlyBonus: 520, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Autonomous glass-climbing bots wash commercial and home windows nonstop and add 2 Cyber War squads." },
-  { id: "bot_mower", trade: "Lawn", title: "Lawn Mower & Weed-Picker Bots", cost: 1600, monthlyBonus: 600, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Vision-guided yard bots stripe lawns and pull weeds with zero chemicals while adding 2 Cyber War squads." },
-  { id: "bot_solar_drone", trade: "Solar", title: "Solar-Panel-Cleaning Spray Drones", cost: 1900, monthlyBonus: 720, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Autonomous wash drones spray dust off solar arrays to boost energy output 18% and add 2 Cyber War squads." },
-  { id: "bot_maid", trade: "Home", title: "Robot Maid & Home Cleaning Service", cost: 2100, monthlyBonus: 800, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Subscription fleet of indoor helper bots servicing busy households and short-term rentals + 2 War squads." },
-  { id: "bot_painter", trade: "Painting", title: "Robot Painter Crew", cost: 1800, monthlyBonus: 650, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Precision chrome robot painters roll exteriors twice as fast and add 2 Cyber War squads." },
-  { id: "bot_hvac", trade: "Solar HVAC", title: "Solar AC + Load Controller Bot Crew", cost: 2400, monthlyBonus: 960, squads: 3, art: "art/robots-solar-hvac.jpg", desc: "Installs solar-powered AC, $8k-rebate heat pumps, and peak-shaving load controllers + 3 War squads." },
-  { id: "bot_compute", trade: "Compute", title: "Edge Compute Residual Rack + Solar", cost: 3200, monthlyBonus: 1250, squads: 3, art: "art/level4-cyber-war.jpg", desc: "Solar-powered microgrid running AI compute jobs 24 hours a day for recurring residual income + 3 War squads." },
-  { id: "bot_cybercab", trade: "Cybercab", title: "Teslara Autonomous Cybercab Fleet", cost: 3600, monthlyBonus: 1400, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Self-driving Teslara ride-hailing fleet earning fares around the clock + 4 Cyber War squads." },
-  { id: "bot_factory", trade: "Logistics", title: "Automated Factory & Shipping Hub", cost: 4200, monthlyBonus: 1580, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Lights-out manufacturing arms and autonomous cargo vans running nonstop supply chains + 4 War squads." },
-  { id: "bot_hq", trade: "Empire", title: "Automated Robot Fleet HQ", cost: 4800, monthlyBonus: 1750, squads: 5, art: "art/level3-robot-empire.jpg", desc: "Solar-roofed dispatch center commanding all trade fleets, compute racks, and 5 Cyber War squads." },
+  { id: "bot_surgery", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite", cost: 4400, monthlyBonus: 1950, squads: 3, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics (+ medical equipment Sec. 179 write-off)." },
+  { id: "bot_3d_printer", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots", cost: 2900, monthlyBonus: 1180, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Robot-print concrete 3D homes with solar-AC & air-to-water systems (+ heavy equipment bonus depreciation)." },
+  { id: "bot_roofing", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew", cost: 2000, monthlyBonus: 780, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely (+ >6,000 lb heavy work truck Sec. 179 write-off)." },
+  { id: "bot_window", trade: "Windows", title: "Window-Cleaning Robot Crew", cost: 1400, monthlyBonus: 520, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Autonomous glass-climbing bots wash commercial and home windows nonstop (+ service van depreciation)." },
+  { id: "bot_mower", trade: "Lawn", title: "Lawn Mower & Weed-Picker Bots", cost: 1600, monthlyBonus: 600, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Vision-guided yard bots stripe lawns and pull weeds with zero chemicals (+ service truck write-off)." },
+  { id: "bot_solar_drone", trade: "Solar", title: "Solar-Panel-Cleaning Spray Drones", cost: 1900, monthlyBonus: 720, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Autonomous wash drones spray dust off solar arrays to boost output 18% (+ clean-tech equipment write-off)." },
+  { id: "bot_maid", trade: "Home", title: "Robot Maid & Home Cleaning Service", cost: 2100, monthlyBonus: 800, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Subscription fleet of indoor helper bots servicing busy households and short-term rentals (+ fleet van depreciation)." },
+  { id: "bot_painter", trade: "Painting", title: "Robot Painter Crew", cost: 1800, monthlyBonus: 650, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Precision chrome robot painters roll exteriors twice as fast (+ heavy work van Sec. 179 write-off)." },
+  { id: "bot_hvac", trade: "Solar HVAC", title: "Solar AC + Load Controller Bot Crew", cost: 2400, monthlyBonus: 960, squads: 3, art: "art/robots-solar-hvac.jpg", desc: "Installs solar-powered AC, $8k-rebate heat pumps, and load controllers (+ >6,000 lb heavy HVAC truck write-off)." },
+  { id: "bot_compute", trade: "Compute", title: "Edge Compute Residual Rack + Solar", cost: 3200, monthlyBonus: 1250, squads: 3, art: "art/level3-robot-empire.jpg", desc: "Solar-powered microgrid running AI compute jobs 24 hours a day for recurring residual income (+ equipment depreciation)." },
+  { id: "bot_cybercab", trade: "Cybercab", title: "Teslara Autonomous EV Fleet", cost: 3600, monthlyBonus: 1400, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Self-driving Teslara ride-hailing fleet earning fares around the clock (+ commercial EV fleet depreciation)." },
+  { id: "bot_factory", trade: "Logistics", title: "Automated Factory & Shipping Hub", cost: 4200, monthlyBonus: 1580, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Lights-out manufacturing arms and autonomous cargo vans running nonstop supply chains (+ heavy fleet Sec. 179 write-off)." },
+  { id: "bot_hq", trade: "Empire", title: "Automated Solar & AI Fleet HQ", cost: 4800, monthlyBonus: 1750, squads: 5, art: "art/level3-robot-empire.jpg", desc: "Solar-roofed dispatch center commanding all trade fleets, AI compute racks, and community hubs." },
 ];
 
 const OFFICE_SEATS = [
@@ -402,7 +402,7 @@ const OFFICE_SEATS = [
   { id: "legal", ring: "suburban", lap: 3, title: "AI Legal", perk: "Prevents moving back on bad Life rolls", realSeatName: "Office maintenance" },
   { id: "ops", ring: "corporate", lap: 1, title: "AI Ops", perk: "Cuts Robot Chaos costs in half + +1 Cyber Defense die", realSeatName: "Kimi" },
   { id: "deal_desk", ring: "corporate", lap: 2, title: "AI Deal Desk", perk: "Cuts Business, Robot Upgrade & Deal Desk costs by 15%", realSeatName: "Claude" },
-  { id: "ceo", ring: "corporate", lap: 3, title: "AI CEO", perk: "Boosts total monthly passive income by 10% + unlocks Cyber War", realSeatName: "John" },
+  { id: "ceo", ring: "corporate", lap: 3, title: "AI CEO", perk: "Boosts total monthly passive income by 10% + unlocks Family Legacy Expansion", realSeatName: "John" },
 ];
 
 /* ---------- Level 4 Cyber War (Risk-Style Territory Map) ---------- */
@@ -430,9 +430,10 @@ const SPACE_META = {
   rental: { name: "Rental Property", short: "RENTAL", hint: "Buy a rental for 1 month of job pay. Earns 5% a month (7% with AI Marketer), growing with every raise.", color: "purple", art: "art/3d-printed-housing-resort.jpg" },
   audit: { name: "Tax Audit", short: "AUDIT", hint: "Roll a die: 1 to 3 pays 20% of monthly pay; 4 to 6 passes clean. AI Bookkeeper cancels 1 audit per ring.", color: "yellow", art: "art/ai-disruption-ledger.jpg" },
   lower_bill: { name: "Lower a Bill", short: "SAVE", hint: "Shop your bills and cut $125 a month off your monthly expenses for good.", color: "green", art: "art/robots-solar-hvac.jpg" },
-  business: { name: "Business & Robot Crew", short: "BIZ", hint: "Draw from the Business deck, launch a Trade Company, or deploy Robot Painters, Mowers, HVAC & Solar Bots.", color: "purple", art: "art/level3-robot-empire.jpg" },
-  deal_desk: { name: "Outer Deal Desk", short: "DEAL", hint: "High-yield Corporate business acquisition or Robot Fleet upgrade (15% off with AI Deal Desk).", color: "purple", art: "art/level3-robot-empire.jpg" },
-  robot_chaos: { name: "Robot Chaos / Cyber Skirmish", short: "ROBOT", hint: "Draw from the 120-card Robot Chaos deck. AI Ops cuts cash losses in half!", color: "red", art: "art/level4-cyber-war.jpg" },
+  business: { name: "Business & Fleet Equipment", short: "BIZ", hint: "Draw from the Business deck, launch a Trade Company, or buy trucks/equipment that boost income & tax write-offs.", color: "purple", art: "art/level3-robot-empire.jpg" },
+  deal_desk: { name: "Outer Deal Desk", short: "DEAL", hint: "High-yield Corporate business acquisition or AI Fleet upgrade (15% off with AI Deal Desk).", color: "purple", art: "art/level3-robot-empire.jpg" },
+  robot_chaos: { name: "AI Automation Challenge", short: "AI OPS", hint: "Draw from the AI Ops & Automation deck. AI Ops & Guardrails cut unexpected setbacks in half!", color: "red", art: "art/ai-disruption-ledger.jpg" },
+  family: { name: "Family Milestone · Have a Kid", short: "FAMILY", hint: "Welcome a child to your family (+$100/mo food & childcare today → grows into a powerful Level 4 Heir Multiplier!).", color: "blue", art: "art/youth-future-builders.jpg" },
 };
 
 function buildRingSpaces(ring, kinds) {
@@ -442,11 +443,11 @@ function buildRingSpaces(ring, kinds) {
 const RING_SPACES = {
   grind: buildRingSpaces("grind", [
     "start_payday", "life", "side_job", "life", "tax", "stock", "life", "bill",
-    "payday", "life", "rental", "side_job", "life", "audit", "lower_bill", "life",
+    "payday", "life", "rental", "side_job", "family", "audit", "lower_bill", "life",
   ]),
   suburban: buildRingSpaces("suburban", [
     "start_payday", "life", "business", "rental", "tax", "life", "stock", "bill",
-    "business", "life", "lower_bill", "business", "payday", "life", "rental", "tax",
+    "business", "family", "lower_bill", "business", "payday", "life", "rental", "tax",
     "business", "stock", "life", "bill", "business", "audit", "life", "business",
   ]),
   corporate: buildRingSpaces("corporate", [
@@ -459,16 +460,16 @@ const RING_SPACES = {
 
 const RING_LABELS = {
   grind: "Level 1 · The Grind (Helper Bot)",
-  suburban: "Level 2 · Business Owner (Trade Bots)",
-  corporate: "Level 3 · Dealmaker & Robot Empire",
-  cyberwar: "Level 4 · Generational Legacy & Cyber War",
+  suburban: "Level 2 · Business Owner (Trade & AI)",
+  corporate: "Level 3 · Dealmaker & AI Fleet",
+  cyberwar: "Level 4 · Family Legacy & Community Expansion",
 };
 
 const ROBOT_TIER_NAMES = {
   grind: "Tier 1 · Helper Bot",
   suburban: "Tier 2 · Trade Bot",
   corporate: "Tier 3 · Corporate AI Bot",
-  cyberwar: "Tier 4 · Cyber King Bot",
+  cyberwar: "Tier 4 · Family Legacy Architect",
 };
 
 /* ---------- Plain Money Formatting (G22: Plain Money Words Everywhere) ---------- */
@@ -637,6 +638,62 @@ function totalExpenses(p, territories = null) {
 }
 
 function cashFlow(p, territories = null, market = null, allPlayers = null) { return totalIncome(p, territories, market, allPlayers) - totalExpenses(p, territories); }
+
+/* ---------- Itemized Household Budget, Property Equity & Real Tax Write-Offs (Educational Est. — Consult a CPA) ---------- */
+function itemizedBudget(p) {
+  const internet = 80;
+  const phone = Math.max(80, p.phone || 150);
+  const kidFood = p.ring === "cyberwar" ? 0 : (p.kids * 100);
+  const baseFood = 400;
+  const food = baseFood + kidFood;
+  const otherLiving = Math.max(0, (p.living || 600) - internet - baseFood);
+  return {
+    housing: p.housing || 0,
+    car: (p.carPayment || 0) + carInsurance(p),
+    internet,
+    phone,
+    food,
+    kidFood,
+    otherLiving,
+    childcare: kidsCost(p),
+    studentLoan: studentLoanPayment(p),
+    creditCard: creditCardPayment(p),
+    billsLowered: p.billsLowered || 0,
+  };
+}
+
+function propertyEquity(p, market = null) {
+  const rentalEq = (p.rentals || 0) * 65000;
+  const bizEq = (p.businesses || []).length * 40000 + (p.robotUpgrades || []).length * 25000;
+  const stockEq = (p.stocks || 0) * 1000 + portfolioMarketValue(p, market);
+  const assets = Math.round((p.cash || 0) + rentalEq + bizEq + stockEq);
+  const liabilities = Math.round((p.studentLoan || 0) + (p.creditCard || 0));
+  return { assets, liabilities, netWorth: assets - liabilities, rentalEq, bizEq, stockEq };
+}
+
+function taxWriteOffSummary(p) {
+  const items = [];
+  const bizCount = (p.businesses || []).length;
+  const fleetCount = (p.robotUpgrades || []).length;
+  const hasDesk = (p.seats || []).length > 0;
+  if (bizCount > 0 || hasDesk) {
+    items.push({ icon: "💻", label: "Business Computer & AI Workstation (Sec. 179)", amount: 2500 });
+  }
+  const heavyTrucks = bizCount + fleetCount;
+  if (heavyTrucks > 0) {
+    items.push({ icon: "🚚", label: `Heavy Work Truck / Fleet >6,000 lbs GVWR (${heavyTrucks}× Sec. 179 & Bonus Dep.)`, amount: heavyTrucks * 18500 });
+  }
+  const solarOrNode = (p.businesses || []).filter((b) => /solar|hvac|heat|node|compute/i.test((b.trade || "") + " " + (b.title || ""))).length + (p.partnerDeals || []).length;
+  if (solarOrNode > 0) {
+    items.push({ icon: "☀️", label: `Solar-AC / $8k Heat-Pump & AI Node Depreciation (${solarOrNode}×)`, amount: solarOrNode * 8000 });
+  }
+  if ((p.rentals || 0) > 0) {
+    items.push({ icon: "🏠", label: `Rental Property 27.5-Yr Depreciation (${p.rentals}×)`, amount: p.rentals * 6500 });
+  }
+  const totalWriteOff = items.reduce((s, it) => s + it.amount, 0);
+  const reductionPct = Math.min(0.70, Math.round((totalWriteOff / 60000) * 100) / 100);
+  return { items, totalWriteOff, reductionPct };
+}
 
 function sideJobPayout(p) {
   const pay = jobPay(p);
@@ -1018,12 +1075,12 @@ function generateAiCoachTip(p, territories, market = null) {
   if (p.ring === "grind") {
     tips.push("Level 1 (The Grind): Study the Past 6-Month Market Report & 3 Chart Signals in the S&P 500 + Tech Stocks hub, complete 3 laps for 25% raises, and Get Married to enter Level 2.");
   } else if (p.ring === "suburban") {
-    tips.push("Level 2 (Business Owner): Launch Solar-Powered AC (Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
+    tips.push("Level 2 (Business Owner): Launch Solar-Powered AC ($8k Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
   } else if (p.ring === "corporate") {
     tips.push("Level 3 (Robot Empire): Market reports shift into Futuristic AI Forecasts! Deploy Window Bots, Solar Spray Drones, Robot Maids, Teslara Cybercabs, and Automated Factory Logistics to build your Level 4 army.");
   } else {
     const owned = territories.filter((t) => t.owner === p.id).length;
-    tips.push("Level 4 (Cyber War): You control " + owned + " of 10 territories. Deploy squads, activate Cyber Shields, and capture the Central Corporate AI HQ to win!");
+    tips.push("Level 4 (Family Legacy): You lead " + owned + " of 10 community hubs. Grow your AI Builder Teams, mentor your grown Heirs, and expand your legacy!");
   }
   tips.push("Goal tracker: Passive income is " + money(pass) + " of " + money(exp) + " expenses (remaining gap: " + money(gap) + " a month).");
   return tips;
