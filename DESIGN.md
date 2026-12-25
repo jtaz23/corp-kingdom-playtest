@@ -1,6 +1,6 @@
 # Corp Kingdom: Rise Above the Machine — Youth & Classroom Edition (Master Design Spec)
 
-> **Mission:** Help kids, teens, and students **overcome adversity and break free from passive doomscrolling**—putting an exciting, zero-cost strategy game into classrooms, after-school programs, and homes so young people learn real financial literacy, skilled trades, and practical AI skills, replacing fear of AI with genuine excitement for the future.
+> **Mission:** Help **inner-city and underprivileged kids, teens, and students** overcome adversity, break free from doomscrolling, and line up real careers and a bright future—putting a free strategy game into schools, youth centers, and homes that teaches financial literacy, practical AI skills, **Fiber internet, Solar-Powered AC, AI Nodes with solar batteries, $8,000 heat-pump rebates, tax write-offs & bonus depreciation** (educational estimates; consult a CPA), and **Lower Bills AI** community savings programs for families facing rising living costs.
 >
 > **Version:** 2.5 (5-Stage Illustrated Hybrid + 375 Cards + Classroom-Ready Zero-Login Web Build)
 
