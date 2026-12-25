@@ -28,11 +28,20 @@
 
 ---
 
-## 3. Compliant Ways People Can Back or Invest in the Real Business
+## 3. 50/50 Ad-Sponsor Partnership Model: In-Game Simulation vs. Real-World Law
 
-> **CRITICAL LEGAL & YOUTH-SAFETY WALL:**
-> 1. **Never solicit investments inside a Youth/Classroom Edition.** School/student builds must remain **100% free, zero-ads, zero-monetization, zero investment links**. Any investor portal must live on a separate **Adult / Founder Website**.
-> 2. **Never sell shares, profit splits, or "invest in our business" directly inside an app** without proper SEC registration or exemption—doing so violates federal securities laws. **Always consult a licensed securities attorney before taking outside capital.**
+### A. Inside the Game (100% Safe & Awesome for Kids & Classrooms — Virtual Game Cash)
+- **How it works in Corp Kingdom:** Students can fund **virtual ad budgets** for real-style trade businesses (Solar-AC, HVAC, Roofing, Lawn) **without running the trucks**—on a clean **50/50 partnership profit split**!
+- **What kids learn:** Customer Acquisition Cost (CAC), Return on Ad Spend (ROAS), how a 50/50 operator-plus-capital partnership works, why bad ads lose money while good targeting + AI follow-up compounds, and how **live anonymized telemetry** from real businesses makes the numbers feel real.
+
+### B. Real-World Money Guardrail (CRITICAL LEGAL & YOUTH-SAFETY WALL)
+> **DO NOT take real money from minors/kids—and DO NOT run a passive "put money into our ads for a 50/50 profit split" pool without securities counsel!**
+> 1. **Youth & School Protection:** Under federal/state law, minors cannot enter binding investment/partnership contracts, and schools will instantly ban any app that solicits real money from students. Keep **Corp Kingdom Youth & Classroom Edition 100% virtual, free, and zero-payment**.
+> 2. **SEC Howey Test Warning (Even for Adults):** Taking passive cash from people ("fund our ads without running the business") in exchange for a **50/50 profit share** from your company's efforts is legally classified as a **security (investment contract)** under SEC rules. Doing that informally without an SEC exemption carries major legal liability.
+> 3. **Safe Real-World Educational Bridge for Teens:** Partner with **DECA, FBLA, or high-school marketing classes** where students design sample ad creatives and AI workflows for real local trade businesses using **virtual budgets** to compete for **scholarships, internships, or grant prizes** (zero money out of students' pockets!).
+> 4. **Safe Real-World Path for Adults:**
+>    - **Active Affiliate / Performance Marketing (Non-Security):** Independent **adult** marketers who run *their own* ad accounts and creative effort earn standard pay-per-lead / affiliate commissions (with FTC disclosure)—not pooling passive cash into your company.
+>    - **Passive Adult Investors:** Use a compliant **Regulation Crowdfunding (Reg CF)** portal (**Wefunder, StartEngine, Republic**) or **Reg D** with a securities attorney—hosted on a **separate adult investor website**, never inside the student game.
 
 ### 4 Legitimate, Proven Paths (For Adults Only)
 | Path | Best For | How It Works | Compliance Overhead |
