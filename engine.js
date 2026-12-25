@@ -325,6 +325,44 @@ function portfolioMarketValue(p, market) {
   return Math.round(total);
 }
 
+/* ---------- Virtual 50/50 → 75% Training-Scaled Product Partner Desk + n8n Business Workflow Nodes ---------- */
+const PRODUCT_PARTNER_DEALS = [
+  { id: "pp_load_ctrl", title: "Smart Peak-Load Controllers & LowerBills Kit", stake: 600, grossMonthly: 480, art: "art/robots-solar-hvac.jpg", desc: "Fund virtual local ads for smart home load controllers without running trucks — start at a 50/50 split and train up to 75%!" },
+  { id: "pp_solar_ac", title: "Solar-Powered AC + $8k Heat Pump Rebates", stake: 900, grossMonthly: 700, art: "art/robots-solar-hvac.jpg", desc: "Back virtual ad campaigns pairing $8k state heat-pump rebates with solar-powered AC — your profit share climbs as you level up." },
+  { id: "pp_trade_bots", title: "Neighborhood Robot Mower & Solar Drone Ad Blitz", stake: 1100, grossMonthly: 900, art: "art/robots-painter-mower.jpg", desc: "Sponsor virtual neighborhood marketing for autonomous yard & solar-cleaning crews — earn 50% to 75% of net cash flow." },
+  { id: "pp_edge_compute", title: "PowrGrid Solar + Edge AI Compute Node", stake: 1500, grossMonthly: 1240, art: "art/level4-cyber-war.jpg", desc: "Co-fund virtual launch campaigns for solar-powered edge AI compute racks earning monthly residual profit." },
+  { id: "pp_3d_home", title: "3D-Printed Solar Cabin & Air-to-Water Pod", stake: 2000, grossMonthly: 1680, art: "art/3d-printed-housing-resort.jpg", desc: "Back virtual marketing for off-grid 3D-printed concrete cabins with air-to-water systems — scales from 50% up to 75% share." },
+];
+
+const N8N_WORKFLOW_NODES = [
+  { id: "n8n_trigger", step: 1, icon: "⚡", title: "Lead Trigger Node", cost: 400, desc: "Auto-captures Solar, HVAC & Roofing leads from web forms into your Virtual Office." },
+  { id: "n8n_guardrail", step: 2, icon: "🛡", title: "Prompt Guardrail Node", cost: 500, desc: "Rate-limits outreach & verifies messages — cuts Runaway Bot penalties in HALF!" },
+  { id: "n8n_ai_quote", step: 3, icon: "🤖", title: "AI Quote & Rebate Node", cost: 700, desc: "Calculates $8k heat-pump rebates & sends instant estimates 24/7." },
+  { id: "n8n_split", step: 4, icon: "🤝", title: "Auto-Dispatch & Split Node", cost: 900, desc: "Dispatches Robot Crews & auto-settles your trained partner profit share cleanly." },
+];
+
+function n8nWorkflowMult(p) {
+  const nodes = (p && p.n8nNodes) || [];
+  if (nodes.length >= 4) return 1.35;
+  return Number((1 + nodes.length * 0.08).toFixed(2));
+}
+
+function partnerShareInfo(p) {
+  if (!p) return { pct: 50, tier: "Apprentice Partner (50/50)" };
+  const pts = (p.totalLaps || 0) + ((p.n8nNodes || []).length * 2) + ((p.seats || []).length);
+  if (pts >= 14) return { pct: 75, tier: "Master Partner (75/25 Split!)" };
+  if (pts >= 10) return { pct: 68, tier: "Executive Partner (68/32)" };
+  if (pts >= 6) return { pct: 62, tier: "Certified AI Operator (62/38)" };
+  if (pts >= 3) return { pct: 55, tier: "Trained Builder (55/45)" };
+  return { pct: 50, tier: "Apprentice Partner (50/50)" };
+}
+
+function partnerDealsIncome(p) {
+  const share = partnerShareInfo(p).pct / 100;
+  const base = ((p && p.partnerDeals) || []).reduce((s, d) => s + Math.round((d.grossMonthly || (d.yourSplit ? d.yourSplit * 2 : 0)) * share), 0);
+  return Math.round(base * n8nWorkflowMult(p));
+}
+
 const STARTER_COMPANIES = [
   { id: "co_land_lease", trade: "Real Estate", title: "Land Lease-Option · Glamping & Zipline Resort", cost: 1600, monthly: 720, art: "art/3d-printed-housing-resort.jpg", desc: "Control acreage with a lease-option to buy! Start with short-term stay glamping tents, zip lines, pools & water slides to build cash & traffic, then exercise the buyout!" },
   { id: "co_shipping_import", trade: "Shipping", title: "Shipping Container Import & Repurpose Co.", cost: 2300, monthly: 920, art: "art/3d-printed-housing-resort.jpg", desc: "Import goods & lease shipping containers with fluctuating loan rates — if freight slows down, convert idle containers directly into modular housing & apartments!" },
@@ -517,11 +555,11 @@ function computeLegacyTransition(p) {
     heirLabel: heirs > 0 ? heirs + (heirs === 1 ? " Next-Gen Heir" : " Next-Gen Heirs") : "Community Foundation Trust",
   };
 }
-function stockUnitYield(p) { return Math.round(jobPay(p) * (hasSeat(p, "analyst") ? 0.06 : 0.05) * effectiveStockMult(p)); }
-function rentalUnitYield(p) { return Math.round(jobPay(p) * (hasSeat(p, "marketer") ? 0.07 : 0.05)); }
+function stockUnitYield(p) { return Math.round(Math.min(jobPay(p), 12000) * (hasSeat(p, "analyst") ? 0.06 : 0.05) * effectiveStockMult(p)); }
+function rentalUnitYield(p) { return Math.round(Math.min(jobPay(p), 12000) * (hasSeat(p, "marketer") ? 0.07 : 0.05)); }
 function stockIncome(p) { return p.stocks * stockUnitYield(p); }
 function rentalIncome(p) { return p.rentals * rentalUnitYield(p); }
-function businessIncome(p) { return Math.round(p.businesses.reduce((s, b) => s + b.monthly, 0) * heirTradeMult(p)); }
+function businessIncome(p) { return Math.round(p.businesses.reduce((s, b) => s + b.monthly, 0) * heirTradeMult(p) * n8nWorkflowMult(p)); }
 function robotCrewIncome(p) {
   const base = p.robotUpgrades.reduce((s, r) => s + r.monthlyBonus, 0);
   const effMult = neighborhoodDispatchMult(p) * heirTradeMult(p);
@@ -565,7 +603,7 @@ function territoryIncomeForPlayer(p, territories) {
 }
 
 function passiveIncome(p, territories = null, market = null, allPlayers = null) {
-  const raw = stockIncome(p) + portfolioDividendIncome(p, market) + rentalIncome(p) + businessIncome(p) + robotCrewIncome(p) + affiliateIncome(p, allPlayers) + p.cardPassiveBonus + territoryIncomeForPlayer(p, territories) + heirWarBonusIncome(p);
+  const raw = stockIncome(p) + portfolioDividendIncome(p, market) + rentalIncome(p) + businessIncome(p) + partnerDealsIncome(p) + robotCrewIncome(p) + affiliateIncome(p, allPlayers) + p.cardPassiveBonus + territoryIncomeForPlayer(p, territories) + heirWarBonusIncome(p);
   const ceoMult = hasSeat(p, "ceo") ? 1.1 : 1;
   return Math.round(raw * ceoMult * heirLegacyMult(p));
 }
@@ -913,6 +951,8 @@ function makePlayer(idx, name, rival, avatarId, job, mode) {
     businesses: startRing === "corporate" || startRing === "cyberwar"
       ? [{ id: "seed_biz_" + idx, title: "Solar Install Co.", monthly: 1200, ring: "suburban", trade: "Solar" }]
       : [],
+    partnerDeals: [],
+    n8nNodes: [],
     robotUpgrades: startRing === "cyberwar"
       ? [
           { id: "bot_solar", title: "Solar Panel Lifter Bots", monthlyBonus: 950, trade: "Solar" },
@@ -950,12 +990,13 @@ function unlockSeatForLap(p, ring, lapNumber) {
 }
 
 function checkWinner(players, mode, territories, market = null) {
+  const neededTerr = players.length >= 5 ? 4 : 6;
   for (let i = 0; i < players.length; i++) {
     const p = players[i];
     if (mode === "sandbox-cyberwar" || p.ring === "cyberwar") {
       const owned = territories.filter((t) => t.owner === p.id).length;
       const citadelHeld = territories.find((t) => t.id === "t_machine_mid")?.owner === p.id;
-      if ((owned >= 6 || citadelHeld) && passiveIncome(p, territories, market, players) >= totalExpenses(p, territories)) {
+      if ((owned >= neededTerr || citadelHeld) && passiveIncome(p, territories, market, players) >= totalExpenses(p, territories)) {
         return i;
       }
     } else if (mode !== "full" && passiveIncome(p, territories, market, players) >= totalExpenses(p, territories)) {
