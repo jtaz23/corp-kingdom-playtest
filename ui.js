@@ -133,18 +133,83 @@ function renderSpaceIconSvg(kind, size = 34) {
   </svg>`;
 }
 
+function renderDiceHandSvg(state = "ready") {
+  // Custom illustrated golden-warm hand holding / tossing the die (always unmistakably visible!)
+  if (state === "grabbed") {
+    return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+      <path d="M18 32 C16 22 24 18 30 22 L32 16 C36 14 42 17 42 23 L46 21 C50 22 52 28 49 34 L46 47 C44 55 34 58 24 55 C16 52 14 42 18 32 Z" fill="#f4c794" stroke="#7c2d12" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M26 26 V37 M34 24 V36 M42 26 V37" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="20" y="48" width="24" height="10" rx="4" fill="#1e3a8a" stroke="#f6dc88" stroke-width="1.8"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+    <path d="M22 34 L16 20 C15 17 19 15 21 18 L27 29 L26 12 C26 9 31 9 31 12 L33 28 L36 11 C37 8 42 9 41 12 L39 29 L45 16 C46 13 51 15 49 18 L43 36 C42 47 36 53 27 52 C19 51 15 44 17 36 L12 31 C10 29 13 25 16 27 Z" fill="#f4c794" stroke="#7c2d12" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="19" y="49" width="22" height="10" rx="4" fill="#1e3a8a" stroke="#f6dc88" stroke-width="1.8"/>
+  </svg>`;
+}
+
 function getCardArtForEvent(kind, card) {
   const txt = ((card?.title || "") + " " + (card?.text || "")).toLowerCase();
+  if (kind === "rental" || txt.includes("3d") || txt.includes("glamping") || txt.includes("container") || txt.includes("apartment") || txt.includes("loft") || txt.includes("rental") || txt.includes("house")) return "art/3d-printed-housing-resort.jpg";
   if (txt.includes("doomscroll") || txt.includes("school") || txt.includes("maker") || txt.includes("mentor") || txt.includes("future-ready") || txt.includes("student")) return "art/youth-future-builders.jpg";
   if (txt.includes("colosseum") || txt.includes("movie") || txt.includes("studio") || txt.includes("premiere") || txt.includes("arena")) return "art/level5-colosseum-studio.jpg";
   if (txt.includes("clinic") || txt.includes("dental") || txt.includes("medical") || txt.includes("surgery")) return "art/medical-ai-robot-surgery.jpg";
-  if (txt.includes("3d") || txt.includes("glamping") || txt.includes("container") || txt.includes("apartment") || txt.includes("loft")) return "art/3d-printed-housing-resort.jpg";
-  if (txt.includes("guardrail") || txt.includes("runaway") || txt.includes("over-talking") || txt.includes("disrupt") || txt.includes("layoff") || txt.includes("audit") || kind === "tax" || kind === "audit") return "art/ai-disruption-ledger.jpg";
+  if (txt.includes("guardrail") || txt.includes("runaway") || txt.includes("over-talking") || txt.includes("disrupt") || txt.includes("layoff") || txt.includes("audit") || kind === "tax" || kind === "audit" || kind === "bill") return "art/ai-disruption-ledger.jpg";
   if (kind === "robot_chaos" || txt.includes("cyber") || txt.includes("hack") || txt.includes("war")) return "art/level4-cyber-war.jpg";
-  if (txt.includes("paint") || txt.includes("lawn") || txt.includes("mower") || txt.includes("yard") || txt.includes("house") || txt.includes("home")) return "art/robots-painter-mower.jpg";
-  if (txt.includes("solar") || txt.includes("hvac") || txt.includes("roof") || txt.includes("panel") || txt.includes("heat pump") || kind === "side_job") return "art/robots-solar-hvac.jpg";
+  if (txt.includes("paint") || txt.includes("lawn") || txt.includes("mower") || txt.includes("yard") || txt.includes("home")) return "art/robots-painter-mower.jpg";
+  if (txt.includes("solar") || txt.includes("hvac") || txt.includes("roof") || txt.includes("panel") || txt.includes("heat pump") || kind === "side_job" || kind === "lower_bill") return "art/robots-solar-hvac.jpg";
   if (kind === "business" || kind === "deal_desk") return "art/level3-robot-empire.jpg";
+  if (kind === "stock") return "art/n8n-workflow-studio.jpg";
   return SPACE_META[kind]?.art || "art/hero.jpg";
+}
+
+function renderBoardActionPopup() {
+  const active = app.players[app.turn];
+  if (!active) return "";
+  const pr = app.prompt;
+  if (pr) {
+    const sp = pr.space || RING_SPACES[active.ring]?.[active.pos] || { name: "Board Event", kind: pr.kind };
+    const card = pr.card;
+    const art = getCardArtForEvent(pr.kind, card);
+    const ov = spaceOverlayInfo(active, sp);
+    const kindIcons = {
+      start_payday: "💰", payday: "💵", side_job: "⚡", lower_bill: "📉", life: "🃏",
+      tax: "🏛", audit: "🔍", bill: "🧾", stock: "📈", rental: "🏠", business: "🏢",
+      deal_desk: "💎", robot_chaos: "🤖", marry: "💍", ai_disruption: "⚡", runaway_bot: "🛡",
+    };
+    const icon = kindIcons[pr.kind] || "🎲";
+    const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Buy Rental House / Duplex ($4,000 → +$650/mo)" : pr.kind === "stock" ? "📈 Buy Stock Share ($1,000 → Passive Yield)" : sp.name);
+    const cardText = card ? card.text : ov.detail;
+    const badgeColor = (pr.kind === "bill" || pr.kind === "tax" || pr.kind === "audit" || pr.kind === "robot_chaos" || pr.kind === "runaway_bot") ? "rgba(185,28,28,0.85)" : "rgba(21,128,61,0.85)";
+    const badgeLabel = card && card.cost ? `Cost ${money(card.cost)}${card.monthly ? " → +" + money(card.monthly) + "/mo" : ""}`
+      : card && card.cash ? (card.cash > 0 ? "+" + money(card.cash) : money(card.cash))
+      : ov.badge;
+    return `
+      <div class="board-action-popup" role="status" aria-live="polite">
+        <img src="${art}" alt="${esc(cardTitle)}"/>
+        <div style="min-width:0;">
+          <div class="board-action-head">
+            <span style="font-size:0.74rem;color:#7dd3fc;font-weight:800;">${icon} ${esc(active.name)} landed on ${esc(sp.name)}${card ? " · Pulled Card!" : ""}</span>
+            <span class="pill" style="background:${badgeColor};color:#fff;border-color:rgba(255,255,255,0.35);font-size:0.72rem;">${esc(badgeLabel)}</span>
+          </div>
+          <div class="board-action-title">${esc(cardTitle)}</div>
+          <div class="board-action-sub">${esc(String(cardText || "").slice(0, 135))}${String(cardText || "").length > 135 ? "…" : ""}</div>
+        </div>
+      </div>
+    `;
+  }
+  if (app.log && app.log[0] && app.phase !== "roll") {
+    return `
+      <div class="board-action-popup" style="grid-template-columns:1fr;padding:8px 12px;">
+        <div class="board-action-head">
+          <span style="font-size:0.78rem;color:var(--gold-soft);font-weight:800;">🎲 Latest Move: ${esc(active.name)}</span>
+          <span class="pill" style="font-size:0.7rem;">Cash: ${money(active.cash)} · Passive: ${money(passiveIncome(active, app.territories, app.market, app.players))}/mo</span>
+        </div>
+        <div class="board-action-sub">${esc(app.log[0])}</div>
+      </div>
+    `;
+  }
+  return "";
 }
 
 const IDEAS_STORAGE_KEY = "corp_kingdom_community_ideas";
@@ -1191,7 +1256,9 @@ function maybeRunBotTurn() {
   if (!p || (!p.rival && !app.allAiAutoPlay)) return;
   if (app.botTimer) clearTimeout(app.botTimer);
 
-  const delay = app.allAiAutoPlay ? 110 : 420;
+  const delay = app.allAiAutoPlay
+    ? (app.phase === "resolve" && app.prompt ? 560 : 120)
+    : 420;
   app.botTimer = setTimeout(() => {
     app.botTimer = null;
     const bot = app.players[app.turn];
@@ -1378,60 +1445,63 @@ function renderIllustratedBoard() {
     camTransform = `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%) scale(${scale})`;
   }
 
+  const spaceShortIcons = {
+    start_payday: "💰Start", payday: "💵Pay", side_job: "⚡Job", lower_bill: "📉Save",
+    life: "🃏Life", tax: "🏛Tax", audit: "🔍Aud", bill: "🧾Bill",
+    stock: "📈Stk", rental: "🏠Rent", business: "🏢Biz", deal_desk: "💎Deal", robot_chaos: "🤖Bot",
+  };
   let nodesSvg = [];
   for (const rId of ["grind", "suburban", "corporate"]) {
     const spaces = RING_SPACES[rId];
+    const isActiveRing = active.ring === rId;
     spaces.forEach((sp, idx) => {
       const pt = getIllustratedPoint(rId, idx);
-      const isCurrent = active.ring === rId && active.pos === idx;
+      const isCurrent = isActiveRing && active.pos === idx;
       const ov = spaceOverlayInfo(overlayPlayer, sp);
-      if (app.cashFlowOverlay || isCurrent || app.zoomedIn) {
-        const bg = app.cashFlowOverlay ? OVERLAY_FILL[ov.color] : "rgba(7,18,34,0.82)";
-        const border = isCurrent ? "#fef08a" : "rgba(229,190,75,0.75)";
-        const label = app.cashFlowOverlay ? ov.badge : sp.short;
+      if (app.cashFlowOverlay || isCurrent || (isActiveRing && !app.zoomedIn) || (app.zoomedIn && isActiveRing)) {
+        const bg = app.cashFlowOverlay ? OVERLAY_FILL[ov.color] : (isCurrent ? "rgba(180,83,9,0.95)" : "rgba(7,18,34,0.84)");
+        const border = isCurrent ? "#fef08a" : "rgba(229,190,75,0.72)";
+        const label = app.cashFlowOverlay ? ov.badge : (spaceShortIcons[sp.kind] || sp.short);
         nodesSvg.push(`
           <g class="${isCurrent ? "space-active-glow" : ""}" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})">
             <title>${esc(sp.name)} — ${esc(ov.detail)}</title>
-            <rect x="-28" y="-13" width="56" height="26" rx="7" fill="${bg}" stroke="${border}" stroke-width="${isCurrent ? 3 : 1.4}" opacity="${isCurrent ? 0.98 : 0.88}"/>
-            <text x="0" y="3.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${esc(label)}</text>
+            <rect x="-27" y="-11" width="54" height="22" rx="6" fill="${bg}" stroke="${border}" stroke-width="${isCurrent ? 3 : 1.3}" opacity="${isCurrent ? 1 : 0.9}"/>
+            <text x="0" y="3.5" text-anchor="middle" fill="#fff" font-size="8.6" font-weight="800">${esc(label)}</text>
           </g>
-        `);
-      } else {
-        nodesSvg.push(`
-          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="6" fill="rgba(7,18,34,0.45)" stroke="rgba(229,190,75,0.65)" stroke-width="1.2">
-            <title>${esc(sp.name)} — ${esc(ov.detail)}</title>
-          </circle>
         `);
       }
     });
   }
 
-  // Level 4 Outer Border Territories right on the Illustrated 4-Level Map!
-  const l4Spots = [
-    { id: "t_solar_west", x: 295, y: 65, label: "Solar Valley" },
-    { id: "t_airbnb", x: 90, y: 260, label: "Airbnb Pods" },
-    { id: "t_dome_north", x: 700, y: 65, label: "Solar Ridge" },
-    { id: "t_machine_north", x: 910, y: 95, label: "Machine Army" },
-    { id: "t_skyline", x: 925, y: 410, label: "Trade Coast" },
-    { id: "t_machine_mid", x: 905, y: 905, label: "Iron Citadel" },
-    { id: "t_cyber_core", x: 675, y: 935, label: "Cyber Grid" },
-    { id: "t_trade_hub", x: 315, y: 935, label: "Bot Foundry" },
-    { id: "t_machine_south", x: 95, y: 905, label: "Rogue Bots" },
-    { id: "t_north_gate", x: 85, y: 695, label: "Off-Grid Hub" },
-  ];
-  l4Spots.forEach((spot) => {
-    const t = app.territories.find((x) => x.id === spot.id);
-    if (!t) return;
-    const fill = t.owner === "machine" ? "#dc2626" : (t.owner === "p0" ? "#0284c7" : "#16a34a");
-    nodesSvg.push(`
-      <g class="territory-node" data-terr-jump="${t.id}" transform="translate(${spot.x}, ${spot.y})">
-        <title>LEVEL 4 · ${esc(t.name)} (${t.squads} Robot Squads, earns ${money(t.income)} a month) — Click to open Cyber War</title>
-        <rect x="-46" y="-17" width="92" height="34" rx="9" fill="rgba(6,16,31,0.88)" stroke="${fill}" stroke-width="2.4"/>
-        <text x="0" y="-2" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">L4 · 🤖 ${t.squads}</text>
-        <text x="0" y="11" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">${esc(spot.label)}</text>
-      </g>
-    `);
-  });
+  // Only show Level 4 Outer Border Territory pins once someone reaches Level 3+ or turns on Cash-Flow Overlay (keeps Levels 1-2 uncluttered & sharp!)
+  const showL4Pins = app.cashFlowOverlay || app.players.some((pl) => pl.ring === "corporate" || pl.ring === "cyberwar");
+  if (showL4Pins) {
+    const l4Spots = [
+      { id: "t_solar_west", x: 295, y: 65, label: "Solar Valley" },
+      { id: "t_airbnb", x: 90, y: 260, label: "Airbnb Pods" },
+      { id: "t_dome_north", x: 700, y: 65, label: "Solar Ridge" },
+      { id: "t_machine_north", x: 910, y: 95, label: "Machine Army" },
+      { id: "t_skyline", x: 925, y: 410, label: "Trade Coast" },
+      { id: "t_machine_mid", x: 905, y: 905, label: "Iron Citadel" },
+      { id: "t_cyber_core", x: 675, y: 935, label: "Cyber Grid" },
+      { id: "t_trade_hub", x: 315, y: 935, label: "Bot Foundry" },
+      { id: "t_machine_south", x: 95, y: 905, label: "Rogue Bots" },
+      { id: "t_north_gate", x: 85, y: 695, label: "Off-Grid Hub" },
+    ];
+    l4Spots.forEach((spot) => {
+      const t = app.territories.find((x) => x.id === spot.id);
+      if (!t) return;
+      const fill = t.owner === "machine" ? "#dc2626" : (t.owner === "p0" ? "#0284c7" : "#16a34a");
+      nodesSvg.push(`
+        <g class="territory-node" data-terr-jump="${t.id}" transform="translate(${spot.x}, ${spot.y})">
+          <title>LEVEL 4 · ${esc(t.name)} (${t.squads} Robot Squads, earns ${money(t.income)} a month) — Click to open Cyber War</title>
+          <rect x="-46" y="-17" width="92" height="34" rx="9" fill="rgba(6,16,31,0.88)" stroke="${fill}" stroke-width="2.4"/>
+          <text x="0" y="-2" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">L4 · 🤖 ${t.squads}</text>
+          <text x="0" y="11" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">${esc(spot.label)}</text>
+        </g>
+      `);
+    });
+  }
 
   // Player tokens (Chrome Robot + Avatar ring markers)
   app.players.forEach((pl, idx) => {
@@ -1462,10 +1532,14 @@ function renderIllustratedBoard() {
   return `
     <div class="illustrated-viewport">
       <div class="illustrated-camera" style="transform:${camTransform};">
-        <img src="art/board-4level-original.jpg" alt="Original Illustrated 4-Level Corp Kingdom Map" class="illustrated-board-img"/>
+        <img src="art/board-4level-original.jpg" alt="Razor-Sharp Illustrated 4-Level Corp Kingdom Map" class="illustrated-board-img"/>
         <svg class="illustrated-svg-layer" viewBox="0 0 1000 1000">
           ${nodesSvg.join("")}
         </svg>
+      </div>
+      <div class="board-asset-strip">
+        <strong style="color:var(--gold-soft);">${esc(active.name)} · ${esc(RING_LABELS[active.ring] || active.ring)}</strong>
+        <span style="color:#e2e8f0;">💵 Cash: <strong style="color:#86efac;">${money(active.cash)}</strong> · 🏠 Rentals: <strong>${active.rentals}</strong> · 🏢 Businesses: <strong>${active.businesses.length}</strong> · 📈 Stocks: <strong>${active.stocks}</strong></span>
       </div>
       ${!app.zoomedIn ? `
         <div class="center-hub">
@@ -1474,8 +1548,9 @@ function renderIllustratedBoard() {
           <div class="hub-sub">${canRoll ? "Tap Die / Space" : esc(ROBOT_TIER_NAMES[active.ring])}</div>
         </div>
       ` : ""}
+      ${renderBoardActionPopup()}
       <div class="zoom-hud-bar">
-        <span class="zoom-badge">${app.zoomedIn ? "🔍 Zoomed into " + esc(RING_SPACES[active.ring]?.[active.pos]?.name || "Sector") : "🗺 Full 4-Level Illustrated Map"}</span>
+        <span class="zoom-badge">${app.zoomedIn ? "🔍 Zoomed into " + esc(RING_SPACES[active.ring]?.[active.pos]?.name || "Sector") : "🗺 Sharp 4-Level Map · Active Ring Labeled"}</span>
         <div style="display:flex;gap:6px;">
           <button id="btn-toggle-zoom-cam" class="btn btn-sm btn-primary">${app.zoomedIn ? "🔍 Zoom Out Full Map" : "🔍 Zoom to My Piece"}</button>
           <button id="btn-open-cyberwar" class="btn btn-sm btn-cyan">⚔ Level 4 Cyber War</button>
@@ -1551,6 +1626,7 @@ function renderCleanRingsBoard() {
         <button id="center-die-btn" type="button" class="die-cube ${app.dieRolling ? "rolling" : ""} ${canRoll ? "" : "disabled"}" ${canRoll ? "" : "disabled"}>${app.die ? DIE_FACES[app.die] : "🎲"}</button>
         <div class="hub-sub">4-Ring Map</div>
       </div>
+      ${renderBoardActionPopup()}
     </div>
   `;
 }
@@ -1739,8 +1815,8 @@ function renderLandingPanel() {
               <button id="btn-roll" class="btn btn-primary btn-sm" ${canAct ? "" : "disabled"}>🎲 Press to Roll Die</button>
             </div>
             <div id="dice-hand-stage" class="dice-hand-stage">
-              <div id="hand-die" class="hand-die" style="left:28px;top:14px;">${DIE_FACES[app.die || 6]}</div>
-              <div id="hand-cursor" class="hand-cursor" style="left:58px;top:24px;">✋</div>
+              <div id="hand-die" class="hand-die" style="left:28px;top:20px;">${DIE_FACES[app.die || 6]}</div>
+              <div id="hand-cursor" class="hand-cursor" style="left:58px;top:16px;">${renderDiceHandSvg("ready")}</div>
             </div>
           </div>
         ` : `<div class="action-row"><button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>⚡ Collect Income &amp; Squads</button></div>`}
@@ -3183,7 +3259,7 @@ function bindEvents() {
       lastX = e.clientX - r.left;
       lastY = e.clientY - r.top;
       lastT = performance.now();
-      handEl.textContent = "✊";
+      handEl.innerHTML = renderDiceHandSvg("grabbed");
       dieEl.classList.add("grabbed");
       setPos(lastX - 24, lastY - 24, -10);
     };
@@ -3207,7 +3283,7 @@ function bindEvents() {
     const onUp = () => {
       if (!dragging) return;
       dragging = false;
-      handEl.textContent = "🖐";
+      handEl.innerHTML = renderDiceHandSvg("ready");
       dieEl.classList.remove("grabbed");
       if (Math.hypot(vx, vy) < 6) { vx = 12 + Math.random() * 6; vy = (Math.random() - 0.5) * 10; }
       const finalRoll = 1 + Math.floor(Math.random() * 6);
