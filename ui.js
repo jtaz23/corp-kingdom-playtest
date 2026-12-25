@@ -585,7 +585,7 @@ function applySpaceAction(choice) {
       return;
     }
     const r = pr.subRoll;
-    const halve = hasSeat(p, "ops");
+    const halve = hasSeat(p, "ops") || ((p.n8nNodes || []).includes("n8n_guardrail"));
     let delta = 0;
     let summary = "";
     if (r === 6) {
@@ -761,6 +761,21 @@ function applySpaceAction(choice) {
 
   if (pr.kind === "business" || pr.kind === "deal_desk") {
     const card = pr.card;
+    if (!card) { app.prompt = null; checkForWinAndRender(); return; }
+    // Negative business events (e.g. Negative Review Hit with cash < 0 and monthly <= 0) resolve as mandatory hits, not buyable businesses!
+    const isNegativeEvent = !card.keep && !card.down && (card.cash || 0) < 0 && (card.monthly || 0) <= 0;
+    if (isNegativeEvent) {
+      const adj = Math.round((card.cash || 0) * liabilityLossMult(p));
+      runWithOptionalAudit(adj, card.title, () => {
+        const cur = applyCashDelta(app.players[app.turn], adj);
+        if (card.monthly < 0) cur.cardExpenseDelta += Math.abs(card.monthly);
+        app.players[app.turn] = cur;
+        addLog(cur.name + " handled business setback \"" + card.title + "\": " + plainCardMoneyLine(card));
+        app.prompt = null;
+        checkForWinAndRender();
+      });
+      return;
+    }
     if (choice === "pass") { addLog(p.name + " passed on \"" + card.title + "\"."); app.prompt = null; checkForWinAndRender(); return; }
     if (card.keep && choice === "keep") { keepDrawnCard(card, "business"); return; }
     const disc = hasSeat(p, "deal_desk") ? 0.15 : 0;
@@ -1711,6 +1726,7 @@ function renderLandingPanel() {
           <button id="btn-arena" class="btn btn-danger" ${canAct ? "" : "disabled"}>🏟 Level 5 Arena &amp; Studio</button>
           <button id="btn-robots" class="btn btn-cyan" ${canAct ? "" : "disabled"}>🤖 Robot Hangar</button>
           <button id="btn-company" class="btn" ${canAct ? "" : "disabled"}>🏢 Trade &amp; Solar AC</button>
+          <button id="btn-partner-n8n" class="btn btn-emerald" ${canAct ? "" : "disabled"}>🤝 50/50 &amp; n8n Lab</button>
           <button id="btn-trade" class="btn" ${canAct && app.players.length > 1 ? "" : "disabled"}>🤝 Trade</button>
           ${!p.rival && p.ring !== "grind" ? `<label class="toggle-pill" title="When ON, your AI automatically buys affordable rentals/stocks at end of turn using surplus cash above $2,500"><input id="toggle-autoinvest" type="checkbox" ${p.autoInvest ? "checked" : ""}/> 🤖 AI Auto-Invest</label>` : ""}
           ${canBuyout ? `<button id="btn-buyout" class="btn btn-emerald">⚡ Buy Out Lap ($1,000)</button>` : ""}
@@ -2521,6 +2537,79 @@ function renderModal() {
     `;
   }
 
+  if (app.modal.kind === "partner_n8n") {
+    const ownedNodes = p.n8nNodes || [];
+    const ownedDeals = p.partnerDeals || [];
+    const wfPct = Math.round((n8nWorkflowMult(p) - 1) * 100);
+    const shareInfo = partnerShareInfo(p);
+    return `
+      <div class="modal-backdrop">
+        <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="50/50 to 75% Virtual Product Partner Desk and n8n Workflow Lab">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;color:var(--gold-soft);">🤝 Family Partner Desk (50% → 75% as You Train!) &amp; ⚡ n8n Lab</h2>
+              <div style="font-size:0.78rem;color:var(--text-muted);">100% Virtual Game Cash (Educational Simulator) · Tier: <strong style="color:#fde68a;">${esc(shareInfo.tier)}</strong> · Partner Income: <strong style="color:#86efac;">${money(partnerDealsIncome(p))}/mo</strong> · n8n Synergy: <strong style="color:#7dd3fc;">+${wfPct}%</strong></div>
+            </div>
+            <button id="btn-close-modal" class="btn btn-sm">Close</button>
+          </div>
+
+          <div style="background:rgba(229,190,75,0.1);border:1px solid var(--border-gold);border-radius:10px;padding:8px 12px;font-size:0.78rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+            <span>🎓 <strong>Training Profit-Share Ladder:</strong> Start at <strong>50/50</strong> → Train through laps, AI Office seats &amp; n8n nodes to climb <strong>55% → 62% → 68% → 75%</strong>!</span>
+            <span style="color:#86efac;font-weight:700;">Current Split: ${shareInfo.pct}% You / ${100 - shareInfo.pct}% Operator</span>
+          </div>
+
+          <div style="background:rgba(6,16,31,0.78);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:12px;display:grid;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="color:#7dd3fc;font-size:0.94rem;">⚡ n8n-Style Visual Business Connector (${ownedNodes.length}/4 Nodes Wired · +${wfPct}% Synergy)</strong>
+              <span class="pill">${ownedNodes.includes("n8n_guardrail") ? "🛡 Guardrail Active (Halves Runaway Bot Losses!)" : "⚠ Wire Guardrail Node to Block Runaway Bots"}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;">
+              ${N8N_WORKFLOW_NODES.map((nd) => {
+                const wired = ownedNodes.includes(nd.id);
+                const afford = p.cash >= nd.cost;
+                return `
+                  <div class="stock-card" style="border-color:${wired ? "#22c55e" : "var(--border-subtle)"};background:${wired ? "rgba(20,83,45,0.28)" : "rgba(16,37,68,0.55)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="color:var(--gold-soft);font-size:0.84rem;">${nd.step}. ${nd.icon} ${esc(nd.title)}</strong>
+                      <span class="pill" style="font-size:0.68rem;">${wired ? "✅ Wired" : money(nd.cost)}</span>
+                    </div>
+                    <div style="font-size:0.74rem;color:var(--text-muted);">${esc(nd.desc)}</div>
+                    ${wired
+                      ? `<div style="font-size:0.74rem;color:#86efac;font-weight:700;">Connected to workflow ──►</div>`
+                      : `<button data-wire-n8n="${nd.id}" class="btn btn-sm btn-cyan" ${afford ? "" : "disabled"}>Wire Node (${money(nd.cost)})</button>`}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div style="display:grid;gap:8px;">
+            <strong style="color:var(--gold-soft);font-size:0.94rem;">🤝 Virtual Product &amp; Ad-Sponsor Partnerships (Fund Ads, Zero Trucks to Run!)</strong>
+            <div class="stock-grid">
+              ${PRODUCT_PARTNER_DEALS.map((d) => {
+                const count = ownedDeals.filter((x) => x.id === d.id).length;
+                const afford = p.cash >= d.stake;
+                const yourEarn = Math.round(d.grossMonthly * (shareInfo.pct / 100) * n8nWorkflowMult(p));
+                return `
+                  <div class="stock-card">
+                    <img src="${d.art}" alt="${esc(d.title)}" style="width:100%;height:96px;object-fit:cover;border-radius:8px;"/>
+                    <strong style="color:var(--gold-soft);">${esc(d.title)}</strong>
+                    <div style="font-size:0.74rem;color:var(--text-muted);">${esc(d.desc)}</div>
+                    <div style="font-size:0.75rem;color:#cbd5e1;">Gross: ${money(d.grossMonthly)}/mo · <strong style="color:#86efac;">Your ${shareInfo.pct}% Share: ${money(yourEarn)}/mo</strong></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <span class="pill" style="font-size:0.7rem;">Owned: ${count}</span>
+                      <button data-fund-partner="${d.id}" class="btn btn-sm btn-emerald" ${afford ? "" : "disabled"}>Fund Virtual Ad (${money(d.stake)})</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   if (app.modal.kind === "legacy") {
     const leg = computeLegacyTransition(p);
     const assign = getHeirAssignments(p);
@@ -2740,6 +2829,7 @@ function renderPlayScreen() {
         <label class="toggle-pill" title="Let all AI players run continuously without stopping"><input id="toggle-all-ai" type="checkbox" ${app.allAiAutoPlay ? "checked" : ""}/> 🤖 All-AI Auto-Play</label>
         <label class="toggle-pill"><input id="toggle-auditor" type="checkbox" ${app.auditorMode ? "checked" : ""}/> Auditor Math</label>
         <button id="btn-top-stocks" class="btn btn-sm btn-emerald">📈 Stocks &amp; AI Stats</button>
+        <button id="btn-top-partner" class="btn btn-sm btn-cyan">🤝 50/50 &amp; n8n</button>
         <button id="btn-top-arena" class="btn btn-sm btn-danger">🏟 Bot Arena</button>
         ${p.ring === "cyberwar" ? `<button id="btn-top-legacy" class="btn btn-sm btn-cyan">🕯 Heirs (${p.kids})</button>` : ""}
         <button id="btn-card-lab" class="btn btn-sm">🃏 Card Lab (375)</button>
@@ -2896,6 +2986,30 @@ function bindEvents() {
   on("btn-advance-market", advanceMarketReport);
   on("btn-robots", () => { app.modal = { kind: "robots" }; render(); });
   on("btn-company", () => { app.modal = { kind: "company" }; render(); });
+  on("btn-partner-n8n", () => { app.modal = { kind: "partner_n8n" }; render(); });
+  on("btn-top-partner", () => { app.modal = { kind: "partner_n8n" }; render(); });
+  document.querySelectorAll("[data-wire-n8n]").forEach((btn) => btn.addEventListener("click", () => {
+    const p = app.players[app.turn];
+    const nd = N8N_WORKFLOW_NODES.find((x) => x.id === btn.getAttribute("data-wire-n8n"));
+    if (!p || p.rival || !nd || p.cash < nd.cost || (p.n8nNodes || []).includes(nd.id)) return;
+    const upd = applyCashDelta(p, -nd.cost);
+    upd.n8nNodes = [...(upd.n8nNodes || []), nd.id];
+    app.players[app.turn] = upd;
+    addLog("⚡ " + upd.name + " wired n8n Workflow Node \"" + nd.title + "\" (" + money(nd.cost) + ") → Business & 50/50 Synergy is now +" + Math.round((n8nWorkflowMult(upd) - 1) * 100) + "%!");
+    checkForWinAndRender();
+  }));
+  document.querySelectorAll("[data-fund-partner]").forEach((btn) => btn.addEventListener("click", () => {
+    const p = app.players[app.turn];
+    const d = PRODUCT_PARTNER_DEALS.find((x) => x.id === btn.getAttribute("data-fund-partner"));
+    if (!p || p.rival || !d || p.cash < d.stake) return;
+    const upd = applyCashDelta(p, -d.stake);
+    upd.partnerDeals = [...(upd.partnerDeals || []), { id: d.id, title: d.title, grossMonthly: d.grossMonthly }];
+    app.players[app.turn] = upd;
+    const sh = partnerShareInfo(upd);
+    const estEarn = Math.round(d.grossMonthly * (sh.pct / 100) * n8nWorkflowMult(upd));
+    addLog("🤝 " + upd.name + " funded Virtual Product Partner \"" + d.title + "\" (" + money(d.stake) + ") — earns " + money(estEarn) + "/mo at your " + sh.pct + "% trained share!");
+    checkForWinAndRender();
+  }));
   on("btn-card-lab", () => { app.modal = { kind: "cardlab", deckTab: "life", query: "" }; render(); });
   on("btn-ideas", () => { app.modal = { kind: "ideas", statusMsg: "" }; render(); });
   on("btn-setup-ideas", () => { app.modal = { kind: "ideas", statusMsg: "" }; render(); });
