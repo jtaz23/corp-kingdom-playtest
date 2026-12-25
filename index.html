@@ -2595,9 +2595,9 @@ function throwDie(preRolled = null) {
         if (unlocked) note += " Unlocked AI seat: " + unlocked.title + "!";
         addLog(note);
 
-        // Ring 1 -> Ring 2 Transition (5-10 laps: 10 laps max OR 5+ laps with $1,500+/mo passive income!)
+        // Ring 1 -> Ring 2 Transition (Under-2-Hour Pacing: 5 laps max OR 3+ laps with $1,200+/mo passive income!)
         const l1Pass = passiveIncome(updated, app.territories, app.market, app.players);
-        if (app.mode === "full" && updated.ring === "grind" && (updated.ringLaps >= 10 || (updated.ringLaps >= 5 && l1Pass >= 1500)) && !updated.married) {
+        if (app.mode === "full" && updated.ring === "grind" && (updated.ringLaps >= 5 || (updated.ringLaps >= 3 && l1Pass >= 1200)) && !updated.married) {
           app.players[app.turn] = updated;
           app.phase = "resolve";
           app.zoomedIn = app.autoZoomOnLand && !updated.rival;
@@ -2607,16 +2607,16 @@ function throwDie(preRolled = null) {
           maybeRunBotTurn();
           return;
         }
-        // Ring 2 -> Ring 3 Robot Empire Transition
-        if (app.mode === "full" && updated.ring === "suburban" && updated.ringLaps >= 3) {
+        // Ring 2 -> Ring 3 Robot Empire Transition (2 laps for <2-hour full game)
+        if (app.mode === "full" && updated.ring === "suburban" && updated.ringLaps >= 2) {
           updated = { ...updated, ring: "corporate", pos: 0, ringLaps: 0, warSquadsReserve: updated.warSquadsReserve + 2 };
           addLog(updated.name + " ascended to Level 3 · Dealmaker & Robot Empire! Deploy Robot Painters, Mowers, HVAC & Solar Crews.");
           app.players[app.turn] = updated;
           finishLanding(updated);
           return;
         }
-        // Ring 3 -> Level 4 Generational Legacy: Passing the Torch to Your Kids!
-        if (app.mode === "full" && updated.ring === "corporate" && updated.ringLaps >= 3) {
+        // Ring 3 -> Level 4 Family Legacy Transition (2 laps for <2-hour full game)
+        if (app.mode === "full" && updated.ring === "corporate" && updated.ringLaps >= 2) {
           const leg = computeLegacyTransition(updated);
           updated = applyCashDelta(updated, -leg.probateFee);
           updated = { ...updated, ring: "cyberwar", pos: 0, ringLaps: 0, warSquadsReserve: updated.warSquadsReserve + 5 + leg.heirSquads, legacyPassed: true };
@@ -3940,7 +3940,7 @@ function renderLandingPanel() {
               <div style="font-size:0.78rem;color:var(--text-muted);">${esc(p.jobTitle)} · ${esc(ROBOT_TIER_NAMES[p.ring])}</div>
             </div>
           </div>
-          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · Legacy" : "Lap " + (p.ringLaps + 1) + " of " + (p.ring === "grind" ? 10 : 3)}</span>
+          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · Legacy" : "Lap " + (p.ringLaps + 1) + " of " + (p.ring === "grind" ? 5 : 2)}</span>
         </div>
 
         <div style="font-size:0.88rem;color:var(--text-main);">
@@ -5153,7 +5153,7 @@ function renderPlayScreen() {
       <div class="goal-wrap">
         <div class="goal-row">
           <span><strong>Goal (${esc(p.name)}):</strong> Passive ${money(pass)} of ${money(exp)} expenses (${pct}%)</span>
-          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 10 : 3)}</span>
+          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 5 : 2)}</span>
         </div>
         <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${pct}%;"></div></div>
         ${ccAlert ? `<div class="cc-alert">⚠ Credit Card ${money(p.creditCard)} (${money(creditCardPayment(p))} a month) ${!p.rival && p.cash > 0 ? `<button id="top-pay-cc" class="btn btn-sm" style="min-height:22px;padding:0 8px;font-size:0.72rem;">Pay Down</button>` : ""}</div>` : ""}
