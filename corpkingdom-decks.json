@@ -1,0 +1,3652 @@
+{
+  "life": [
+    {
+      "title": "Roommate Moves In",
+      "text": "Roommate moves into your spare room and splits expenses.",
+      "cash": 0,
+      "monthly": 600,
+      "keep": false,
+      "ring": "grind",
+      "id": "L001"
+    },
+    {
+      "title": "Cracked Screen",
+      "text": "You dropped your smartphone on concrete.",
+      "cash": -250,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L002"
+    },
+    {
+      "title": "Street Sweeping Fine",
+      "text": "Parked on the wrong side during street sweeping hours.",
+      "cash": -75,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L003"
+    },
+    {
+      "title": "Insurance Rate Hike",
+      "text": "Commute risk increases your car insurance rate.",
+      "cash": 0,
+      "monthly": -45,
+      "keep": false,
+      "ring": "grind",
+      "id": "L004"
+    },
+    {
+      "title": "Weekend Pet Sitting",
+      "text": "Watched your neighbor's dogs over the weekend.",
+      "cash": 350,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L005"
+    },
+    {
+      "title": "Surplus Tax Refund",
+      "text": "State tax reconciliation returns your overpayment.",
+      "cash": 1200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L006"
+    },
+    {
+      "title": "Holiday Overtime Pay",
+      "text": "Worked mandatory weekend hours to clear backlogs.",
+      "cash": 850,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L007"
+    },
+    {
+      "title": "Scratched Flooring",
+      "text": "Landlord deducts wall scratches from your deposit.",
+      "cash": -400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L008"
+    },
+    {
+      "title": "Emergency Cavity Fill",
+      "text": "Unexpected tooth pain requires an emergency filling.",
+      "cash": -350,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L009"
+    },
+    {
+      "title": "Super Grocery Coupons",
+      "text": "Play anytime to cancel your next grocery expense.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L010"
+    },
+    {
+      "title": "Gym Rate Adjustment",
+      "text": "Local gym updates membership tier pricing.",
+      "cash": 0,
+      "monthly": -20,
+      "keep": false,
+      "ring": "grind",
+      "id": "L011"
+    },
+    {
+      "title": "Sold Old Bicycle",
+      "text": "Sold your vintage ten-speed bike online.",
+      "cash": 180,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L012"
+    },
+    {
+      "title": "Highway Blowout",
+      "text": "Ran over a nail on your morning commute.",
+      "cash": -210,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L013"
+    },
+    {
+      "title": "Steep Roof Bonus",
+      "text": "Completed hazardous steep roof installation safely.",
+      "cash": 600,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L014"
+    },
+    {
+      "title": "AC Rush Heatwave",
+      "text": "Worked 60 hours fixing air units during a heatwave.",
+      "cash": 950,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L015"
+    },
+    {
+      "title": "Suburban Solar Sale",
+      "text": "Closed a large residential rooftop solar contract.",
+      "cash": 1500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L016"
+    },
+    {
+      "title": "Legal Aid Pass",
+      "text": "Play to cancel any fine or fee card immediately.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L017"
+    },
+    {
+      "title": "Washing Machine Leak",
+      "text": "A pipe leak flooded your laundry room.",
+      "cash": -150,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L018"
+    },
+    {
+      "title": "Vintage Lamp Flip",
+      "text": "Flipped an antique lamp found at a local yard sale.",
+      "cash": 240,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L019"
+    },
+    {
+      "title": "Rent Increase Notice",
+      "text": "Your landlord raises monthly rent upon contract renewal.",
+      "cash": 0,
+      "monthly": -120,
+      "keep": false,
+      "ring": "grind",
+      "id": "L020"
+    },
+    {
+      "title": "Bumper Scrape",
+      "text": "Scraped a pole in the apartment garage.",
+      "cash": -500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L021"
+    },
+    {
+      "title": "Specialist Co-Pay",
+      "text": "Annual wellness checkup had uncovered copay fees.",
+      "cash": -125,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L022"
+    },
+    {
+      "title": "Roadside Assistance",
+      "text": "Play when hit with a car repair fee to subtract $200.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L023"
+    },
+    {
+      "title": "Generous Client Tip",
+      "text": "Client leaves a generous tip after a 10-week program.",
+      "cash": 300,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L024"
+    },
+    {
+      "title": "ER Night Shift Pay",
+      "text": "Picked up an overnight trauma center shift.",
+      "cash": 1100,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L025"
+    },
+    {
+      "title": "Towed from Red Zone",
+      "text": "Vehicle towed after parking in a commercial zone.",
+      "cash": -320,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L026"
+    },
+    {
+      "title": "App Subscription Jump",
+      "text": "Streaming services hike monthly plan costs.",
+      "cash": 0,
+      "monthly": -15,
+      "keep": false,
+      "ring": "grind",
+      "id": "L027"
+    },
+    {
+      "title": "Sold Old Electronics",
+      "text": "Cleaned out your closet and sold old computer gear.",
+      "cash": 450,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L028"
+    },
+    {
+      "title": "Scrubs & Tools Purchase",
+      "text": "Purchased required clinical tools and scrubs.",
+      "cash": -280,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L029"
+    },
+    {
+      "title": "Family Birthday Gift",
+      "text": "Received a cash gift from family for your birthday.",
+      "cash": 200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L030"
+    },
+    {
+      "title": "Shift Swap Pass",
+      "text": "Play anytime to avoid losing cash on your next turn.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L031"
+    },
+    {
+      "title": "Winter Heating Spike",
+      "text": "Cold snap causes electric heating bill to double.",
+      "cash": -180,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L032"
+    },
+    {
+      "title": "Safety Harness Upgrade",
+      "text": "Replaced damaged roof safety harnesses.",
+      "cash": -350,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L033"
+    },
+    {
+      "title": "Late Night Delivery Gigs",
+      "text": "Earned extra income doing late-night food deliveries.",
+      "cash": 400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L034"
+    },
+    {
+      "title": "Spilled Coffee on Laptop",
+      "text": "Knocked coffee onto your laptop keyboard.",
+      "cash": -450,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L035"
+    },
+    {
+      "title": "Speed Camera Citation",
+      "text": "Caught driving 12 mph over speed limit.",
+      "cash": -175,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L036"
+    },
+    {
+      "title": "Solar Lead Referral",
+      "text": "Recommended a friend who signed a solar contract.",
+      "cash": 500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L037"
+    },
+    {
+      "title": "Rainy Day Voucher",
+      "text": "Play to reduce any single bill by $300.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L038"
+    },
+    {
+      "title": "Stolen Toolbox",
+      "text": "Van broken into and power tools stolen.",
+      "cash": -650,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L039"
+    },
+    {
+      "title": "Sublet Spare Closet",
+      "text": "Rented out extra closet space to a photographer.",
+      "cash": 0,
+      "monthly": 150,
+      "keep": false,
+      "ring": "grind",
+      "id": "L040"
+    },
+    {
+      "title": "Scooter Rental Habit",
+      "text": "Frequent scooter rentals add up over the month.",
+      "cash": 0,
+      "monthly": -35,
+      "keep": false,
+      "ring": "grind",
+      "id": "L041"
+    },
+    {
+      "title": "Apartment Yard Sale",
+      "text": "Sold old furniture before moving units.",
+      "cash": 320,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L042"
+    },
+    {
+      "title": "Board Certification Fee",
+      "text": "Paid mandatory medical board examination fees.",
+      "cash": -800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L043"
+    },
+    {
+      "title": "Weekend Boot Camp",
+      "text": "Organized a Saturday group fitness class in the park.",
+      "cash": 700,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L044"
+    },
+    {
+      "title": "Tenant Union Waiver",
+      "text": "Play to negate any rent hike card.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L045"
+    },
+    {
+      "title": "Uncleaned Oven Fee",
+      "text": "Landlord charges fee for uncleaned kitchen appliances.",
+      "cash": -100,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L046"
+    },
+    {
+      "title": "Consumer Study Payout",
+      "text": "Completed an online market research study.",
+      "cash": 150,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L047"
+    },
+    {
+      "title": "Fridge Power Outage",
+      "text": "Neighborhood outage spoiled your groceries.",
+      "cash": -220,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L048"
+    },
+    {
+      "title": "Clogged Drain Bill",
+      "text": "Hired a plumber to clear main line apartment pipe.",
+      "cash": -190,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L049"
+    },
+    {
+      "title": "EV Solar Cert Fee",
+      "text": "Passed advanced solar microgrid certification.",
+      "cash": -300,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L050"
+    },
+    {
+      "title": "Insurance Payout",
+      "text": "Received check for stolen bicycle claim.",
+      "cash": 650,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L051"
+    },
+    {
+      "title": "Hustle Blueprint",
+      "text": "Play to add +$100 to your monthly cash flow permanently.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L052"
+    },
+    {
+      "title": "Late Night Party Fine",
+      "text": "Neighbors complained about loud weekend music.",
+      "cash": -150,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L053"
+    },
+    {
+      "title": "Starter Home Grant",
+      "text": "Government program matches your savings for Suburbia.",
+      "cash": 1000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L054"
+    },
+    {
+      "title": "Lawn Care Penalty",
+      "text": "Suburban HOA flags overgrown grass.",
+      "cash": -150,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L055"
+    },
+    {
+      "title": "Express Lane Tolls",
+      "text": "Commute from outer edge costs extra.",
+      "cash": 0,
+      "monthly": -60,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L056"
+    },
+    {
+      "title": "Drone Delivery Crash",
+      "text": "Delivery bot ruins your porch package.",
+      "cash": -90,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L057"
+    },
+    {
+      "title": "AI Tax Assistant",
+      "text": "Early bot algorithm finds obscure deductions.",
+      "cash": 480,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L058"
+    },
+    {
+      "title": "Extended Warranty",
+      "text": "Play when hit with tech repair to avoid paying.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L059"
+    },
+    {
+      "title": "Freelance Temp Shift",
+      "text": "Covered a weekend shift at a private clinic.",
+      "cash": 500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L060"
+    },
+    {
+      "title": "HOA Roof Painting Order",
+      "text": "The HOA demands you repaint your roof tile trim this month.",
+      "cash": -1800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L061"
+    },
+    {
+      "title": "Property Tax Hike",
+      "text": "Local school district bond passes, raising your annual taxes.",
+      "cash": 0,
+      "monthly": -250,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L062"
+    },
+    {
+      "title": "Home Equity Boom",
+      "text": "Suburban real estate surges; refinance lowers interest rate.",
+      "cash": 0,
+      "monthly": 400,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L063"
+    },
+    {
+      "title": "AC Compressor Failure",
+      "text": "Central air unit dies in July heat wave. Replacement needed.",
+      "cash": -4500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L064"
+    },
+    {
+      "title": "Extended Home Warranty",
+      "text": "Play when facing a house repair to reduce cash cost by $2,000.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L065"
+    },
+    {
+      "title": "Property Tax Appeal",
+      "text": "Successfully challenge your tax assessment with county board.",
+      "cash": 600,
+      "monthly": 150,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L066"
+    },
+    {
+      "title": "Main Sewer Root Block",
+      "text": "Tree roots destroy underground pipes in your front yard.",
+      "cash": -3200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L067"
+    },
+    {
+      "title": "Backyard Garden Yield",
+      "text": "Your vegetable patch reduces monthly grocery expenditure.",
+      "cash": 0,
+      "monthly": 120,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L068"
+    },
+    {
+      "title": "Commute Toll Rate Hike",
+      "text": "Express lane toll prices double on your daily drive.",
+      "cash": 0,
+      "monthly": -180,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L069"
+    },
+    {
+      "title": "HOA Fine: Trash Cans",
+      "text": "Left garbage bins visible from the street over the weekend.",
+      "cash": -150,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L070"
+    },
+    {
+      "title": "HOA Dispute Attorney",
+      "text": "Play to cancel any HOA fine or special assessment immediately.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L071"
+    },
+    {
+      "title": "Car Insurance Discount",
+      "text": "Safe driver record drops your monthly policy premium.",
+      "cash": 0,
+      "monthly": 85,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L072"
+    },
+    {
+      "title": "Basement Sump Pump Failure",
+      "text": "Heavy rains flood your finished basement floor.",
+      "cash": -2800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L073"
+    },
+    {
+      "title": "Solar Panel Rebate",
+      "text": "Federal green energy credit arrives for your home system.",
+      "cash": 3500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L074"
+    },
+    {
+      "title": "Kids Soccer League Fees",
+      "text": "Travel team uniforms, registration, and hotel deposits due.",
+      "cash": -1200,
+      "monthly": -100,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L075"
+    },
+    {
+      "title": "Carpool Agreement",
+      "text": "Splitting commute costs with neighbors saves fuel and wear.",
+      "cash": 0,
+      "monthly": 160,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L076"
+    },
+    {
+      "title": "Termite Damage Found",
+      "text": "Annual inspection reveals structural damage under deck.",
+      "cash": -2400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L077"
+    },
+    {
+      "title": "Insurance Claim Pass",
+      "text": "Play to waive deductible on your next home or auto damage.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L078"
+    },
+    {
+      "title": "Garage Sale Sweep",
+      "text": "Clear out decluttered items for fast cash weekend sales.",
+      "cash": 850,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L079"
+    },
+    {
+      "title": "Fence Replacement Order",
+      "text": "Storm blows down shared wooden fence with uncooperative neighbor.",
+      "cash": -1900,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L080"
+    },
+    {
+      "title": "Smart Thermostat Savings",
+      "text": "Automated temperature schedules cut home utility bills.",
+      "cash": 0,
+      "monthly": 90,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L081"
+    },
+    {
+      "title": "Tree Removal Emergency",
+      "text": "Rotting oak threatens neighbor's roof line. Must cut down.",
+      "cash": -1600,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L082"
+    },
+    {
+      "title": "Water Heater Burst",
+      "text": "Forty-gallon tank leaks in utility room; urgent swap needed.",
+      "cash": -1750,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L083"
+    },
+    {
+      "title": "Frequent Flyer Points",
+      "text": "Play to eliminate cash cost of any vacation event card.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L084"
+    },
+    {
+      "title": "Theme Park Annual Pass",
+      "text": "Discounted local pass cuts family weekend activity costs.",
+      "cash": -300,
+      "monthly": 140,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L085"
+    },
+    {
+      "title": "Hail Storm Roof Repair",
+      "text": "Uninsured roof tile damage requires immediate patching.",
+      "cash": -2200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L086"
+    },
+    {
+      "title": "Neighborhood Watch Prize",
+      "text": "Block club wins community grant for local safety perks.",
+      "cash": 400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L087"
+    },
+    {
+      "title": "Lawn Irrigation Leak",
+      "text": "Underground pipe burst spikes water bill and repairs.",
+      "cash": -950,
+      "monthly": -40,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L088"
+    },
+    {
+      "title": "School Music Camp",
+      "text": "Child selects cellos and summer intensive training program.",
+      "cash": -800,
+      "monthly": -60,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L089"
+    },
+    {
+      "title": "EV Charging Incentive",
+      "text": "Power company pays rebate for off-peak electric vehicle charging.",
+      "cash": 500,
+      "monthly": 75,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L090"
+    },
+    {
+      "title": "DIY Repair Mastery",
+      "text": "Play to reduce any repair card cash expense by 50 percent.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L091"
+    },
+    {
+      "title": "Pest Control Treatment",
+      "text": "Wasp infestation under eaves requires monthly exterminator.",
+      "cash": -350,
+      "monthly": -85,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L092"
+    },
+    {
+      "title": "Family Camping Trip",
+      "text": "Budget state park getaway replaces expensive resort vacation.",
+      "cash": -250,
+      "monthly": 50,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L093"
+    },
+    {
+      "title": "Driveway Asphalt Crack",
+      "text": "Winter freeze splits concrete, requiring professional sealing.",
+      "cash": -1100,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L094"
+    },
+    {
+      "title": "Refinanced Auto Loan",
+      "text": "Lower credit interest rate cuts vehicle payment.",
+      "cash": 0,
+      "monthly": 110,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L095"
+    },
+    {
+      "title": "Suburb Speeding Ticket",
+      "text": "Caught doing 35 in a 25 school zone by traffic camera.",
+      "cash": -250,
+      "monthly": -30,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L096"
+    },
+    {
+      "title": "Neighbor Tool Swap",
+      "text": "Sharing mowers and power tools eliminates rental expenses.",
+      "cash": 0,
+      "monthly": 95,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L097"
+    },
+    {
+      "title": "HOA Special Assessment",
+      "text": "Community pool resurfacing costs every homeowner extra.",
+      "cash": -1400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L098"
+    },
+    {
+      "title": "Tax Extension Voucher",
+      "text": "Play when property tax increases to defer monthly penalty 3 turns.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L099"
+    },
+    {
+      "title": "Local Festival Vendor",
+      "text": "Family bake sale booth nets solid weekend profits.",
+      "cash": 700,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L100"
+    },
+    {
+      "title": "Garbage Disposal Jam",
+      "text": "Kitchen sink backup damages lower cabinetry.",
+      "cash": -650,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L101"
+    },
+    {
+      "title": "Sublet Garage Space",
+      "text": "Neighbor rents your empty RV pad for secure winter storage.",
+      "cash": 0,
+      "monthly": 200,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L102"
+    },
+    {
+      "title": "Pool Pump Motor Failure",
+      "text": "Backyard swimming pool turns green without new pump filter.",
+      "cash": -1300,
+      "monthly": -45,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L103"
+    },
+    {
+      "title": "High-Yield Dividend",
+      "text": "Emergency fund earns solid interest payout.",
+      "cash": 450,
+      "monthly": 35,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L104"
+    },
+    {
+      "title": "Window Seal Breakdown",
+      "text": "Double-pane glass fogging reduces energy insulation efficiency.",
+      "cash": -1500,
+      "monthly": -50,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L105"
+    },
+    {
+      "title": "Roommate Splitting Rent",
+      "text": "Found a reliable roommate for apartment living.",
+      "cash": 0,
+      "monthly": 350,
+      "keep": false,
+      "ring": "grind",
+      "id": "L106"
+    },
+    {
+      "title": "Security Deposit Loss",
+      "text": "Landlord deducts fees for carpet scuffs upon lease end.",
+      "cash": -500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L107"
+    },
+    {
+      "title": "Commuter Bike Purchase",
+      "text": "Ditching bus passes for cycling saves monthly transit fare.",
+      "cash": -200,
+      "monthly": 120,
+      "keep": false,
+      "ring": "grind",
+      "id": "L108"
+    },
+    {
+      "title": "Sublet Clause Waiver",
+      "text": "Play while in Grind ring to avoid lease cancellation fees.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind",
+      "id": "L109"
+    },
+    {
+      "title": "Laundromat Coin Spurge",
+      "text": "Apartment washer broke, forcing pricey commercial wash runs.",
+      "cash": -80,
+      "monthly": -40,
+      "keep": false,
+      "ring": "grind",
+      "id": "L110"
+    },
+    {
+      "title": "Used Furniture Thrift",
+      "text": "Furnished studio apartment for cheap through classified ads.",
+      "cash": 300,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L111"
+    },
+    {
+      "title": "Studio Rent Escalation",
+      "text": "Landlord raises monthly rent upon annual contract renewal.",
+      "cash": 0,
+      "monthly": -130,
+      "keep": false,
+      "ring": "grind",
+      "id": "L112"
+    },
+    {
+      "title": "Overtime Shift Picked Up",
+      "text": "Extra shifts at primary gig provide immediate cash influx.",
+      "cash": 650,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind",
+      "id": "L113"
+    },
+    {
+      "title": "Drone Delivery Crash II",
+      "text": "Automated package delivery lands on roof, smashing skylight.",
+      "cash": -1600,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L114"
+    },
+    {
+      "title": "Autonomous Lawn Service",
+      "text": "Robot mower subscription is cheaper than human landscaping.",
+      "cash": 0,
+      "monthly": 80,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L115"
+    },
+    {
+      "title": "AI Cyber Defense Shield",
+      "text": "Play to block any Robot Ring cash loss event card.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "L116"
+    },
+    {
+      "title": "Smart Home Glitch",
+      "text": "Thermostat malfunction runs heater continuously for weeks.",
+      "cash": -400,
+      "monthly": -70,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L117"
+    },
+    {
+      "title": "Robot Dog Sitter",
+      "text": "Automated pet care reduces expensive kennel boarding costs.",
+      "cash": 0,
+      "monthly": 110,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L118"
+    },
+    {
+      "title": "Automated Meter Error",
+      "text": "Smart grid misreads power usage, issuing unappealable fine.",
+      "cash": -750,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L119"
+    },
+    {
+      "title": "AI Tax Optimization",
+      "text": "Automated tax bot uncovers overlooked suburban deductions.",
+      "cash": 950,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "L120"
+    },
+    {
+      "id": "L121",
+      "title": "Beat the Doomscroll Challenge",
+      "text": "Deleted infinite feeds for 30 days and used the extra two hours a night to learn an AI workflow and land a weekend gig.",
+      "cash": 450,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind"
+    },
+    {
+      "id": "L122",
+      "title": "Future-Ready Mindset Badge",
+      "text": "Kept card \u2014 play anytime to turn fear into action, shrug off a setback, or claim a $400 builder momentum boost.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "grind"
+    },
+    {
+      "id": "L123",
+      "title": "School Maker & AI Fair Winner",
+      "text": "Built a helpful neighborhood AI tool for the school showcase and won a local youth innovation grant.",
+      "cash": 800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind"
+    },
+    {
+      "id": "L124",
+      "title": "Doomscroll Burnout Night",
+      "text": "Lost four hours to late-night outrage clips, slept through a morning shift, and paid for a rush ride. Reset your screen timer!",
+      "cash": -180,
+      "monthly": 0,
+      "keep": false,
+      "ring": "grind"
+    },
+    {
+      "id": "L125",
+      "title": "First Trade Mentor & Apprenticeship",
+      "text": "Shadowed a local solar-HVAC master who taught you hands-on skills AI amplifies instead of replaces.",
+      "cash": 500,
+      "monthly": 220,
+      "keep": false,
+      "ring": "suburbia"
+    }
+  ],
+  "business": [
+    {
+      "title": "Buy Pest Route",
+      "text": "Purchase an established 150-home quarterly pest control route.",
+      "cash": -3500,
+      "monthly": 770,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B001",
+      "price": 35000,
+      "down": 3500,
+      "profit": 1150,
+      "loan": 380
+    },
+    {
+      "title": "Buy HVAC Franchise",
+      "text": "Buy a turnkey residential HVAC service territory.",
+      "cash": -7500,
+      "monthly": 1680,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B002",
+      "price": 75000,
+      "down": 7500,
+      "profit": 2500,
+      "loan": 820
+    },
+    {
+      "title": "Solar Install Biz",
+      "text": "Acquire a regional rooftop solar installation firm.",
+      "cash": -9000,
+      "monthly": 2020,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B003",
+      "price": 90000,
+      "down": 9000,
+      "profit": 3000,
+      "loan": 980
+    },
+    {
+      "title": "Buy Roofing Fleet",
+      "text": "Take over a local roofing company with two work trucks.",
+      "cash": -5000,
+      "monthly": 1100,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B004",
+      "price": 50000,
+      "down": 5000,
+      "profit": 1650,
+      "loan": 550
+    },
+    {
+      "title": "Buy Pool Route",
+      "text": "Purchase a 40-home weekly pool cleaning route.",
+      "cash": -2500,
+      "monthly": 580,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B005",
+      "price": 25000,
+      "down": 2500,
+      "profit": 850,
+      "loan": 270
+    },
+    {
+      "title": "EV Charger Setup",
+      "text": "Acquire a suburban home EV charger installation operation.",
+      "cash": -6000,
+      "monthly": 1340,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B006",
+      "price": 60000,
+      "down": 6000,
+      "profit": 2000,
+      "loan": 660
+    },
+    {
+      "title": "Commercial Lawn Biz",
+      "text": "Buy out a commercial turf maintenance contract route.",
+      "cash": -4000,
+      "monthly": 910,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B007",
+      "price": 40000,
+      "down": 4000,
+      "profit": 1350,
+      "loan": 440
+    },
+    {
+      "title": "Plumbing Subcontract",
+      "text": "Acquire an established residential plumbing crew.",
+      "cash": -6500,
+      "monthly": 1440,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B008",
+      "price": 65000,
+      "down": 6500,
+      "profit": 2150,
+      "loan": 710
+    },
+    {
+      "title": "Gutter Install Firm",
+      "text": "Purchase a seamless gutter installation equipment setup.",
+      "cash": -2000,
+      "monthly": 430,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B009",
+      "price": 20000,
+      "down": 2000,
+      "profit": 650,
+      "loan": 220
+    },
+    {
+      "title": "Window Wash Route",
+      "text": "Buy a commercial storefront window cleaning route.",
+      "cash": -1500,
+      "monthly": 340,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B010",
+      "price": 15000,
+      "down": 1500,
+      "profit": 500,
+      "loan": 160
+    },
+    {
+      "title": "Attic Insulation Co",
+      "text": "Acquire a blow-in insulation rig and client list.",
+      "cash": -4500,
+      "monthly": 1010,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B011",
+      "price": 45000,
+      "down": 4500,
+      "profit": 1500,
+      "loan": 490
+    },
+    {
+      "title": "Smart Home Wiring",
+      "text": "Buy a smart automation installation contractor firm.",
+      "cash": -8000,
+      "monthly": 1780,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B012",
+      "price": 80000,
+      "down": 8000,
+      "profit": 2650,
+      "loan": 870
+    },
+    {
+      "title": "Master Electrician",
+      "text": "Hire a licensed master electrician to expand service capacity.",
+      "cash": -500,
+      "monthly": 30,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B013",
+      "price": 2000,
+      "down": 500,
+      "profit": 50,
+      "loan": 20
+    },
+    {
+      "title": "Veteran Lead Roofer",
+      "text": "Recruit an experienced crew chief to complete jobs faster.",
+      "cash": -500,
+      "monthly": 40,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B014",
+      "price": 1500,
+      "down": 500,
+      "profit": 50,
+      "loan": 10
+    },
+    {
+      "title": "Lead Sales Rep",
+      "text": "Hire a top-tier commission rep to land big installs.",
+      "cash": -500,
+      "monthly": 40,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B015",
+      "price": 1000,
+      "down": 500,
+      "profit": 50,
+      "loan": 10
+    },
+    {
+      "title": "Apprentice Program",
+      "text": "Train two apprentices to scale your service footprint.",
+      "cash": -500,
+      "monthly": 70,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B016",
+      "price": 3000,
+      "down": 500,
+      "profit": 100,
+      "loan": 30
+    },
+    {
+      "title": "Office Dispatcher",
+      "text": "Hire a dispatcher to optimize daily service route travel.",
+      "cash": -500,
+      "monthly": 50,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B017",
+      "price": 800,
+      "down": 500,
+      "profit": 50,
+      "loan": 0
+    },
+    {
+      "title": "Fleet Mechanic",
+      "text": "Bring vehicle repairs in-house to slash maintenance costs.",
+      "cash": -500,
+      "monthly": 80,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B018",
+      "price": 2500,
+      "down": 500,
+      "profit": 100,
+      "loan": 20
+    },
+    {
+      "title": "New Work Truck",
+      "text": "Buy a fully outfitted service van to handle more calls.",
+      "cash": -4500,
+      "monthly": 310,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B019",
+      "price": 45000,
+      "down": 4500,
+      "profit": 800,
+      "loan": 490
+    },
+    {
+      "title": "Bucket Truck Lift",
+      "text": "Purchase a hydraulic lift truck for commercial solar jobs.",
+      "cash": -3500,
+      "monthly": 320,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B020",
+      "price": 35000,
+      "down": 3500,
+      "profit": 700,
+      "loan": 380
+    },
+    {
+      "title": "Solar Scaffolding",
+      "text": "Invest in modular scaffolding to improve crew safety and speed.",
+      "cash": -1000,
+      "monthly": 270,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B021",
+      "price": 12000,
+      "down": 1000,
+      "profit": 400,
+      "loan": 130
+    },
+    {
+      "title": "Hydro-Jet Rig",
+      "text": "Add specialized drain-cleaning machinery to your fleet.",
+      "cash": -2000,
+      "monthly": 410,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B022",
+      "price": 18000,
+      "down": 2000,
+      "profit": 600,
+      "loan": 190
+    },
+    {
+      "title": "Major Van Overhaul",
+      "text": "Replace transmission and tires on your primary work truck.",
+      "cash": -4200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B023"
+    },
+    {
+      "title": "Jobsite Tool Theft",
+      "text": "Stolen power tools require immediate out-of-pocket replacement.",
+      "cash": -3500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B024"
+    },
+    {
+      "title": "Crane Rental Charge",
+      "text": "Rent heavy crane equipment for a commercial roof job.",
+      "cash": -2800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B025"
+    },
+    {
+      "title": "Thermal Imager",
+      "text": "Buy thermal cameras to diagnose HVAC leaks faster.",
+      "cash": -500,
+      "monthly": 100,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B026",
+      "price": 5000,
+      "down": 500,
+      "profit": 150,
+      "loan": 50
+    },
+    {
+      "title": "City Permits Pack",
+      "text": "Pay annual municipal contractor licensing and permit fees.",
+      "cash": -2500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B027"
+    },
+    {
+      "title": "Master Cert Renewal",
+      "text": "Renew state technical licensing for all lead technicians.",
+      "cash": -1800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B028"
+    },
+    {
+      "title": "EPA Compliance Pass",
+      "text": "Upgrade refrigerant handling equipment to meet EPA standards.",
+      "cash": -1200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B029"
+    },
+    {
+      "title": "Fast-Track Permits",
+      "text": "Pay expedited city filing fees to start jobs immediately.",
+      "cash": -500,
+      "monthly": 70,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B030",
+      "price": 3000,
+      "down": 500,
+      "profit": 100,
+      "loan": 30
+    },
+    {
+      "title": "Safety Audit Fine",
+      "text": "Pay penalties for minor jobsite scaffolding violations.",
+      "cash": -4500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B031"
+    },
+    {
+      "title": "Zoning Variance Fee",
+      "text": "Secure municipal zoning approval for your new equipment yard.",
+      "cash": -2200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B032"
+    },
+    {
+      "title": "Shopping Mall HVAC",
+      "text": "Complete a rooftop air handler retrofit for a retail center.",
+      "cash": 22000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B033"
+    },
+    {
+      "title": "Subdivision Roofing",
+      "text": "Finish re-roofing thirty homes in a new housing community.",
+      "cash": 35000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B034"
+    },
+    {
+      "title": "School EV Chargers",
+      "text": "Install ten Level-2 charging stations at the local high school.",
+      "cash": 18000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B035"
+    },
+    {
+      "title": "HOA Pest Contract",
+      "text": "Land a multi-year pest management contract for a 300-unit HOA.",
+      "cash": 0,
+      "monthly": 1600,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B036"
+    },
+    {
+      "title": "Resort Pool Retainer",
+      "text": "Sign a recurring maintenance contract with a boutique hotel.",
+      "cash": 0,
+      "monthly": 1200,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B037"
+    },
+    {
+      "title": "Warehouse Solar Grid",
+      "text": "Install a massive 200kW solar array on a distribution center.",
+      "cash": 45000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B038"
+    },
+    {
+      "title": "Office Air Retrofit",
+      "text": "Replace aging chillers for a four-story office complex.",
+      "cash": 28000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B039"
+    },
+    {
+      "title": "Strip Mall Lighting",
+      "text": "Upgrade five retail stores to high-efficiency LED fixtures.",
+      "cash": 14000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B040"
+    },
+    {
+      "title": "Apartment Re-Pipe",
+      "text": "Complete main water line replacement for a 12-unit building.",
+      "cash": 26000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B041"
+    },
+    {
+      "title": "High-Rise Solar Job",
+      "text": "Mount rooftop solar panels on a downtown condo tower.",
+      "cash": 52000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B042"
+    },
+    {
+      "title": "Viral Video Spotlight",
+      "text": "A satisfying job demo video goes viral, boosting calls.",
+      "cash": 5000,
+      "monthly": 400,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B043"
+    },
+    {
+      "title": "5-Star Review Streak",
+      "text": "Stellar online ratings make your company the top local choice.",
+      "cash": 0,
+      "monthly": 600,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B044"
+    },
+    {
+      "title": "Local Radio Campaign",
+      "text": "Run drive-time audio ads during peak summer heat wave.",
+      "cash": -500,
+      "monthly": 60,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B045",
+      "price": 3500,
+      "down": 500,
+      "profit": 100,
+      "loan": 40
+    },
+    {
+      "title": "Highway Billboard",
+      "text": "Lease prime commuter billboard space for six months.",
+      "cash": -500,
+      "monthly": 130,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B046",
+      "price": 6000,
+      "down": 500,
+      "profit": 200,
+      "loan": 70
+    },
+    {
+      "title": "Negative Review Hit",
+      "text": "A customer complaint temporarily damages local booking rates.",
+      "cash": -2000,
+      "monthly": -300,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B047"
+    },
+    {
+      "title": "Direct Mail Blitz",
+      "text": "Send postcards to 5,000 suburban homeowners nearby.",
+      "cash": -500,
+      "monthly": 40,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B048",
+      "price": 1200,
+      "down": 500,
+      "profit": 50,
+      "loan": 10
+    },
+    {
+      "title": "Trade Show Booth",
+      "text": "Showcase your services at the regional home improvement expo.",
+      "cash": -500,
+      "monthly": 80,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B049",
+      "price": 2500,
+      "down": 500,
+      "profit": 100,
+      "loan": 20
+    },
+    {
+      "title": "Local Sports Sponsor",
+      "text": "Sponsor the youth soccer league for prominent logo placement.",
+      "cash": -500,
+      "monthly": 110,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B050",
+      "price": 4000,
+      "down": 500,
+      "profit": 150,
+      "loan": 40
+    },
+    {
+      "title": "Home Show Award",
+      "text": "Win Best Local Contractor award, generating instant buzz.",
+      "cash": 3000,
+      "monthly": 200,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B051"
+    },
+    {
+      "title": "Fleet Wrap Marketing",
+      "text": "Wrap all service vans in bright high-visibility graphics.",
+      "cash": -500,
+      "monthly": 70,
+      "keep": false,
+      "ring": "suburbia",
+      "id": "B052",
+      "price": 3000,
+      "down": 500,
+      "profit": 100,
+      "loan": 30
+    },
+    {
+      "title": "Permit Fast-Pass",
+      "text": "Keep: Play to bypass any municipal permit or license fee.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B053"
+    },
+    {
+      "title": "Equipment Warranty",
+      "text": "Keep: Play to cancel any single equipment repair bill under $5,000.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B054"
+    },
+    {
+      "title": "Star Subcontractor",
+      "text": "Keep: Play on any business purchase to add +$500 monthly cash flow.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B055"
+    },
+    {
+      "title": "Insurance Settlement",
+      "text": "Keep: Play to nullify any non-tax fine or loss over $2,000.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B056"
+    },
+    {
+      "title": "Green Tax Credit",
+      "text": "Keep: Play anytime to claim an instant $5,000 clean energy rebate.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B057"
+    },
+    {
+      "title": "Fleet Discount Pass",
+      "text": "Keep: Play when buying a work vehicle to cut purchase cost by $8,000.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B058"
+    },
+    {
+      "title": "Viral Referral Pass",
+      "text": "Keep: Play to add +$400 monthly cash flow to any existing route.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B059"
+    },
+    {
+      "title": "Crew Overtime Surge",
+      "text": "Keep: Play on any one-time contract job to boost payout by 25%.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "suburbia",
+      "id": "B060"
+    },
+    {
+      "title": "Robo-Kiosk Startup",
+      "text": "Buy an automated espresso kiosk for busy commuter train station.",
+      "cash": -4500,
+      "monthly": 1010,
+      "keep": false,
+      "ring": "robot",
+      "id": "B061",
+      "price": 45000,
+      "down": 4500,
+      "profit": 1500,
+      "loan": 490
+    },
+    {
+      "title": "Car Wash Automation",
+      "text": "Install dual automated robot bays at a high-traffic intersection.",
+      "cash": -18000,
+      "monthly": 4030,
+      "keep": false,
+      "ring": "robot",
+      "id": "B062",
+      "price": 180000,
+      "down": 18000,
+      "profit": 6000,
+      "loan": 1970
+    },
+    {
+      "title": "Drone Roof Surveys",
+      "text": "Launch a drone roof inspection business for insurance claims.",
+      "cash": -2500,
+      "monthly": 580,
+      "keep": false,
+      "ring": "robot",
+      "id": "B063",
+      "price": 25000,
+      "down": 2500,
+      "profit": 850,
+      "loan": 270
+    },
+    {
+      "title": "Lawn Bot Fleet",
+      "text": "Deploy ten robotic mowers for suburban commercial lawns.",
+      "cash": -3500,
+      "monthly": 770,
+      "keep": false,
+      "ring": "robot",
+      "id": "B064",
+      "price": 35000,
+      "down": 3500,
+      "profit": 1150,
+      "loan": 380
+    },
+    {
+      "title": "Smart Storage Hub",
+      "text": "Build fully automated self-storage locker location.",
+      "cash": -22000,
+      "monthly": 4950,
+      "keep": false,
+      "ring": "robot",
+      "id": "B065",
+      "price": 220000,
+      "down": 22000,
+      "profit": 7350,
+      "loan": 2400
+    },
+    {
+      "title": "AI Reception Startup",
+      "text": "Launch an AI virtual receptionist phone service for clinics.",
+      "cash": -6000,
+      "monthly": 1340,
+      "keep": false,
+      "ring": "robot",
+      "id": "B066",
+      "price": 60000,
+      "down": 6000,
+      "profit": 2000,
+      "loan": 660
+    },
+    {
+      "title": "Robo Burger Truck",
+      "text": "Acquire an autonomous food truck featuring robotic cooking arms.",
+      "cash": -7500,
+      "monthly": 1680,
+      "keep": false,
+      "ring": "robot",
+      "id": "B067",
+      "price": 75000,
+      "down": 7500,
+      "profit": 2500,
+      "loan": 820
+    },
+    {
+      "title": "Warehouse Pickers",
+      "text": "Deploy four automated fulfillment bots in a regional warehouse.",
+      "cash": -13000,
+      "monthly": 2930,
+      "keep": false,
+      "ring": "robot",
+      "id": "B068",
+      "price": 130000,
+      "down": 13000,
+      "profit": 4350,
+      "loan": 1420
+    },
+    {
+      "title": "Kiosk Board Short",
+      "text": "Espresso robot mainboard shorts out during morning rush.",
+      "cash": -4500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B069"
+    },
+    {
+      "title": "Drone Battery Surge",
+      "text": "Upgrade drone fleet with long-life solid-state batteries.",
+      "cash": -1000,
+      "monthly": 170,
+      "keep": false,
+      "ring": "robot",
+      "id": "B070",
+      "price": 8000,
+      "down": 1000,
+      "profit": 250,
+      "loan": 80
+    },
+    {
+      "title": "Mower Fleet Expansion",
+      "text": "Add five high-capacity lawn bots to your service route.",
+      "cash": -2000,
+      "monthly": 410,
+      "keep": false,
+      "ring": "robot",
+      "id": "B071",
+      "price": 18000,
+      "down": 2000,
+      "profit": 600,
+      "loan": 190
+    },
+    {
+      "title": "Locker Expansion",
+      "text": "Add twenty smart storage lockers to your downtown facility.",
+      "cash": -3500,
+      "monthly": 770,
+      "keep": false,
+      "ring": "robot",
+      "id": "B072",
+      "price": 35000,
+      "down": 3500,
+      "profit": 1150,
+      "loan": 380
+    },
+    {
+      "title": "AI Voice Model Upgrade",
+      "text": "License next-generation AI speech models for call handling.",
+      "cash": -1000,
+      "monthly": 270,
+      "keep": false,
+      "ring": "robot",
+      "id": "B073",
+      "price": 12000,
+      "down": 1000,
+      "profit": 400,
+      "loan": 130
+    },
+    {
+      "title": "Car Wash Sensor Bug",
+      "text": "Optical sensors fail during rainy week, causing downtime.",
+      "cash": -6000,
+      "monthly": -300,
+      "keep": false,
+      "ring": "robot",
+      "id": "B074"
+    },
+    {
+      "title": "Corporate Lawn Deal",
+      "text": "Your mower fleet signs a multi-year office park contract.",
+      "cash": 5000,
+      "monthly": 1400,
+      "keep": false,
+      "ring": "robot",
+      "id": "B075"
+    },
+    {
+      "title": "Logistics Drone Contract",
+      "text": "Roof inspection drones secure routine checks with warehouse chain.",
+      "cash": 8000,
+      "monthly": 1500,
+      "keep": false,
+      "ring": "robot",
+      "id": "B076"
+    },
+    {
+      "title": "Robo-Kitchen License",
+      "text": "Pay annual municipal permits for autonomous food operations.",
+      "cash": -3500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B077"
+    },
+    {
+      "title": "Cloud Server Outage",
+      "text": "A major cloud provider crash stops warehouse bots for two days.",
+      "cash": -7500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B078"
+    },
+    {
+      "title": "High-Pressure Wash Bay",
+      "text": "Add a high-pressure rinse arm to your automated car wash.",
+      "cash": -4000,
+      "monthly": 910,
+      "keep": false,
+      "ring": "robot",
+      "id": "B079",
+      "price": 40000,
+      "down": 4000,
+      "profit": 1350,
+      "loan": 440
+    },
+    {
+      "title": "Second Coffee Kiosk",
+      "text": "Open a second automated coffee kiosk at the airport terminal.",
+      "cash": -5500,
+      "monthly": 1250,
+      "keep": false,
+      "ring": "robot",
+      "id": "B080",
+      "price": 55000,
+      "down": 5500,
+      "profit": 1850,
+      "loan": 600
+    },
+    {
+      "title": "Storage Security Patch",
+      "text": "Pay cybersecurity firm to patch automated locker door locks.",
+      "cash": -5000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B081"
+    },
+    {
+      "title": "AI Answering Surge",
+      "text": "Local businesses rush to adopt your virtual receptionist bot.",
+      "cash": 10000,
+      "monthly": 1800,
+      "keep": false,
+      "ring": "robot",
+      "id": "B082"
+    },
+    {
+      "title": "Industrial Floor Bots",
+      "text": "Buy five robotic scrubbers for big-box retail cleaning.",
+      "cash": -5000,
+      "monthly": 1100,
+      "keep": false,
+      "ring": "robot",
+      "id": "B083",
+      "price": 50000,
+      "down": 5000,
+      "profit": 1650,
+      "loan": 550
+    },
+    {
+      "title": "LiDAR Drone Upgrade",
+      "text": "Equip inspection drones with high-resolution LiDAR sensors.",
+      "cash": -1500,
+      "monthly": 340,
+      "keep": false,
+      "ring": "robot",
+      "id": "B084",
+      "price": 15000,
+      "down": 1500,
+      "profit": 500,
+      "loan": 160
+    },
+    {
+      "title": "Patent Protection Pass",
+      "text": "Play to block automated business revenue loss from local rivals.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B085"
+    },
+    {
+      "title": "FAA Permit Voucher",
+      "text": "Play to negate any drone regulatory or licensing fee.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B086"
+    },
+    {
+      "title": "Extended Tech Warranty",
+      "text": "Play to cover the cash cost of any major robot repair.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B087"
+    },
+    {
+      "title": "Sublease Bot Contract",
+      "text": "Play to lease out idle robots for an instant cash injection.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B088"
+    },
+    {
+      "title": "AI Hosting Grant",
+      "text": "Play to eliminate server cloud hosting costs for six months.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B089"
+    },
+    {
+      "title": "Venture Matching Fund",
+      "text": "Play when buying a robot business to get a 20% cash rebate.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B090"
+    },
+    {
+      "title": "Fleet Battery Voucher",
+      "text": "Play to perform free maintenance on electric robot fleets.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B091"
+    },
+    {
+      "title": "Green Tech Tax Credit",
+      "text": "Play at end of year to claim tax savings on automated gear.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "B092"
+    },
+    {
+      "title": "Window Wash Bot",
+      "text": "Buy high-rise exterior window cleaning robot system.",
+      "cash": -7000,
+      "monthly": 1590,
+      "keep": false,
+      "ring": "robot",
+      "id": "B093",
+      "price": 70000,
+      "down": 7000,
+      "profit": 2350,
+      "loan": 760
+    },
+    {
+      "title": "Locker Screen Overhaul",
+      "text": "Install rugged touchscreens on all self-storage units.",
+      "cash": -1500,
+      "monthly": 300,
+      "keep": false,
+      "ring": "robot",
+      "id": "B094",
+      "price": 14000,
+      "down": 1500,
+      "profit": 450,
+      "loan": 150
+    },
+    {
+      "title": "Robotic Pizza Booth",
+      "text": "Deploy an automated pizza baking booth at a college campus.",
+      "cash": -6500,
+      "monthly": 1440,
+      "keep": false,
+      "ring": "robot",
+      "id": "B095",
+      "price": 65000,
+      "down": 6500,
+      "profit": 2150,
+      "loan": 710
+    },
+    {
+      "title": "AI Outreach Agent",
+      "text": "Deploy automated sales bot to generate leads for clients.",
+      "cash": -2000,
+      "monthly": 430,
+      "keep": false,
+      "ring": "robot",
+      "id": "B096",
+      "price": 20000,
+      "down": 2000,
+      "profit": 650,
+      "loan": 220
+    },
+    {
+      "title": "Solar Wash Drone",
+      "text": "Launch specialized drones to clean commercial solar panels.",
+      "cash": -4000,
+      "monthly": 910,
+      "keep": false,
+      "ring": "robot",
+      "id": "B097",
+      "price": 40000,
+      "down": 4000,
+      "profit": 1350,
+      "loan": 440
+    },
+    {
+      "title": "Bot Charging Depot",
+      "text": "Lease central charging hub space for lawn mower fleet.",
+      "cash": -8000,
+      "monthly": -400,
+      "keep": false,
+      "ring": "robot",
+      "id": "B098"
+    },
+    {
+      "title": "Chemical Supply Bulk",
+      "text": "Buy bulk eco-soap stock for automated car wash.",
+      "cash": -1000,
+      "monthly": 240,
+      "keep": false,
+      "ring": "robot",
+      "id": "B099",
+      "price": 10000,
+      "down": 1000,
+      "profit": 350,
+      "loan": 110
+    },
+    {
+      "title": "Security Patrol Rover",
+      "text": "Deploy autonomous night-patrol robot for industrial park.",
+      "cash": -4500,
+      "monthly": 1010,
+      "keep": false,
+      "ring": "robot",
+      "id": "B100",
+      "price": 45000,
+      "down": 4500,
+      "profit": 1500,
+      "loan": 490
+    },
+    {
+      "title": "Sorter Gear Jam",
+      "text": "Conveyor gear strips on main warehouse fulfillment bot.",
+      "cash": -8500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B101"
+    },
+    {
+      "title": "Robo-Barista Speedup",
+      "text": "Free firmware update increases coffee output by 15%.",
+      "cash": 0,
+      "monthly": 600,
+      "keep": false,
+      "ring": "robot",
+      "id": "B102"
+    },
+    {
+      "title": "Robotic Valet Pods",
+      "text": "Invest in automated parking stackers for private garage.",
+      "cash": -16000,
+      "monthly": 3600,
+      "keep": false,
+      "ring": "robot",
+      "id": "B103",
+      "price": 160000,
+      "down": 16000,
+      "profit": 5350,
+      "loan": 1750
+    },
+    {
+      "title": "Micro-Fulfillment Hub",
+      "text": "Lease automated mini-warehouse for same-day delivery.",
+      "cash": -11000,
+      "monthly": 2450,
+      "keep": false,
+      "ring": "robot",
+      "id": "B104",
+      "price": 110000,
+      "down": 11000,
+      "profit": 3650,
+      "loan": 1200
+    },
+    {
+      "title": "Drone Crash Payout",
+      "text": "Insurance reimburses loss for damaged inspection drone.",
+      "cash": 12000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B105"
+    },
+    {
+      "title": "Mower Vandalism",
+      "text": "Two lawn mowers damaged by trespassers in public park.",
+      "cash": -7000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B106"
+    },
+    {
+      "title": "AI Translation Service",
+      "text": "Launch multi-language real-time translation API for stores.",
+      "cash": -3000,
+      "monthly": 670,
+      "keep": false,
+      "ring": "robot",
+      "id": "B107",
+      "price": 30000,
+      "down": 3000,
+      "profit": 1000,
+      "loan": 330
+    },
+    {
+      "title": "Storage Locker Surge",
+      "text": "Automated storage units hit 100% occupancy this month.",
+      "cash": 4000,
+      "monthly": 800,
+      "keep": false,
+      "ring": "robot",
+      "id": "B108"
+    },
+    {
+      "title": "Car Wash Bay Sale",
+      "text": "Sell one car wash bay to a commercial auto detailing chain.",
+      "cash": 95000,
+      "monthly": -3500,
+      "keep": false,
+      "ring": "robot",
+      "id": "B109"
+    },
+    {
+      "title": "Robo-Dock Unloader",
+      "text": "Deploy autonomous container unloader at shipping terminal.",
+      "cash": -14000,
+      "monthly": 3120,
+      "keep": false,
+      "ring": "robot",
+      "id": "B110",
+      "price": 140000,
+      "down": 14000,
+      "profit": 4650,
+      "loan": 1530
+    },
+    {
+      "title": "Pharma Dispenser Kiosk",
+      "text": "Deploy automated prescription pick-up kiosk at pharmacy.",
+      "cash": -8500,
+      "monthly": 1920,
+      "keep": false,
+      "ring": "robot",
+      "id": "B111",
+      "price": 85000,
+      "down": 8500,
+      "profit": 2850,
+      "loan": 930
+    },
+    {
+      "title": "Thermal Drone Camera",
+      "text": "Add infrared cameras to drones for heat leak detection.",
+      "cash": -2000,
+      "monthly": 410,
+      "keep": false,
+      "ring": "robot",
+      "id": "B112",
+      "price": 18000,
+      "down": 2000,
+      "profit": 600,
+      "loan": 190
+    },
+    {
+      "title": "AI Data Labeling",
+      "text": "Start an AI data annotation pipeline for autonomous vehicles.",
+      "cash": -5000,
+      "monthly": 1100,
+      "keep": false,
+      "ring": "robot",
+      "id": "B113",
+      "price": 50000,
+      "down": 5000,
+      "profit": 1650,
+      "loan": 550
+    },
+    {
+      "title": "Smart Laundry Locker",
+      "text": "Install automated dry-cleaning drop lockers in apartment.",
+      "cash": -3000,
+      "monthly": 650,
+      "keep": false,
+      "ring": "robot",
+      "id": "B114",
+      "price": 28000,
+      "down": 3000,
+      "profit": 950,
+      "loan": 300
+    },
+    {
+      "title": "Automated Fry Station",
+      "text": "Install robotic frying arm in busy sports stadium arena.",
+      "cash": -5000,
+      "monthly": 1180,
+      "keep": false,
+      "ring": "robot",
+      "id": "B115",
+      "price": 52000,
+      "down": 5000,
+      "profit": 1750,
+      "loan": 570
+    },
+    {
+      "title": "Green Fleet Rebate",
+      "text": "City awards environmental grant for electric lawn bots.",
+      "cash": 6000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B116"
+    },
+    {
+      "title": "AI Trash Sorter",
+      "text": "Buy automated optical sorter module for recycling plant.",
+      "cash": -9500,
+      "monthly": 2110,
+      "keep": false,
+      "ring": "robot",
+      "id": "B117",
+      "price": 95000,
+      "down": 9500,
+      "profit": 3150,
+      "loan": 1040
+    },
+    {
+      "title": "Annual Bot Overhaul",
+      "text": "Perform mandatory annual maintenance across all hardware.",
+      "cash": -16000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "B118"
+    },
+    {
+      "title": "Smart Vending Fleet",
+      "text": "Deploy five robotic fresh-salad vending machines in offices.",
+      "cash": -4000,
+      "monthly": 940,
+      "keep": false,
+      "ring": "robot",
+      "id": "B119",
+      "price": 42000,
+      "down": 4000,
+      "profit": 1400,
+      "loan": 460
+    },
+    {
+      "title": "Robot Brand Franchise",
+      "text": "Partner with national automation brand for regional rights.",
+      "cash": -20000,
+      "monthly": 4470,
+      "keep": false,
+      "ring": "robot",
+      "id": "B120",
+      "price": 200000,
+      "down": 20000,
+      "profit": 6650,
+      "loan": 2180
+    },
+    {
+      "id": "B121",
+      "title": "Solar-AC & $8k Heat Pump Crew",
+      "text": "Bundle state heat-pump rebates with solar-powered AC and smart load controllers to slash peak utility bills.",
+      "cash": -3200,
+      "monthly": 980,
+      "down": 3200,
+      "keep": false,
+      "ring": "suburbia"
+    },
+    {
+      "id": "B122",
+      "title": "Glamping & Zipline Land Lease",
+      "text": "Control scenic acreage with a lease-option, launch weekend glamping tents & ziplines, and cash-flow toward buyout.",
+      "cash": -1800,
+      "monthly": 740,
+      "down": 1800,
+      "keep": false,
+      "ring": "suburbia"
+    },
+    {
+      "id": "B123",
+      "title": "Shipping Container Modular Lofts",
+      "text": "Repurpose idle freight containers into durable off-grid student and workforce housing studios.",
+      "cash": -2600,
+      "monthly": 960,
+      "down": 2600,
+      "keep": false,
+      "ring": "suburbia"
+    },
+    {
+      "id": "B124",
+      "title": "3D-Printed Concrete Apartment Block",
+      "text": "Gantry concrete robots pour polymer-reinforced multi-unit solar apartments in days instead of months.",
+      "cash": -4200,
+      "monthly": 1620,
+      "down": 4200,
+      "keep": false,
+      "ring": "robot"
+    },
+    {
+      "id": "B125",
+      "title": "AI-Assisted Dental & Medical Clinic",
+      "text": "Acquire a community clinic using AI scheduling and robotic precision tools so doctors focus on human care.",
+      "cash": -4800,
+      "monthly": 1850,
+      "down": 4800,
+      "keep": false,
+      "ring": "robot"
+    }
+  ],
+  "robot": [
+    {
+      "title": "Auto-Mower Pool Drop",
+      "text": "Robotic lawnmower drove straight into the deep end of the pool.",
+      "cash": -800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R001"
+    },
+    {
+      "title": "Delivery Drone Drop",
+      "text": "Delivery drone dropped your deep-dish pizza onto the roof.",
+      "cash": -50,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R002"
+    },
+    {
+      "title": "Van Sensor Glitch",
+      "text": "Self-driving delivery van backed through your garage door.",
+      "cash": -2500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R003"
+    },
+    {
+      "title": "Cleaning Bot Paint Spill",
+      "text": "AI vacuum robot smeared wet paint across new hardwood floors.",
+      "cash": -1200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R004"
+    },
+    {
+      "title": "Coffee Bot Calamity",
+      "text": "Robo-barista malfunctioned and dumped hot latte on your laptop.",
+      "cash": -1500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R005"
+    },
+    {
+      "title": "AI Tax Blunder",
+      "text": "Automated tax software miscalculated quarterly estimates.",
+      "cash": -3500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R006"
+    },
+    {
+      "title": "Cyber Shield Backup",
+      "text": "Hold to block the next cyber attack or AI glitch cost.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R007"
+    },
+    {
+      "title": "Drone Lawn Damage",
+      "text": "Spraying drone over-fertilized the lawn, ruining the grass.",
+      "cash": -600,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R008"
+    },
+    {
+      "title": "Bot Subscription Hike",
+      "text": "AI butler subscription auto-renewed at double the normal rate.",
+      "cash": 0,
+      "monthly": -150,
+      "keep": false,
+      "ring": "robot",
+      "id": "R009"
+    },
+    {
+      "title": "Auto-Valet Scrape",
+      "text": "Robotic parking valet scraped your truck's side mirror.",
+      "cash": -900,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R010"
+    },
+    {
+      "title": "Bot Chef Fire",
+      "text": "Cooking bot set off kitchen sprinklers during lunch rush.",
+      "cash": -5000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R011"
+    },
+    {
+      "title": "Solar Drone Crash",
+      "text": "Inspection drone crashed into your main rooftop solar panel.",
+      "cash": -2200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R012"
+    },
+    {
+      "title": "Robo-Janitor Slip",
+      "text": "Janitor bot used heavy grease instead of floor wax.",
+      "cash": -1100,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R013"
+    },
+    {
+      "title": "AI Stock Panic",
+      "text": "AI trading algorithm panic-sold tech stock at a low point.",
+      "cash": -6000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R014"
+    },
+    {
+      "title": "Bot Repair Voucher",
+      "text": "Play to cover up to $3,000 of robotic repair expenses.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R015"
+    },
+    {
+      "title": "Window Washer Fall",
+      "text": "Robotic window washer detached and fell off the 3rd floor.",
+      "cash": -750,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R016"
+    },
+    {
+      "title": "Server Cooling Crash",
+      "text": "Server room cooling bot shut down during peak operation hours.",
+      "cash": -3000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R017"
+    },
+    {
+      "title": "Auto-Mover Smash",
+      "text": "Automated cargo bot dropped an antique wooden desk.",
+      "cash": -1800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R018"
+    },
+    {
+      "title": "Robo-Leash Runaway",
+      "text": "Robo-leash malfunctioned and let the dogs chase a squirrel.",
+      "cash": -300,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R019"
+    },
+    {
+      "title": "AI Double Booking",
+      "text": "Booking bot double-booked all client consultations this week.",
+      "cash": 0,
+      "monthly": -400,
+      "keep": false,
+      "ring": "robot",
+      "id": "R020"
+    },
+    {
+      "title": "Cart Jam",
+      "text": "Autonomous delivery cart got stuck in the main doorway.",
+      "cash": -850,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R021"
+    },
+    {
+      "title": "Drone Cable Snag",
+      "text": "Filming drone got tangled in overhead power lines.",
+      "cash": -1600,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R022"
+    },
+    {
+      "title": "Manual Override Key",
+      "text": "Hold to cancel any single negative Robot Chaos event.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R023"
+    },
+    {
+      "title": "Robo-Paint Overkill",
+      "text": "Painting robot completely painted over all electrical outlets.",
+      "cash": -1400,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R024"
+    },
+    {
+      "title": "HVAC Freeze Glitch",
+      "text": "Smart thermostat glitch dropped office temp to 45 degrees.",
+      "cash": -500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R025"
+    },
+    {
+      "title": "Pond Dump",
+      "text": "Waste disposal bot dumped recycling bins into your fish pond.",
+      "cash": -700,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R026"
+    },
+    {
+      "title": "AI Ad Spend Blowout",
+      "text": "Marketing AI spent your entire monthly ad budget in one hour.",
+      "cash": -4500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R027"
+    },
+    {
+      "title": "Robo-Welder Spark",
+      "text": "Robotic welding arm sparked and ignited scrap metal bins.",
+      "cash": -3200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R028"
+    },
+    {
+      "title": "River Release",
+      "text": "Package delivery drone accidentally released box into river.",
+      "cash": -250,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R029"
+    },
+    {
+      "title": "Lobby Scrubber Crash",
+      "text": "Autonomous floor scrubber crashed into lobby display case.",
+      "cash": -2100,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R030"
+    },
+    {
+      "title": "Extended Tech Warranty",
+      "text": "Play to repair any damaged automation equipment for free.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R031"
+    },
+    {
+      "title": "AI Inventory Purge",
+      "text": "Inventory AI accidentally marked active stock as garbage.",
+      "cash": -5500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R032"
+    },
+    {
+      "title": "Espresso Line Leak",
+      "text": "Espresso bot clogged the main water line, causing a leak.",
+      "cash": -1750,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R033"
+    },
+    {
+      "title": "Auto-Shred Error",
+      "text": "Shredding bot destroyed critical client contract files.",
+      "cash": -2800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R034"
+    },
+    {
+      "title": "Robo-Arm Crush",
+      "text": "Warehouse robotic arm crushed five crates of inventory.",
+      "cash": -4200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R035"
+    },
+    {
+      "title": "AI Payroll Overpay",
+      "text": "AI payroll bot overpaid independent contractors by mistake.",
+      "cash": -6500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R036"
+    },
+    {
+      "title": "Auto-Tiller Harvest",
+      "text": "Auto-tiller optimized soil nutrients, boosting harvest sales.",
+      "cash": 3500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R037"
+    },
+    {
+      "title": "Drone Speed Surge",
+      "text": "Drone fleet upgrades cut delivery times and boosted revenue.",
+      "cash": 0,
+      "monthly": 800,
+      "keep": false,
+      "ring": "robot",
+      "id": "R038"
+    },
+    {
+      "title": "AI Tax Savings",
+      "text": "AI tax bot discovered valid automated equipment deductions.",
+      "cash": 4200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R039"
+    },
+    {
+      "title": "Smart Energy Saver",
+      "text": "Smart energy grid monitor slashed monthly electricity bills.",
+      "cash": 0,
+      "monthly": 350,
+      "keep": false,
+      "ring": "robot",
+      "id": "R040"
+    },
+    {
+      "title": "Welding Speedup",
+      "text": "Automated welding arms doubled shop production speeds.",
+      "cash": 0,
+      "monthly": 1200,
+      "keep": false,
+      "ring": "robot",
+      "id": "R041"
+    },
+    {
+      "title": "Viral AI Campaign",
+      "text": "Marketing AI launched a campaign that went viral nationwide.",
+      "cash": 8500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R042"
+    },
+    {
+      "title": "Procurement Bot Deal",
+      "text": "Procurement bot negotiated bulk rates with suppliers.",
+      "cash": 0,
+      "monthly": 650,
+      "keep": false,
+      "ring": "robot",
+      "id": "R043"
+    },
+    {
+      "title": "AI Multiplier Chip",
+      "text": "Hold to double your next positive Robot Chaos cash payout.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R044"
+    },
+    {
+      "title": "Drone Survey Gold",
+      "text": "Mapping drone located undervalued commercial real estate.",
+      "cash": 12000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R045"
+    },
+    {
+      "title": "Cleaning Efficiency",
+      "text": "Cleaning robots streamlined maintenance, cutting labor hours.",
+      "cash": 0,
+      "monthly": 450,
+      "keep": false,
+      "ring": "robot",
+      "id": "R046"
+    },
+    {
+      "title": "Chatbot Success",
+      "text": "Support chatbot solved 95% of customer service inquiries.",
+      "cash": 0,
+      "monthly": 900,
+      "keep": false,
+      "ring": "robot",
+      "id": "R047"
+    },
+    {
+      "title": "Landscaping Rush",
+      "text": "Landscaping bots completed 20 extra yards this week.",
+      "cash": 5000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R048"
+    },
+    {
+      "title": "Predictive Fix",
+      "text": "Predictive AI detected AC failure before expensive damage.",
+      "cash": 1800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R049"
+    },
+    {
+      "title": "Firmware Rollback",
+      "text": "Play to undo your last monthly cash flow penalty.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R050"
+    },
+    {
+      "title": "Route Optimization",
+      "text": "Logistics AI rerouted delivery vans to save major fuel costs.",
+      "cash": 0,
+      "monthly": 750,
+      "keep": false,
+      "ring": "robot",
+      "id": "R051"
+    },
+    {
+      "title": "AI Patent Approval",
+      "text": "AI assistant helped draft and file a lucrative patent.",
+      "cash": 15000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R052"
+    },
+    {
+      "title": "Catering Bot Triumph",
+      "text": "Catering bot cooked a 200-person banquet without error.",
+      "cash": 6800,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R053"
+    },
+    {
+      "title": "Green Drone Grant",
+      "text": "City granted automation funds for your eco-friendly drones.",
+      "cash": 10000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R054"
+    },
+    {
+      "title": "Auto-Billing Win",
+      "text": "Automated billing bot successfully recovered unpaid invoices.",
+      "cash": 7200,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R055"
+    },
+    {
+      "title": "Tight Packing AI",
+      "text": "Smart warehouse bot optimized freight space inside trucks.",
+      "cash": 0,
+      "monthly": 1100,
+      "keep": false,
+      "ring": "robot",
+      "id": "R056"
+    },
+    {
+      "title": "Bot Penalty Shield",
+      "text": "Play to block the next negative cash penalty from a bot.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R057"
+    },
+    {
+      "title": "Dynamic Rush Pricing",
+      "text": "Dynamic pricing algorithm raised rates during rush hour.",
+      "cash": 0,
+      "monthly": 1400,
+      "keep": false,
+      "ring": "robot",
+      "id": "R058"
+    },
+    {
+      "title": "Robo-Tuning Module",
+      "text": "Play to add +$500 to your next monthly cash flow gain.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R059"
+    },
+    {
+      "title": "Auto-Lube Bay Triumph",
+      "text": "Robotic lube bay serviced 50 commercial vehicles in a day.",
+      "cash": 0,
+      "monthly": 1600,
+      "keep": false,
+      "ring": "robot",
+      "id": "R060"
+    },
+    {
+      "title": "Back to The Grind",
+      "text": "Robots crash your plans. Go to the inner ring and play one full loop there.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "effect": "backToGrind",
+      "id": "R061"
+    },
+    {
+      "title": "Back to The Grind #2",
+      "text": "Robots crash your plans. Go to the inner ring and play one full loop there.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "effect": "backToGrind",
+      "id": "R062"
+    },
+    {
+      "title": "Back to The Grind #3",
+      "text": "Robots crash your plans. Go to the inner ring and play one full loop there.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "effect": "backToGrind",
+      "id": "R063"
+    },
+    {
+      "title": "Back to The Grind #4",
+      "text": "Robots crash your plans. Go to the inner ring and play one full loop there.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "effect": "backToGrind",
+      "id": "R064"
+    },
+    {
+      "title": "Quantum Firewall",
+      "text": "Keep this card to block one cyberattack or rival AI undercut.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R065"
+    },
+    {
+      "title": "Backup Server Array",
+      "text": "Keep this card to prevent financial loss from a major server crash.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R066"
+    },
+    {
+      "title": "Manual Override Code",
+      "text": "Keep this card to negate any forced movement back to the inner ring.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R067"
+    },
+    {
+      "title": "Bot License Shield",
+      "text": "Keep this card to avoid paying a municipal robot ban fine.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R068"
+    },
+    {
+      "title": "AI Patent Retainer",
+      "text": "Keep this card to defend against a rival AI patent lawsuit.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R069"
+    },
+    {
+      "title": "Off-Grid Battery Storage",
+      "text": "Keep this card to ignore income penalties during a regional power blackout.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R070"
+    },
+    {
+      "title": "Cyber Insurance Policy",
+      "text": "Keep this card to cover up to $30,000 in unexpected ransomware damages.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot",
+      "id": "R071"
+    },
+    {
+      "title": "Ransomware Attack",
+      "text": "Hackers lock down your automated fleet until you pay the ransom.",
+      "cash": -25000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R072"
+    },
+    {
+      "title": "Rival AI Undercut",
+      "text": "The Machine slashes prices in your zone, eating into your monthly profits.",
+      "cash": 0,
+      "monthly": -3500,
+      "keep": false,
+      "ring": "robot",
+      "id": "R073"
+    },
+    {
+      "title": "Viral Bot Fail Video",
+      "text": "A video of your robot cleaner crashing into a pool goes viral.",
+      "cash": -12000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R074"
+    },
+    {
+      "title": "Grid Power Blackout",
+      "text": "A severe power outage halts your automated operations for days.",
+      "cash": -8000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R075"
+    },
+    {
+      "title": "Robot Union Strike",
+      "text": "Automated technicians strike for better software maintenance standards.",
+      "cash": 0,
+      "monthly": -2000,
+      "keep": false,
+      "ring": "robot",
+      "id": "R076"
+    },
+    {
+      "title": "Firmware V4 Update",
+      "text": "A buggy software update forces emergency patch deployments across your network.",
+      "cash": -6000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R077"
+    },
+    {
+      "title": "City Council Bot Ban",
+      "text": "Local ordinance restricts delivery bots, shrinking your service territory.",
+      "cash": -15000,
+      "monthly": -1500,
+      "keep": false,
+      "ring": "robot",
+      "id": "R078"
+    },
+    {
+      "title": "Server Overheating",
+      "text": "Cooling failures fry hardware at your primary automation processing hub.",
+      "cash": -18000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R079"
+    },
+    {
+      "title": "Bounty Reward",
+      "text": "Your white-hat hackers locate a zero-day exploit and claim a bounty.",
+      "cash": 30000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R080"
+    },
+    {
+      "title": "AI Efficiency Gain",
+      "text": "Algorithm refinements streamline logistics and boost monthly margins.",
+      "cash": 0,
+      "monthly": 4000,
+      "keep": false,
+      "ring": "robot",
+      "id": "R081"
+    },
+    {
+      "title": "Neural Net Surge",
+      "text": "Machine learning optimizations slash operational overhead.",
+      "cash": 0,
+      "monthly": 2500,
+      "keep": false,
+      "ring": "robot",
+      "id": "R082"
+    },
+    {
+      "title": "Viral Bot Repair Reel",
+      "text": "A heartwarming video of your repair drones gains millions of views.",
+      "cash": 15000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R083"
+    },
+    {
+      "title": "Autonomous Tech Grant",
+      "text": "Government funds support your green energy robotics expansion.",
+      "cash": 20000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R084"
+    },
+    {
+      "title": "Smart Grid Rebate",
+      "text": "Utility provider rewards your battery network for stabilizing the grid.",
+      "cash": 10000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R085"
+    },
+    {
+      "title": "Bot Fleet Recall",
+      "text": "A critical hardware fault causes a nationwide recall of your units.",
+      "cash": -35000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R086"
+    },
+    {
+      "title": "Cloud Service Outage",
+      "text": "Major cloud provider downtime freezes your robotic workforce.",
+      "cash": -14000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R087"
+    },
+    {
+      "title": "The Machine Counterattack",
+      "text": "A rival AI targets your customer base with aggressive ad campaigns.",
+      "cash": -40000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R088"
+    },
+    {
+      "title": "Sensor Glitch Spree",
+      "text": "Faulty optical sensors cause multiple minor property damage claims.",
+      "cash": -9000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R089"
+    },
+    {
+      "title": "Cyber Security Audit",
+      "text": "Regulators fine your firm for failing mandatory AI safety compliance.",
+      "cash": -7500,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R090"
+    },
+    {
+      "title": "Municipal Tech Tax",
+      "text": "City imposes a new monthly surcharge on fully autonomous commercial assets.",
+      "cash": 0,
+      "monthly": -1200,
+      "keep": false,
+      "ring": "robot",
+      "id": "R091"
+    },
+    {
+      "title": "Automated Depot Fire",
+      "text": "Lithium battery fire damages a portion of your automated storage facility.",
+      "cash": -50000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R092"
+    },
+    {
+      "title": "Algo-Trading Profit",
+      "text": "Your proprietary financial bot generates a massive short-term gain.",
+      "cash": 45000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R093"
+    },
+    {
+      "title": "Solar Drone Fleet Boom",
+      "text": "Robotic solar panel installations yield high client adoption rates.",
+      "cash": 12000,
+      "monthly": 1000,
+      "keep": false,
+      "ring": "robot",
+      "id": "R094"
+    },
+    {
+      "title": "AI Customer Bot Success",
+      "text": "Automated support bot reduces labor costs significantly each month.",
+      "cash": 0,
+      "monthly": 1800,
+      "keep": false,
+      "ring": "robot",
+      "id": "R095"
+    },
+    {
+      "title": "Zero-Day Patch Bounty",
+      "text": "Your tech team discovers and patches a critical security flaw.",
+      "cash": 16000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R096"
+    },
+    {
+      "title": "Glitch Loop Delays",
+      "text": "A bad code loop degrades robot performance across several sectors.",
+      "cash": 0,
+      "monthly": -800,
+      "keep": false,
+      "ring": "robot",
+      "id": "R097"
+    },
+    {
+      "title": "Battery Degradation",
+      "text": "Fleet-wide battery replacements are required earlier than planned.",
+      "cash": -22000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R098"
+    },
+    {
+      "title": "Server Breach Hit",
+      "text": "Competitor hacks your server hub, compromising valuable operational data.",
+      "cash": -30000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R099"
+    },
+    {
+      "title": "Drone Altitude Fine",
+      "text": "Aviation authority fines your delivery drones for flight zone violations.",
+      "cash": -10000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R100"
+    },
+    {
+      "title": "AI Licensing Royalties",
+      "text": "Licensing your custom AI models brings in an unexpected windfall.",
+      "cash": 25000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R101"
+    },
+    {
+      "title": "Smart Factory Scale-up",
+      "text": "Full automation of assembly lines expands monthly revenues.",
+      "cash": 0,
+      "monthly": 5000,
+      "keep": false,
+      "ring": "robot",
+      "id": "R102"
+    },
+    {
+      "title": "Chassis Overhaul Cost",
+      "text": "Heavy wear requires upgrading structural frames on all heavy bots.",
+      "cash": -28000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R103"
+    },
+    {
+      "title": "Deepfake PR Crisis",
+      "text": "Fabricated videos smear your brand reputation, requiring legal defense.",
+      "cash": -20000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R104"
+    },
+    {
+      "title": "Satellite Downlink Fail",
+      "text": "Loss of satellite signal interrupts autonomous remote operations.",
+      "cash": -11000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R105"
+    },
+    {
+      "title": "Robotic Roofer Malfunction",
+      "text": "An automated roofing unit damages a client roof during storm repair.",
+      "cash": -16000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R106"
+    },
+    {
+      "title": "Automated HVAC Spike",
+      "text": "AI energy optimization contract yields bonus performance pay.",
+      "cash": 18000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R107"
+    },
+    {
+      "title": "Solar Fleet Expansion",
+      "text": "Upgrading solar drone technology boosts long-term revenue stream.",
+      "cash": -45000,
+      "monthly": 3200,
+      "keep": false,
+      "ring": "robot",
+      "id": "R108"
+    },
+    {
+      "title": "Speed Upgrade",
+      "text": "Faster processors allow your service units to complete jobs quicker.",
+      "cash": 0,
+      "monthly": 2200,
+      "keep": false,
+      "ring": "robot",
+      "id": "R109"
+    },
+    {
+      "title": "Microchip Inflation",
+      "text": "Global chip shortages spike hardware replacement costs.",
+      "cash": -24000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R110"
+    },
+    {
+      "title": "Patent Invalidation",
+      "text": "Court invalidates one of your core robotics patents following a challenge.",
+      "cash": -35000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R111"
+    },
+    {
+      "title": "Mech League Sponsorship",
+      "text": "Sponsoring a televised robot arena event yields high marketing returns.",
+      "cash": 35000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R112"
+    },
+    {
+      "title": "Zero-Day Exploit Breach",
+      "text": "An unpatched vulnerability allows cyber thieves to drain operating funds.",
+      "cash": -19000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R113"
+    },
+    {
+      "title": "Security Bot Mishap",
+      "text": "An autonomous security bot detains a high-profile executive by mistake.",
+      "cash": -13000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R114"
+    },
+    {
+      "title": "Insurance Rate Hike",
+      "text": "High-risk coverage rates for autonomous fleets rise across the board.",
+      "cash": 0,
+      "monthly": -1400,
+      "keep": false,
+      "ring": "robot",
+      "id": "R115"
+    },
+    {
+      "title": "Carbon Offsets Earned",
+      "text": "Your automated clean-energy units qualify for valuable carbon credits.",
+      "cash": 14000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R116"
+    },
+    {
+      "title": "AI Logistics Arbitrage",
+      "text": "Smart routing software exploits freight price gaps for profit.",
+      "cash": 28000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R117"
+    },
+    {
+      "title": "Green Tech Initiative",
+      "text": "Municipal grant awarded for deploying zero-emission utility robots.",
+      "cash": 22000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R118"
+    },
+    {
+      "title": "Data Leak Settlement",
+      "text": "Settling a class-action suit over unauthorized bot data collection.",
+      "cash": -60000,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot",
+      "id": "R119"
+    },
+    {
+      "title": "Quantum Upgrade Deal",
+      "text": "Investing in next-gen quantum chips dramatically cuts future overhead.",
+      "cash": -50000,
+      "monthly": 6000,
+      "keep": false,
+      "ring": "robot",
+      "id": "R120"
+    },
+    {
+      "id": "R121",
+      "title": "Prompt Guardrail Shield",
+      "text": "Kept card \u2014 you tested your AI limits before launch! Play anytime to shield a Runaway Bot hit or claim a $400 ops bonus.",
+      "cash": 0,
+      "monthly": 0,
+      "keep": true,
+      "ring": "robot"
+    },
+    {
+      "id": "R122",
+      "title": "Over-Talking Follow-Up Bot",
+      "text": "Your automated bot texted leads 9 times in one afternoon! Add rate limits, apologize honestly, and rebuild trust.",
+      "cash": -650,
+      "monthly": 0,
+      "keep": false,
+      "ring": "robot"
+    },
+    {
+      "id": "R123",
+      "title": "Edge Compute + Solar Microgrid",
+      "text": "Surplus rooftop solar powers local AI compute nodes \u2014 turning clean sunshine into steady monthly residual income.",
+      "cash": 1200,
+      "monthly": 850,
+      "keep": false,
+      "ring": "robot"
+    },
+    {
+      "id": "R124",
+      "title": "Student Robotics Lab Partnership",
+      "text": "Sponsored a high-school robotics team to stress-test your trade bots \u2014 their creative fixes cut fleet downtime!",
+      "cash": 2500,
+      "monthly": 450,
+      "keep": false,
+      "ring": "robot"
+    },
+    {
+      "id": "R125",
+      "title": "Cyber Colosseum & AI Studio Premiere",
+      "text": "Your chrome trade bots starred in a student-directed AI sci-fi short, sparking licensing and streaming royalties!",
+      "cash": 4500,
+      "monthly": 1100,
+      "keep": false,
+      "ring": "robot"
+    }
+  ]
+}
