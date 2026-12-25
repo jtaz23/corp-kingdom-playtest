@@ -2254,8 +2254,8 @@ function renderModal() {
 
           ${subTab === "stats" ? `
             <div class="stock-news-banner">
-              <strong style="color:#7dd3fc;">🌍 Why Solar-Powered AC, $8,000 Heat Pump Rebates &amp; Load Controllers Take Over</strong>
-              <div style="font-size:0.83rem;color:var(--text-main);">AI data centers are pulling unprecedented electricity and cooling water off local grids. Shaving daytime peak AC load with Solar-Powered HVAC + smart load controllers — financed via unfrozen $8k HEEHR rebates and commercial Section 48E solar lease-loans — turns energy infrastructure into recurring cash flow and edge compute residual income.</div>
+              <strong style="color:#7dd3fc;">🌍 Why Solar-Powered AC, Heat Pump Rebates &amp; Load Controllers Take Over</strong>
+              <div style="font-size:0.83rem;color:var(--text-main);">AI data centers are pulling unprecedented electricity and cooling water off local grids. Shaving daytime peak AC load with Solar-Powered HVAC + smart load controllers — supported by state HEEHR rebates where open (up to $8,000, income limits apply) and commercial Section 48E solar lease-loans — turns energy infrastructure into recurring cash flow and edge compute residual income.</div>
             </div>
             <div class="stats-grid">
               ${AI_ENERGY_REAL_STATS.map((st) => `
@@ -2743,7 +2743,7 @@ function renderSetupScreen() {
             <span class="pill" style="font-size:0.7rem;">100% Free · Virtual Cash Simulator · Classroom Ready</span>
           </div>
           <p style="margin:0;font-size:0.84rem;color:#e2e8f0;line-height:1.45;">
-            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, $8,000 heat-pump rebates, and tax write-offs / bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs designed to help families facing rising living costs.
+            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, heat pumps, state heat-pump rebates where a program is open, and business tax write-offs like bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs we plan, to help families facing rising living costs. <a href="mission.html" target="_blank" rel="noopener" style="color:var(--gold-soft);">Read our mission</a>
           </p>
         </div>
 
