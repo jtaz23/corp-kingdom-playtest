@@ -3248,6 +3248,30 @@ function maybeRunBotTurn() {
 
     if (app.phase === "roll") {
       if (bot.creditCard > 1000 && bot.cash > 2500) { payCreditCard(Math.min(bot.creditCard, bot.cash - 1500)); return; }
+      // Bots also train with n8n Workflow Nodes & 50%->75% Virtual Product Partners when flush with cash!
+      const ownedNodes = bot.n8nNodes || [];
+      if (bot.ring !== "grind" && ownedNodes.length < N8N_WORKFLOW_NODES.length) {
+        const nextNode = N8N_WORKFLOW_NODES.find((nd) => !ownedNodes.includes(nd.id));
+        if (nextNode && bot.cash >= nextNode.cost + 2400) {
+          const upd = applyCashDelta(bot, -nextNode.cost);
+          upd.n8nNodes = [...ownedNodes, nextNode.id];
+          app.players[app.turn] = upd;
+          addLog("⚡ " + upd.name + " wired n8n Node \"" + nextNode.title + "\"!");
+          checkForWinAndRender();
+          return;
+        }
+      }
+      if (bot.ring !== "grind" && (bot.partnerDeals || []).length < 2 && bot.cash >= 3200) {
+        const deal = PRODUCT_PARTNER_DEALS[(bot.partnerDeals || []).length % PRODUCT_PARTNER_DEALS.length];
+        if (deal && bot.cash >= deal.stake + 2200) {
+          const upd = applyCashDelta(bot, -deal.stake);
+          upd.partnerDeals = [...(upd.partnerDeals || []), { id: deal.id, title: deal.title, grossMonthly: deal.grossMonthly }];
+          app.players[app.turn] = upd;
+          addLog("🤝 " + upd.name + " funded Virtual Partner \"" + deal.title + "\" (" + partnerShareInfo(upd).pct + "% share)!");
+          checkForWinAndRender();
+          return;
+        }
+      }
       if (!bot.buyoutUsed[bot.ring] && passiveIncome(bot, app.territories, app.market, app.players) >= 1000 && bot.cash >= 2200) { buyoutLap(); return; }
       throwDie();
       return;
