@@ -1,6 +1,6 @@
 # 🌍 Corp Kingdom — Crowdfunding, School Rollout & Inner-City Family Impact Playbook
 
-> **Mission:** Put a free, addictive financial-literacy, skilled-trades & AI-automation game into **Title I / inner-city schools, youth centers, and family kitchen tables**—helping families beat rising living costs, pull kids out of doomscrolling, and open real career & entrepreneurship pathways where top performers can earn up to **75% operator/partner splits** as adults.
+> **Mission:** Put a free, addictive financial-literacy, skilled-trades & AI-automation game into **Title I / inner-city schools, youth centers, and family kitchen tables**—helping underprivileged kids line up real careers and a bright future using **Fiber internet, Solar-Powered AC, AI Nodes with solar batteries, $8,000 heat-pump rebates, tax write-offs & bonus depreciation** (educational estimates only; consult a CPA), and **Lower Bills AI** programs that fight rising living costs for families.
 
 ---
 
@@ -28,9 +28,15 @@
 
 ## 2. Inner-City Family Bill-Savings Co-Op & AI Nodes Model (Grassroots Engine)
 - **Group Buying Power (Volume Discounts for Families):** Aggregate inner-city households through churches, PTAs, community centers, and schools to negotiate/connect families with **lower internet, lower auto/home insurance, solar-AC + $8k heat-pump rebates, and AI edge-compute/energy nodes**—fighting rising living costs directly.
-- **How Real-World Savings Feed the Game (Clean Adult/Youth Split):**
-  - **Adult Homeowners / Parents (18+):** Sign up on the separate **LowerBills / Family Savings Portal** for verified utility, internet, insurance, and solar/AI-node programs. Where verified vendor/rebate economics support it, households receive **structured rebates/cash-back (e.g., up to $3,000 on qualifying solar/node installs) and/or monthly hosting/residual credits (e.g., $10/mo for qualifying AI node hosting or verified energy/bill programs)**—with clear written terms, FTC-compliant disclosures, and zero guarantees beyond verified partner payouts.
-  - **Kids & Students (In-Game Credits):** When a family participates in a savings checkup or completes a home financial-literacy challenge together, kids unlock **virtual in-game Builder Credits** (never real cash solicited from minors!) inside Corp Kingdom to invest in virtual assets, wire n8n workflow nodes, and unlock free classroom badges!
+- **How Real-World Savings & Milestones Work (Strict Adult / Youth Legal Wall):**
+  - **Adult Homeowners & Partners (18+ Only — Separate Portal):**
+    - **Lower Bills AI & Family Savings:** Verified utility, Fiber internet, insurance, Solar-Powered AC, and $8,000 heat-pump rebate programs (where vendor/rebate economics support verified cash-back or hosting credits, disclosed in writing with zero guarantees).
+    - **35% → 50/50 Milestone Path (After 5 Verified AI Node Sales):**
+      - *Tier 1 (35% Marketing Track):* Active marketing/referral partners earn **35%** on verified marketing-attributed revenue.
+      - *Tier 2 (5 AI Node Sales Milestone → 50/50 Co-Op Ad Split + Contingent Compute Residual):* After **5 verified AI Node sales**, qualifying 18+ partners may split a **50/50 co-op ad budget** with a **50% net split** plus an estimated **$20/month hosting/compute residual for up to 30 years — strictly contingent on active NVIDIA AI Node compute payouts, equipment uptime, and written contract terms** (not a guaranteed return).
+      - *Tier 3 (75% Active Sales / Operator Track):* Active door-to-door or digital-marketing closers/operators earn up to **75%** on deals they actively sell/operate.
+      - **Mandatory SEC / FTC Compliance Guardrail:** If a partner puts up 50% of ad capital while *your* sales team does 100% of the selling (passive profits from the efforts of others), that triggers the **SEC Howey Test** as an investment contract. Therefore: **(a)** require real, active operational/marketing management under an attorney-drafted **18+ Commercial JV / Independent Contractor Agreement** (and never promise fixed 30-year returns), **OR (b)** structure passive co-funding strictly through **securities counsel under Reg CF / Reg D** on a separate adult investor portal—never inside the youth/classroom game.
+  - **Kids & Students (Under 18 — In-Game Virtual Credits Only):** Inside Corp Kingdom, all training (35% → 50% → 75%, 5 virtual AI Node sales, n8n nodes, Lower Bills AI simulations) uses **100% virtual game cash**—never soliciting real money from minors!
 - **Why This Supercharges Grassroots Crowdfunding:** Instead of asking struggling families to *spend* money, you lead by **saving families real money on bills first**—which turns local parents, pastors, principals, and community leaders into passionate advocates who share your Kickstarter and Title I classroom sponsor campaign organically!
 
 ## 3. How the Game Directly Helps Inner-City Families Facing Rising Costs
