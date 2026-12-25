@@ -1,0 +1,11 @@
+{
+  "name": "corp-kingdom-playtest",
+  "version": "2.5.0",
+  "private": true,
+  "description": "Corp Kingdom: Rise Above the Machine \u2014 Youth Financial & AI Builder Strategy Game",
+  "scripts": {
+    "dev": "npx -y serve -l 5173 .",
+    "start": "npx -y serve -l 5173 .",
+    "build": "python3 build_game.py"
+  }
+}
