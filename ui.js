@@ -290,7 +290,7 @@ function confirmRollOffAndPlay() {
   app.modal = null;
   app.zoomedIn = false;
   app.boardView = app.mode === "sandbox-cyberwar" ? "cyberwar" : "illustrated";
-  app.log = ["Job Roll-Off complete! Welcome to Corp Kingdom — 4 Levels to Rise Above the Machine."];
+  app.log = ["Job Roll-Off complete! Welcome to Corp Kingdom — 4 Levels to Rise Above the Grind."];
   app.screen = "play";
   persistState();
   render();
@@ -2721,8 +2721,8 @@ function renderSetupScreen() {
           <div style="display:grid;gap:10px;">
             <img src="art/logo.jpg" alt="Corp Kingdom Logo" style="height:56px;width:fit-content;border-radius:10px;border:1px solid var(--border-gold);"/>
             <div class="pill" style="width:fit-content;">🎓 Youth &amp; School Program Edition · Beat Doomscrolling · 375 Cards · 5 Stages</div>
-            <h1 class="hero-title">Corp Kingdom: Rise Above the Machine</h1>
-            <p class="hero-desc">Built to help <strong>kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world excitement! Learn personal finance, skilled trades, <strong>Robot Crews &amp; 3D Housing</strong>, and lead humanity in the <strong>Level 4 Cyber War &amp; Level 5 Future Studio</strong>.</p>
+            <h1 class="hero-title">Corp Kingdom: Rise Above the Grind</h1>
+            <p class="hero-desc"><strong>Get above the grind.</strong> Build a business with a real corporate structure, learn to invest and stay organized, and pass that know-how down as a family tradition.</p>
             <div class="action-row" style="margin-top:4px;">
               <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (Full Game)</button>
               <button data-sandbox="sandbox-cyberwar" class="btn btn-cyan" style="min-height:48px;">⚔ Jump Into Level 4 Cyber War</button>
