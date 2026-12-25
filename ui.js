@@ -235,7 +235,7 @@ function quickStart(mode = "full") {
     { name: "Marcus (AI)", rival: true, avatarId: "b2" },
     { name: "Chloe (AI)", rival: true, avatarId: "g2" },
   ];
-  const shuffledJobs = shuffle(JOBS);
+  const shuffledJobs = shuffle(DRAFT_JOBS);
   app.players = roster.map((r, i) => makePlayer(i, r.name, r.rival, r.avatarId, shuffledJobs[i], mode));
   app.territories = createInitialTerritories(app.players);
   app.market = createInitialMarket();
@@ -269,14 +269,41 @@ function startCustomRollOff() {
     .map((p, idx) => ({ idx, p, roll: 1 + Math.floor(Math.random() * 6), tie: Math.random() }))
     .sort((a, b) => b.roll - a.roll || b.tie - a.tie);
   const assignments = [];
-  ranked.forEach((entry, rankIdx) => { assignments[entry.idx] = { ...entry, job: JOBS[rankIdx % JOBS.length] }; });
+  ranked.forEach((entry, rank) => { assignments[entry.idx] = { ...entry, rank, job: null }; });
   app.rolloffData = assignments;
   app.screen = "rolloff";
+  runAiDraftPicks();
+  render();
+}
+
+/* Highest roll picks first, then down the order. */
+function draftPicker() {
+  return (app.rolloffData || []).filter((r) => !r.job).sort((a, b) => a.rank - b.rank)[0] || null;
+}
+
+function draftRemaining() {
+  return DRAFT_JOBS.filter((j) => !app.rolloffData.some((r) => r.job && r.job.id === j.id));
+}
+
+function runAiDraftPicks() {
+  let r = draftPicker();
+  while (r && r.p.rival) {
+    r.job = shuffle(draftRemaining())[0];
+    r = draftPicker();
+  }
+}
+
+function pickDraftJob(jobId) {
+  const r = draftPicker();
+  const job = draftRemaining().find((j) => j.id === jobId);
+  if (!r || !job) return;
+  r.job = job;
+  runAiDraftPicks();
   render();
 }
 
 function confirmRollOffAndPlay() {
-  if (!app.rolloffData) return;
+  if (!app.rolloffData || draftPicker()) return;
   app.players = app.rolloffData.map((a, i) => makePlayer(i, a.p.name, a.p.rival, a.p.avatarId, a.job, app.mode));
   app.territories = createInitialTerritories(app.players);
   app.market = createInitialMarket();
@@ -2801,7 +2828,7 @@ function renderRollOffScreen() {
     <div class="setup-shell">
       <section class="hero-card">
         <h2 style="margin:0;color:var(--gold-soft);">🎲 Job Roll-Off Results</h2>
-        <p style="margin:0;color:var(--text-muted);">Highest roll gets the biggest paycheck — and the biggest bills (est.).</p>
+        <p style="margin:0;color:var(--text-muted);">Highest roll picks a profession first, then down the order. Pay and debt are estimates.</p>
         <div class="ring-preview-grid">
           ${app.rolloffData.map((r) => `
             <div class="ring-preview-box">
@@ -2809,14 +2836,19 @@ function renderRollOffScreen() {
                 ${renderAvatarSvg(r.p.avatarId, 32)}
                 <div><strong>${esc(r.p.name)}</strong><div style="font-size:0.76rem;color:var(--gold-soft);">Rolled ${DIE_FACES[r.roll]} (${r.roll})</div></div>
               </div>
-              <strong style="color:var(--gold-soft);">${esc(r.job.title)}</strong>
-              <div style="font-size:0.78rem;color:var(--text-muted);">Pay: ${money(r.job.takeHome)} a month · Debt: ${money(r.job.debt)}</div>
+              <strong style="color:var(--gold-soft);">${r.job ? esc(r.job.title) : "Waiting to pick"}</strong>
+              <div style="font-size:0.78rem;color:var(--text-muted);">${r.job ? "Pay: " + money(r.job.takeHome) + " a month · Debt: " + money(r.job.debt) : ""}</div>
             </div>
           `).join("")}
         </div>
+        ${draftPicker() ? `
+          <p style="margin:0;"><strong>${esc(draftPicker().p.name)}, pick your profession:</strong></p>
+          <div class="action-row" style="flex-wrap:wrap;">
+            ${draftRemaining().map((j) => `<button data-draft="${j.id}" class="btn">${esc(j.title)} · ${money(j.takeHome)} a month · debt ${money(j.debt)}</button>`).join("")}
+          </div>` : ""}
         <div class="action-row">
           <button id="btn-reroll-jobs" class="btn">🎲 Re-Roll</button>
-          <button id="btn-confirm-rolloff" class="btn btn-primary">Start Game →</button>
+          <button id="btn-confirm-rolloff" class="btn btn-primary" ${draftPicker() ? "disabled" : ""}>Start Game →</button>
         </div>
       </section>
     </div>
@@ -2927,6 +2959,7 @@ function bindEvents() {
   on("btn-start-rolloff", startCustomRollOff);
   on("btn-reroll-jobs", startCustomRollOff);
   on("btn-confirm-rolloff", confirmRollOffAndPlay);
+  document.querySelectorAll("[data-draft]").forEach((el) => el.addEventListener("click", () => pickDraftJob(el.getAttribute("data-draft"))));
 
   const modeSel = document.getElementById("setup-mode");
   if (modeSel) modeSel.addEventListener("change", (e) => { app.mode = e.target.value; });
