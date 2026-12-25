@@ -511,7 +511,7 @@ function plainCardMoneyLine(card, discountPct = 0, halveLoss = false) {
 
 /* ---------- Financial Math Selectors ---------- */
 function hasSeat(p, seatId) { return p.seats.includes(seatId); }
-function jobPay(p) { return Math.round(p.baseSalary * Math.pow(1.25, p.totalLaps)); }
+function jobPay(p) { return Math.round(p.baseSalary * Math.pow(1.10, p.totalLaps)); }
 function carInsurance(p) {
   const pay = jobPay(p);
   const base = pay >= 6000 ? 150 : pay >= 3800 ? 125 : 100;
