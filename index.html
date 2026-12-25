@@ -1856,12 +1856,17 @@ function makePlayer(idx, name, rival, avatarId, job, mode) {
 }
 
 function createInitialTerritories(players) {
+  // Fair territory distribution for 1 to 6 players (no p0 3-territory snowball or p4/p5 0-territory lockout!)
+  const starterSlots = ["t_solar_west", "t_dome_north", "t_trade_hub", "t_north_gate", "t_airbnb", "t_skyline"];
+  const assigned = {};
+  players.forEach((p, idx) => {
+    if (starterSlots[idx]) assigned[starterSlots[idx]] = p.id;
+  });
   return CYBER_TERRITORIES_TEMPLATE.map((t) => {
-    let owner = t.owner;
-    if (owner !== "machine" && !players.some((p) => p.id === owner)) {
-      owner = "machine";
-    }
-    return { ...t, owner };
+    const owner = assigned[t.id] || "machine";
+    const squads = owner === "machine" ? t.squads : 4;
+    const shield = owner === "machine" ? t.shield : false;
+    return { ...t, owner, squads, shield };
   });
 }
 
@@ -3004,7 +3009,7 @@ function enterCyberWarNow() {
 function buyoutLap() {
   if (app.phase !== "roll") return;
   const p = app.players[app.turn];
-  if (p.ring === "cyberwar" || p.buyoutUsed[p.ring] || passiveIncome(p, app.territories) < 1000 || p.cash < 1000) return;
+  if (p.ring === "cyberwar" || p.buyoutUsed[p.ring] || passiveIncome(p, app.territories, app.market, app.players) < 1000 || p.cash < 1000) return;
   let updated = applyCashDelta(p, -1000);
   updated.ringLaps += 1;
   updated.totalLaps += 1;
@@ -3148,16 +3153,38 @@ function maybeRunBotTurn() {
 
     if (bot.ring === "cyberwar") {
       if (app.phase === "roll") { throwDie(); return; }
-      const mine = app.territories.filter((t) => t.owner === bot.id);
-      const border = mine.find((t) => t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id)) || mine[0];
-      if (border && bot.warSquadsReserve > 0) {
-        border.squads += bot.warSquadsReserve;
-        bot.warSquadsReserve = 0;
+      // Bot buys extra Robot Squads & Level 5 Neon Tower / Movie Studio if flush with cash
+      if (bot.cash >= 6000 && bot.businesses.filter((b) => b.trade === "Level5").length < 2) {
+        const tw = LEVEL5_NEON_TOWERS[bot.businesses.filter((b) => b.trade === "Level5").length % LEVEL5_NEON_TOWERS.length];
+        if (tw && bot.cash >= tw.cost + 1500) {
+          let upd = applyCashDelta(bot, -tw.cost);
+          upd.businesses = [...upd.businesses, { id: tw.id + "_" + Date.now(), title: "L5: " + tw.title, monthly: tw.monthly, ring: "cyberwar", trade: "Level5" }];
+          upd.warSquadsReserve = (upd.warSquadsReserve || 0) + tw.squads;
+          app.players[app.turn] = upd;
+          addLog("🌆 " + upd.name + " expanded into LEVEL 5: built " + tw.title + " (+" + tw.squads + " War Squads)!");
+        }
       }
-      const strong = mine.find((t) => t.squads >= 4 && t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id));
-      if (strong) {
-        const targetId = strong.neighbors.find((nid) => app.territories.find((x) => x.id === nid)?.owner !== bot.id);
-        if (targetId) attackTerritory(strong.id, targetId);
+      let curBot = app.players[app.turn];
+      while (curBot.cash >= 2400 && (curBot.warSquadsReserve || 0) < 10) {
+        curBot = applyCashDelta(curBot, -800);
+        curBot.warSquadsReserve = (curBot.warSquadsReserve || 0) + 2;
+        app.players[app.turn] = curBot;
+      }
+      const mine = app.territories.filter((t) => t.owner === curBot.id);
+      const border = mine.find((t) => t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== curBot.id)) || mine[0];
+      if (border && curBot.warSquadsReserve > 0) {
+        border.squads += curBot.warSquadsReserve;
+        curBot.warSquadsReserve = 0;
+      }
+      // Execute up to 3 tactical Risk attacks per turn toward Central AI HQ / rivals
+      for (let atk = 0; atk < 3 && app.winner === null; atk++) {
+        const myNow = app.territories.filter((t) => t.owner === curBot.id);
+        const strong = myNow.find((t) => t.squads >= 4 && t.neighbors.some((nid) => app.territories.find((x) => x.id === nid)?.owner !== curBot.id));
+        if (!strong) break;
+        const bossTarget = strong.neighbors.find((nid) => nid === "t_machine_mid" && app.territories.find((x) => x.id === nid)?.owner !== curBot.id);
+        const targetId = bossTarget || strong.neighbors.find((nid) => app.territories.find((x) => x.id === nid)?.owner !== curBot.id);
+        if (!targetId) break;
+        attackTerritory(strong.id, targetId);
       }
       if (app.winner === null) endTurn();
       return;
@@ -3334,7 +3361,7 @@ function renderIllustratedBoard() {
         <title>${esc(pl.name)} (${esc(ROBOT_TIER_NAMES[pl.ring])})</title>
         <circle cx="0" cy="0" r="${isTurn ? 22 : 16}" fill="${av.shirt}" stroke="${isTurn ? "#fef08a" : "#ffffff"}" stroke-width="${isTurn ? 4 : 2.2}"/>
         <circle cx="0" cy="0" r="${isTurn ? 17 : 12}" fill="#0a1c36" opacity="0.72"/>
-        <text x="0" y="4.5" text-anchor="middle" fill="#fef08a" font-size="${isTurn ? 13 : 10.5}" font-weight="900">${esc(pl.name.slice(0, 2).toUpperCase())}</text>
+        <text x="0" y="4.5" text-anchor="middle" fill="#fef08a" font-size="${isTurn ? 13 : 10.5}" font-weight="900">${esc(pl.name.startsWith("Maya") ? "MY" : pl.name.startsWith("Marcus") ? "MR" : pl.name.slice(0, 2).toUpperCase())}</text>
         ${tierIcon ? `<text x="14" y="-12" text-anchor="middle" font-size="13">${tierIcon}</text>` : ""}
       </g>
     `);
@@ -3423,7 +3450,7 @@ function renderCleanRingsBoard() {
     const slot = sameSpot.indexOf(pl);
     const ox = (slot % 2 === 0 ? -1 : 1) * (sameSpot.length > 1 ? 14 : 0);
     const av = AVATARS.find((a) => a.id === pl.avatarId) || AVATARS[0];
-    parts.push(`<g transform="translate(${(pt.x + ox).toFixed(1)}, ${pt.y.toFixed(1)})"><circle cx="0" cy="0" r="${idx === app.turn ? 14 : 11}" fill="${av.shirt}" stroke="#fff" stroke-width="2"/><text x="0" y="3.5" text-anchor="middle" fill="#06101f" font-size="9.5" font-weight="900">${esc(pl.name.slice(0, 2).toUpperCase())}</text></g>`);
+    parts.push(`<g transform="translate(${(pt.x + ox).toFixed(1)}, ${pt.y.toFixed(1)})"><circle cx="0" cy="0" r="${idx === app.turn ? 14 : 11}" fill="${av.shirt}" stroke="#fff" stroke-width="2"/><text x="0" y="3.5" text-anchor="middle" fill="#06101f" font-size="9.5" font-weight="900">${esc(pl.name.startsWith("Maya") ? "MY" : pl.name.startsWith("Marcus") ? "MR" : pl.name.slice(0, 2).toUpperCase())}</text></g>`);
   });
 
   const canRoll = app.phase === "roll" && !active.rival && app.winner === null;
@@ -3616,10 +3643,22 @@ function renderLandingPanel() {
                 : (app.phase === "moving" ? "Hopping space by space around the ring..." : "Throw the die to move (board zooms into your landing spot!), launch a Trade Company, or upgrade Robot Crews."))}
         </div>
 
+        ${p.ring !== "cyberwar" ? `
+          <div id="dice-hand-tray" class="dice-hand-tray ${canAct ? "active" : "disabled"}" aria-label="Interactive Hand Dice Tray">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div class="dice-tray-hint">${canAct ? "✋ <strong>Hand Roll:</strong> Grab &amp; flick the die across the felt tray — OR click the Roll button!" : (app.phase === "moving" ? "🎲 Rolling &amp; moving (" + (app.die || "...") + ")..." : "🤖 AI player is rolling...")}</div>
+              <button id="btn-roll" class="btn btn-primary btn-sm" ${canAct ? "" : "disabled"}>🎲 Press to Roll Die</button>
+            </div>
+            <div id="dice-hand-stage" class="dice-hand-stage">
+              <div id="hand-die" class="hand-die" style="left:28px;top:14px;">${DIE_FACES[app.die || 6]}</div>
+              <div id="hand-cursor" class="hand-cursor" style="left:58px;top:24px;">✋</div>
+            </div>
+          </div>
+        ` : `<div class="action-row"><button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>⚡ Collect Income &amp; Squads</button></div>`}
+
         <div class="action-row">
-          <button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>${p.ring === "cyberwar" ? "⚡ Collect Income & Squads" : "🎲 Press to Roll Die"}</button>
           <button id="btn-stocks" class="btn btn-emerald" ${canAct ? "" : "disabled"}>📈 Stocks &amp; 6-Mo Report</button>
-          <button id="btn-arena" class="btn btn-danger" ${canAct ? "" : "disabled"}>🏟 Bot Arena</button>
+          <button id="btn-arena" class="btn btn-danger" ${canAct ? "" : "disabled"}>🏟 Level 5 Arena &amp; Studio</button>
           <button id="btn-robots" class="btn btn-cyan" ${canAct ? "" : "disabled"}>🤖 Robot Hangar</button>
           <button id="btn-company" class="btn" ${canAct ? "" : "disabled"}>🏢 Trade &amp; Solar AC</button>
           <button id="btn-trade" class="btn" ${canAct && app.players.length > 1 ? "" : "disabled"}>🤝 Trade</button>
@@ -3627,16 +3666,6 @@ function renderLandingPanel() {
           ${canBuyout ? `<button id="btn-buyout" class="btn btn-emerald">⚡ Buy Out Lap ($1,000)</button>` : ""}
           ${canAct && p.creditCard > 0 && p.cash > 0 ? `<button id="btn-pay-cc" class="btn btn-danger">💳 Pay Card (${money(Math.min(p.cash, p.creditCard))})</button>` : ""}
         </div>
-
-        ${p.ring !== "cyberwar" ? `
-          <div id="dice-hand-tray" class="dice-hand-tray ${canAct ? "active" : "disabled"}" aria-label="Interactive Hand Dice Tray">
-            <div class="dice-tray-hint">${canAct ? "✋ <strong>Option 2 — Hand Roll:</strong> Grab the die, shake &amp; flick it across the felt tray (or press the Roll button above!)" : (app.phase === "moving" ? "🎲 Rolling &amp; moving (" + (app.die || "...") + ")..." : "🤖 AI player is rolling...")}</div>
-            <div id="dice-hand-stage" class="dice-hand-stage">
-              <div id="hand-die" class="hand-die" style="left:28px;top:16px;">${DIE_FACES[app.die || 6]}</div>
-              <div id="hand-cursor" class="hand-cursor" style="left:58px;top:24px;">✋</div>
-            </div>
-          </div>
-        ` : ""}
 
         ${renderKeptHandSection(p, canAct)}
       </section>
