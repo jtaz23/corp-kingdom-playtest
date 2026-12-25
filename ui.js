@@ -2583,7 +2583,7 @@ function renderModal() {
           </div>
 
           <div style="background:rgba(229,190,75,0.1);border:1px solid var(--border-gold);border-radius:10px;padding:8px 12px;font-size:0.78rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
-            <span>🎓 <strong>Training Ladder (Virtual Cash):</strong> Start at <strong>35% Marketing Spend</strong> → Train &amp; sell (<strong>Door-to-Door or Digital Marketing</strong>) to climb <strong>50% → 62% → 75%</strong>!</span>
+            <span>🎓 <strong>Training Ladder (Virtual Cash):</strong> Start at <strong>35% Marketing Spend</strong> → Hit <strong>5 Virtual AI Node Sales</strong> or sell (Door-to-Door / Digital) to unlock <strong>50/50 Co-Op Ad Partner (+ contingent compute residual)</strong> and climb to <strong>75%</strong>!</span>
             <span style="color:#86efac;font-weight:700;">Current Split: ${shareInfo.pct}% You / ${100 - shareInfo.pct}% Operator</span>
           </div>
 
@@ -2722,13 +2722,12 @@ function renderSetupScreen() {
             <div class="pill" style="width:fit-content;">🎓 Youth &amp; School Program Edition · Beat Doomscrolling · 375 Cards · 5 Stages</div>
             <h1 class="hero-title">Corp Kingdom: Rise Above the Machine</h1>
             <p class="hero-desc">Built to help <strong>kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world excitement! Learn personal finance, skilled trades, <strong>Robot Crews &amp; 3D Housing</strong>, and lead humanity in the <strong>Level 4 Cyber War &amp; Level 5 Future Studio</strong>.</p>
-          <p class="hero-desc"><strong>Our mission:</strong> Rising costs hit inner-city families hardest. We want kids and families to learn how money and new technology work, and to build a path to real jobs in fiber internet, solar-powered air conditioning, heat pumps, solar batteries and AI nodes. With Lower Bills AI, we plan special programs to help families lower their bills. <small>Rebates and tax benefits depend on where you live and whether you qualify.</small></p>
             <div class="action-row" style="margin-top:4px;">
               <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (Full Game)</button>
               <button data-sandbox="sandbox-cyberwar" class="btn btn-cyan" style="min-height:48px;">⚔ Jump Into Level 4 Cyber War</button>
               ${saved ? `<button id="btn-resume" class="btn btn-emerald" style="min-height:48px;">↺ Resume Saved</button>` : ""}
               <button id="btn-setup-ideas" class="btn" style="min-height:48px;">💡 Suggest Card / Idea</button>
-              <a href="gallery.html" class="btn" style="min-height:48px;text-decoration:none;">🎨 25-Art Gallery</a>
+              <a href="gallery.html" class="btn" style="min-height:48px;text-decoration:none;">🎨 28-Art Gallery</a>
             </div>
           </div>
           <div class="hero-art-grid">
@@ -2736,6 +2735,16 @@ function renderSetupScreen() {
             <img src="art/youth-future-builders.jpg" alt="Youth Overcoming Doomscrolling & Building with AI" class="hero-thumb"/>
             <img src="art/level5-colosseum-studio.jpg" alt="Level 5 Cyber Colosseum & AI Studio" class="hero-thumb"/>
           </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(229,190,75,0.10));border:1px solid rgba(229,190,75,0.45);border-radius:14px;padding:14px 16px;display:grid;gap:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <strong style="color:var(--gold-soft);font-size:0.92rem;">🌟 Our Mission: Inner-City Youth Careers, Lower Bills AI &amp; Future-Ready Skills</strong>
+            <span class="pill" style="font-size:0.7rem;">100% Free · Virtual Cash Simulator · Classroom Ready</span>
+          </div>
+          <p style="margin:0;font-size:0.84rem;color:#e2e8f0;line-height:1.45;">
+            We built Corp Kingdom to help <strong>inner-city and underprivileged kids</strong> beat doomscrolling, learn practical AI workflows, and line up real careers for a brighter future—exploring modern infrastructure including <strong>high-speed Fiber, Solar-Powered Air Conditioning, AI Nodes with solar batteries, $8,000 heat-pump rebates, and tax write-offs / bonus depreciation</strong> (educational estimates only; consult a licensed CPA), alongside <strong>Lower Bills AI</strong> community programs designed to help families facing rising living costs.
+          </p>
         </div>
 
         <div class="ring-preview-grid">
