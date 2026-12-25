@@ -457,12 +457,13 @@ function throwDie(preRolled = null) {
         updated.seats = seats;
         const cf = cashFlow(updated, app.territories, app.market, app.players);
         updated = applyCashDelta(updated, cf);
-        let note = updated.name + " passed Start! Lap " + updated.ringLaps + " complete: 25% raise to " + money(jobPay(updated)) + " a month + Payday " + money(cf) + ".";
+        let note = updated.name + " passed Start! Lap " + updated.ringLaps + " complete: 10% raise to " + money(jobPay(updated)) + " a month + Payday " + money(cf) + ".";
         if (unlocked) note += " Unlocked AI seat: " + unlocked.title + "!";
         addLog(note);
 
-        // Ring 1 -> Ring 2 Marriage Transition
-        if (app.mode === "full" && updated.ring === "grind" && updated.ringLaps >= 3 && !updated.married) {
+        // Ring 1 -> Ring 2 Transition (5-10 laps: 10 laps max OR 5+ laps with $1,500+/mo passive income!)
+        const l1Pass = passiveIncome(updated, app.territories, app.market, app.players);
+        if (app.mode === "full" && updated.ring === "grind" && (updated.ringLaps >= 10 || (updated.ringLaps >= 5 && l1Pass >= 1500)) && !updated.married) {
           app.players[app.turn] = updated;
           app.phase = "resolve";
           app.zoomedIn = app.autoZoomOnLand && !updated.rival;
@@ -1805,7 +1806,7 @@ function renderLandingPanel() {
               <div style="font-size:0.78rem;color:var(--text-muted);">${esc(p.jobTitle)} · ${esc(ROBOT_TIER_NAMES[p.ring])}</div>
             </div>
           </div>
-          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · War" : "Lap " + (p.ringLaps + 1) + " of 3"}</span>
+          <span class="pill">${p.ring === "cyberwar" ? "Level 4 · Legacy" : "Lap " + (p.ringLaps + 1) + " of " + (p.ring === "grind" ? 10 : 3)}</span>
         </div>
 
         <div style="font-size:0.88rem;color:var(--text-main);">
@@ -3018,7 +3019,7 @@ function renderPlayScreen() {
       <div class="goal-wrap">
         <div class="goal-row">
           <span><strong>Goal (${esc(p.name)}):</strong> Passive ${money(pass)} of ${money(exp)} expenses (${pct}%)</span>
-          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "⚔ Level 4" : "Lap " + (p.ringLaps + 1) + "/3"}</span>
+          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 10 : 3)}</span>
         </div>
         <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${pct}%;"></div></div>
         ${ccAlert ? `<div class="cc-alert">⚠ Credit Card ${money(p.creditCard)} (${money(creditCardPayment(p))} a month) ${!p.rival && p.cash > 0 ? `<button id="top-pay-cc" class="btn btn-sm" style="min-height:22px;padding:0 8px;font-size:0.72rem;">Pay Down</button>` : ""}</div>` : ""}
