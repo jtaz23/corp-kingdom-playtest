@@ -2763,7 +2763,7 @@ function renderSetupScreen() {
           </div>
           <div class="ring-preview-box" style="border-color:rgba(56,189,248,0.5);">
             <h3 style="color:#7dd3fc;">Level 4 · Family Legacy &amp; Cyber War</h3>
-            <p>You stay in command—and all the kids you raised in Levels 1–3 grow up to join your empire! Distribute each Heir's Discipline Multiplier across Stocks, Robots, Cyber War &amp; Level 5.</p>
+            <p><strong>Build a family legacy and a brighter future,</strong> with an economy that is better than ever. You stay in command—and all the kids you raised in Levels 1–3 grow up to join your empire! Distribute each Heir's Discipline Multiplier across Stocks, Robots, Cyber War &amp; Level 5.</p>
           </div>
         </div>
 
