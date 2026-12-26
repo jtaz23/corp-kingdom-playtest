@@ -231,13 +231,14 @@ const app = {
   screen: "setup", // setup | rolloff | play
   mode: "full",
   setupPlayers: [
-    { name: "You", rival: false, avatarId: "b1" },
+    { name: "Alex", rival: false, avatarId: "b1" },
     { name: "Maya (AI)", rival: true, avatarId: "g1" },
     { name: "Marcus (AI)", rival: true, avatarId: "b2" },
     { name: "Chloe (AI)", rival: true, avatarId: "g2" },
     { name: "Devon (AI)", rival: true, avatarId: "b3" },
-    { name: "Sofia (AI)", rival: true, avatarId: "g3" },
+    { name: "Zoe (AI)", rival: true, avatarId: "g3" },
   ],
+  chosenAvatarId: "b1",
   showCustom: false,
   rolloffData: null,
 
@@ -302,13 +303,17 @@ function clearTimers() {
 function quickStart(mode = "full") {
   clearTimers();
   app.mode = mode;
+  const pickedAv = AVATARS.find((a) => a.id === app.chosenAvatarId) || AVATARS[0];
+  const others = AVATARS.filter((a) => a.id !== pickedAv.id);
+  const guys = others.filter((a) => a.kind === "boy");
+  const girls = others.filter((a) => a.kind === "girl");
+  // Balanced 6-player roster: 3 guys + 3 girls using real character names (no "YO"!)
+  const aiAvatars = [
+    girls[0], guys[0], girls[1], guys[1], pickedAv.kind === "boy" ? girls[2] : guys[2],
+  ].filter(Boolean);
   const roster = [
-    { name: "You", rival: false, avatarId: "b1" },
-    { name: "Maya (AI)", rival: true, avatarId: "g1" },
-    { name: "Marcus (AI)", rival: true, avatarId: "b2" },
-    { name: "Chloe (AI)", rival: true, avatarId: "g2" },
-    { name: "Devon (AI)", rival: true, avatarId: "b3" },
-    { name: "Sofia (AI)", rival: true, avatarId: "g3" },
+    { name: pickedAv.label, rival: false, avatarId: pickedAv.id },
+    ...aiAvatars.slice(0, 5).map((av) => ({ name: av.label + " (AI)", rival: true, avatarId: av.id })),
   ];
   const core6Ids = ["doctor", "dentist", "trainer", "hvac", "solar", "roofer"];
   const core6Jobs = JOBS.filter((j) => core6Ids.includes(j.id));
@@ -2908,6 +2913,17 @@ function renderSetupScreen() {
           </div>
         </div>
 
+        <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${AVATARS.map((av) => `
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+                ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
         <div class="ring-preview-grid">
           <div class="ring-preview-box">
             <h3>Level 1 · The Grind</h3>
@@ -2978,6 +2994,17 @@ function renderRollOffScreen() {
       <section class="hero-card">
         <h2 style="margin:0;color:var(--gold-soft);">🎲 Job Roll-Off Results</h2>
         <p style="margin:0;color:var(--text-muted);">Highest roll gets the biggest paycheck — and the biggest bills (est.).</p>
+        <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${AVATARS.map((av) => `
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+                ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
         <div class="ring-preview-grid">
           ${app.rolloffData.map((r) => `
             <div class="ring-preview-box">
@@ -3114,6 +3141,15 @@ function bindEvents() {
   const modeSel = document.getElementById("setup-mode");
   if (modeSel) modeSel.addEventListener("change", (e) => { app.mode = e.target.value; });
 
+  document.querySelectorAll("[data-pick-hero]").forEach((btn) => btn.addEventListener("click", () => {
+    const id = btn.getAttribute("data-pick-hero");
+    const av = AVATARS.find((a) => a.id === id);
+    if (av) {
+      app.chosenAvatarId = av.id;
+      app.setupPlayers[0] = { ...app.setupPlayers[0], name: av.label, avatarId: av.id };
+      render();
+    }
+  }));
   document.querySelectorAll("[data-sandbox]").forEach((btn) => btn.addEventListener("click", () => quickStart(btn.getAttribute("data-sandbox"))));
   document.querySelectorAll("[data-pname]").forEach((inp) => inp.addEventListener("input", (e) => { app.setupPlayers[Number(inp.getAttribute("data-pname"))].name = e.target.value; }));
   document.querySelectorAll("[data-prival]").forEach((chk) => chk.addEventListener("change", (e) => { app.setupPlayers[Number(chk.getAttribute("data-prival"))].rival = e.target.checked; }));
