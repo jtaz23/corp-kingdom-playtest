@@ -1552,7 +1552,7 @@ function renderIllustratedBoard() {
           · 🟢 NET: <strong style="color:#86efac;">${money(cashFlow(active, app.territories, app.market, app.players))}/mo</strong>
           ${active.creditCard > 0 ? `· 💳 CC: <strong style="color:#fca5a5;">${money(active.creditCard)} (24% APR)</strong>` : ""}
           ${active.debt > 0 ? `· 🎓 Debt: <strong style="color:#fde68a;">${money(active.debt)} (6.5% APR)</strong>` : ""}
-          · 🏠 ${active.rentals} · 🏢 ${active.businesses.length} · 📈 ${active.stocks}
+          · 🤖 Bots (${active.robotUpgrades.length}): <strong style="color:#7dd3fc;">+${money(robotCashFlowSummary(active, app.territories).net)}/mo</strong> · 🏠 ${active.rentals} · 🏢 ${active.businesses.length} · 📈 ${active.stocks}
         </span>
       </div>
       ${!app.zoomedIn ? `
@@ -1591,7 +1591,7 @@ function renderCleanRingsBoard() {
     <circle cx="${cx}" cy="${cy}" r="${radii.corporate}" fill="none" stroke="rgba(168,85,247,0.3)" stroke-width="42"/>
     <circle cx="${cx}" cy="${cy}" r="${radii.suburban}" fill="none" stroke="rgba(20,184,166,0.28)" stroke-width="40"/>
     <circle cx="${cx}" cy="${cy}" r="${radii.grind}" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="38"/>
-    <text x="${cx}" y="22" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="800" letter-spacing="1.4">RING 4 · CYBER WAR / ROBOT LAND (10 RISK TERRITORIES)</text>
+    <text x="${cx}" y="22" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="800" letter-spacing="1.4">RING 4 · FAMILY LEGACY &amp; COMMUNITY EXPANSION (10 HUBS)</text>
   `];
   // Ring 4: 10 clickable Cyber War territories around the outer ring!
   app.territories.forEach((t, idx) => {
@@ -1728,7 +1728,7 @@ function renderCyberWarBoard() {
   return `
     <div>
       <div class="cyberwar-stage">
-        <img src="art/level4-cyber-war.jpg" alt="Level 4 Family Legacy Community Expansion Map" class="cyberwar-bg"/>
+        <img src="art/3d-printed-housing-resort.jpg" alt="Level 4 Family Legacy Community Expansion Map" class="cyberwar-bg"/>
         <svg class="cyberwar-svg" viewBox="0 0 1000 625">
           ${linesSvg.join("")}
           ${nodesSvg.join("")}
@@ -2483,7 +2483,7 @@ function renderModal() {
             <h2 style="margin:0;color:var(--gold-soft);">🤖 Trade Robot Crew &amp; Neighborhood Dispatch Hangar</h2>
             <button id="btn-close-modal" class="btn btn-sm">Close</button>
           </div>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Own multiple services (Windows, Lawns, Solar Drones, Maids, Painting, Solar HVAC, Roofing, Cybercabs, 3D Concrete Printers) so ONE truck dispatches all bots to a neighborhood at once! Current Efficiency Boost: <strong style="color:#86efac;">${effPct}%</strong> (2+ trades: 10%, 4+: 20%, 6+: 35%). Buy outright for zero interest or lease for 35% down at <strong>${rate}%</strong> market rate! Cash: <strong>${money(p.cash)}</strong></p>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);"><strong>Robot Cash Flow Engine (v13):</strong> 1st bot runs at <strong>$0/mo compute</strong>! Own multiple trades for Dispatch Boost (<strong style="color:#86efac;">+${effPct}%</strong>), pair Solar/Compute for <strong>+15% bot yield &amp; 50% off compute</strong>, and stack n8n automation! Net Robot Cash Flow: <strong style="color:#86efac;">+${money(robotCashFlowSummary(p, app.territories).net)}/mo</strong> · Cash: <strong>${money(p.cash)}</strong></p>
           <div class="robot-upgrade-grid">
             ${ROBOT_CREW_UPGRADES.map((b) => {
               const cost = Math.round(b.cost * (1 - disc));
@@ -2495,7 +2495,7 @@ function renderModal() {
                   <div class="robot-upgrade-body">
                     <strong style="color:var(--gold-soft);font-size:0.94rem;">${esc(b.title)}</strong>
                     <div style="font-size:0.76rem;color:var(--text-muted);">${esc(b.desc)}</div>
-                    <div class="card-money" style="font-size:0.79rem;">Buy: ${plainBuySummary(cost, b.monthlyBonus)} · ${b.squads} War Squads</div>
+                    <div class="card-money" style="font-size:0.79rem;">Buy: ${plainBuySummary(cost, b.monthlyBonus)} · ${(cost / Math.max(1, b.monthlyBonus)).toFixed(1)} mo payback · ${b.squads} Crew Power</div>
                     <div style="display:flex;gap:5px;flex-wrap:wrap;">
                       <button data-buy-robot="${b.id}" class="btn btn-cyan btn-sm" style="flex:1;" ${p.cash >= cost ? "" : "disabled"}>Buy (${money(cost)}, 0% Int)</button>
                       <button data-lease-robot="${b.id}" class="btn btn-sm" style="flex:1;" ${p.cash >= leaseDown ? "" : "disabled"}>Lease (${money(leaseDown)}, -${money(leaseFee)} int)</button>
@@ -2909,7 +2909,7 @@ function renderSetupScreen() {
           <div class="hero-art-grid">
             <img src="art/board-4level-original.jpg" alt="Razor-Sharp 4-level board" class="hero-thumb tall"/>
             <img src="art/youth-future-builders.jpg" alt="Youth Overcoming Doomscrolling & Building with AI" class="hero-thumb"/>
-            <img src="art/level5-colosseum-studio.jpg" alt="Level 5 Future Builders & AI Studio" class="hero-thumb"/>
+            <img src="art/board-alt-fasttrack-spiral.jpg" alt="3D Spiral Tabletop Board Game" class="hero-thumb"/>
           </div>
         </div>
 
