@@ -378,6 +378,8 @@ const STARTER_COMPANIES = [
 ];
 
 const ROBOT_CREW_UPGRADES = [
+  { id: "bot_starter_helper", trade: "Starter", title: "Starter Home & Lawn Helper Bot (Level 1 Ready)", cost: 650, monthlyBonus: 280, squads: 1, art: "art/robots-painter-mower.jpg", desc: "Affordable first cash-flowing robot ($0 compute fee on your 1st bot!) — cuts yards, washes driveways & earns monthly passive cash flow right from Level 1." },
+  { id: "bot_ai_setter", trade: "AI Sales", title: "AI Lead & Appointment Setter Bot (Level 1 Ready)", cost: 950, monthlyBonus: 420, squads: 1, art: "art/n8n-workflow-studio.jpg", desc: "24/7 AI phone/SMS setter booking local trade jobs automatically — fast 2.3-month payback & boosts every cash-flow lap." },
   { id: "bot_surgery", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite", cost: 4400, monthlyBonus: 1950, squads: 3, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics (+ medical equipment Sec. 179 write-off)." },
   { id: "bot_3d_printer", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots", cost: 2900, monthlyBonus: 1180, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Robot-print concrete 3D homes with solar-AC & air-to-water systems (+ heavy equipment bonus depreciation)." },
   { id: "bot_roofing", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew", cost: 2000, monthlyBonus: 780, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely (+ >6,000 lb heavy work truck Sec. 179 write-off)." },
@@ -560,10 +562,26 @@ function rentalUnitYield(p) { return Math.round(Math.min(jobPay(p), 12000) * (ha
 function stockIncome(p) { return p.stocks * stockUnitYield(p); }
 function rentalIncome(p) { return p.rentals * rentalUnitYield(p); }
 function businessIncome(p) { return Math.round(p.businesses.reduce((s, b) => s + b.monthly, 0) * heirTradeMult(p) * n8nWorkflowMult(p)); }
+function hasSolarComputeSynergy(p) {
+  const all = [...(p.businesses || []), ...(p.robotUpgrades || [])];
+  return all.some((x) => /solar|compute|hvac|empire/i.test((x.trade || "") + " " + (x.title || "")));
+}
+
 function robotCrewIncome(p) {
-  const base = p.robotUpgrades.reduce((s, r) => s + r.monthlyBonus, 0);
-  const effMult = neighborhoodDispatchMult(p) * heirTradeMult(p);
+  const base = (p.robotUpgrades || []).reduce((s, r) => s + r.monthlyBonus, 0);
+  const solarBoost = hasSolarComputeSynergy(p) ? 1.15 : 1.0;
+  const effMult = neighborhoodDispatchMult(p) * n8nWorkflowMult(p) * heirTradeMult(p) * solarBoost;
   return Math.round(base * effMult);
+}
+
+function robotCashFlowSummary(p, territories = null) {
+  const gross = robotCrewIncome(p);
+  const computeCost = aiCreditRentalCost(p, territories);
+  const net = gross - computeCost;
+  const count = (p.robotUpgrades || []).length;
+  const solarSynergy = hasSolarComputeSynergy(p);
+  const dispatchPct = Math.round((neighborhoodDispatchMult(p) - 1) * 100);
+  return { gross, computeCost, net, count, solarSynergy, dispatchPct };
 }
 
 function neighborhoodDispatchMult(p) {
@@ -615,12 +633,13 @@ function totalIncome(p, territories = null, market = null, allPlayers = null) {
 
 function aiCreditRentalCost(p, territories = null) {
   const fleets = (p.robotUpgrades || []).length;
-  if (fleets === 0) return 0;
-  const raw = fleets * 220; // $220 a month in rented AI compute credits per robot crew
+  if (fleets <= 1) return 0; // 1st starter robot runs on free/local compute ($0/mo)
+  const raw = (fleets - 1) * 140; // Optimized $140/mo compute credits per additional robot crew
   const ownedDCs = territories
     ? territories.filter((t) => t.owner === p.id && ["t_cyber_core", "t_machine_north", "t_machine_mid", "t_machine_south"].includes(t.id)).length
     : 0;
-  const discount = Math.min(1, ownedDCs * 0.25); // Each of the 4 AI Data Centers cuts credit fees 25%!
+  const solarCut = hasSolarComputeSynergy(p) ? 0.50 : 0; // Solar/Edge Compute cuts bot compute fees 50%!
+  const discount = Math.min(1, ownedDCs * 0.25 + solarCut);
   return Math.round(raw * (1 - discount));
 }
 
