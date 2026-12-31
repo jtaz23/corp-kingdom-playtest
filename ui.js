@@ -2324,7 +2324,8 @@ function renderLandingPanel() {
     } else {
       const c = pr.card;
       const neg = (c.cash < 0 || c.monthly < 0) && !c.keep;
-      bodyHtml = `<img src="${getCardArtForEvent("life", c)}" alt="Life card illustration" class="card-art-banner"/><div class="pill" style="width:fit-content;">Life Roll: ${DIE_FACES[pr.subRoll]} (${pr.subRoll})</div><h3 class="card-title">${esc(c.title)}</h3><p style="margin:0;font-size:0.85rem;">${esc(c.text)}</p><div class="card-money ${neg ? "negative" : ""}">${esc(c.freeStock ? "Adds 1 free Stock share" : plainCardMoneyLine(c))}</div>`;
+      const story = buildLifeCardStory(p, c, pr.subRoll);
+      bodyHtml = `<img src="${getCardArtForEvent("life", c)}" alt="Life card illustration" class="card-art-banner"/><div class="pill" style="width:fit-content;">Life Roll: ${DIE_FACES[pr.subRoll]} (${pr.subRoll}) · ${esc(story.characterTag)}</div><h3 class="card-title">${esc(c.title)}</h3><p style="margin:0;font-size:0.85rem;">${esc(c.text)}</p><div style="background:rgba(14,116,144,0.18);border-left:3px solid #38bdf8;border-radius:8px;padding:8px 10px;font-size:0.79rem;display:grid;gap:4px;"><div style="color:#e0f2fe;">📖 <strong>Real-Life Moment:</strong> ${esc(story.vignette)}</div><div style="color:#fde68a;">💡 ${esc(story.lifeTakeaway)}</div><div style="color:var(--text-muted);font-size:0.73rem;">“${esc(story.motto)}”</div></div><div class="card-money ${neg ? "negative" : ""}">${esc(c.freeStock ? "Adds 1 free Stock share" : plainCardMoneyLine(c))}</div>`;
       buttonsHtml = c.keep
         ? `<button data-act="keep" class="btn btn-primary" ${p.rival || p.keptCards.length >= MAX_KEPT_CARDS ? "disabled" : ""}>Keep (${p.keptCards.length}/3)</button><button data-act="use" class="btn" ${p.rival ? "disabled" : ""}>Use Now</button>`
         : `<button data-act="use" class="btn btn-primary" ${p.rival ? "disabled" : ""}>Apply Card</button>`;
@@ -2674,6 +2675,7 @@ function renderModal() {
     const solac = app.market.stocks.find((x) => x.ticker === "SOLAC") || app.market.stocks[0];
     const cmput = app.market.stocks.find((x) => x.ticker === "CMPUT") || app.market.stocks[1];
     const paper = portfolioPaperMetrics(p, app.market);
+    const av = getAvatarProfile(p.avatarId);
     const hasDiag = countOwnedRobotModel(p, "bot_hvac_diag") > 0;
     const ch4Cost = hasDiag ? 400 : 800;
 
@@ -2777,7 +2779,7 @@ function renderModal() {
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
               <h2 style="margin:0;color:var(--gold-soft);">❄️ HVAC Story: Heatwave Rescue (5-Chapter Campaign)</h2>
-              <div style="font-size:0.78rem;color:var(--text-muted);">Cash: <strong>${money(p.cash)}</strong> · Progress: <strong>${Math.min(st.chapterIdx, 5)}/5 Chapters</strong></div>
+              <div style="font-size:0.78rem;color:var(--text-muted);">Lead: <strong>${esc(p.name)} (${esc(av.archetype)})</strong> · “${esc(av.motto)}” · Cash: <strong>${money(p.cash)}</strong> · Progress: <strong>${Math.min(st.chapterIdx, 5)}/5 Chapters</strong></div>
             </div>
             <button id="btn-close-modal" class="btn btn-sm">Close</button>
           </div>
@@ -3411,14 +3413,15 @@ function renderSetupScreen() {
         </div>
 
         <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
-          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Each With a Real Personality &amp; Motto):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${AVATARS.map((av) => `
-              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;" title="${esc(av.archetype + ": " + av.trait)}">
                 ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
               </button>
             `).join("")}
           </div>
+          ${(() => { const picked = getAvatarProfile(app.chosenAvatarId); return `<div style="font-size:0.76rem;color:#cbd5e1;"><strong>${esc(picked.label)} — ${esc(picked.archetype)}:</strong> ${esc(picked.trait)} <em style="color:#fde68a;">“${esc(picked.motto)}”</em></div>`; })()}
         </div>
 
         <div class="ring-preview-grid">
@@ -3492,14 +3495,15 @@ function renderRollOffScreen() {
         <h2 style="margin:0;color:var(--gold-soft);">🎲 Job Roll-Off Results</h2>
         <p style="margin:0;color:var(--text-muted);">Highest roll gets the biggest paycheck — and the biggest bills (est.).</p>
         <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
-          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Each With a Real Personality &amp; Motto):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${AVATARS.map((av) => `
-              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;" title="${esc(av.archetype + ": " + av.trait)}">
                 ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
               </button>
             `).join("")}
           </div>
+          ${(() => { const picked = getAvatarProfile(app.chosenAvatarId); return `<div style="font-size:0.76rem;color:#cbd5e1;"><strong>${esc(picked.label)} — ${esc(picked.archetype)}:</strong> ${esc(picked.trait)} <em style="color:#fde68a;">“${esc(picked.motto)}”</em></div>`; })()}
         </div>
 
         <div class="ring-preview-grid">

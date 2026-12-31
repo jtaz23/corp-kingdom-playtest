@@ -16,19 +16,56 @@ const MAX_MANUAL_MARKET_ADVANCES_PER_TURN = 1;
 const RING_ORDER = { grind: 0, suburban: 1, corporate: 2, cyberwar: 3 };
 
 const AVATARS = [
-  { id: "b1", label: "Alex", kind: "boy", skin: "#f1c27d", hair: "#5a3825", style: "short", shirt: "#4fc3f7" },
-  { id: "b2", label: "Marcus", kind: "boy", skin: "#8d5524", hair: "#1b1b1b", style: "buzz", shirt: "#d4af37" },
-  { id: "b3", label: "Devon", kind: "boy", skin: "#c68642", hair: "#2b1d14", style: "curly", shirt: "#66bb6a", glasses: true },
-  { id: "b4", label: "Tyler", kind: "boy", skin: "#ffdbac", hair: "#e6c35c", style: "spiky", shirt: "#ef5350" },
-  { id: "b5", label: "Liam", kind: "boy", skin: "#f5d0b0", hair: "#b5502b", style: "sidePart", shirt: "#ba68c8" },
-  { id: "b6", label: "Jordan", kind: "boy", skin: "#5c3a21", hair: "#141414", style: "afro", shirt: "#ffb74d" },
-  { id: "g1", label: "Maya", kind: "girl", skin: "#e0ac69", hair: "#141414", style: "long", shirt: "#ef5350" },
-  { id: "g2", label: "Chloe", kind: "girl", skin: "#ffdbac", hair: "#6b4226", style: "ponytail", shirt: "#4fc3f7" },
-  { id: "g3", label: "Zoe", kind: "girl", skin: "#8d5524", hair: "#2b1d14", style: "bun", shirt: "#d4af37", glasses: true },
-  { id: "g4", label: "Hannah", kind: "girl", skin: "#f5d0b0", hair: "#e6c35c", style: "bob", shirt: "#66bb6a" },
-  { id: "g5", label: "Nia", kind: "girl", skin: "#5c3a21", hair: "#1b1b1b", style: "braids", shirt: "#ba68c8" },
-  { id: "g6", label: "Ruby", kind: "girl", skin: "#f1c27d", hair: "#b5502b", style: "curlyLong", shirt: "#ffb74d" },
+  { id: "b1", label: "Alex", kind: "boy", skin: "#f1c27d", hair: "#5a3825", style: "short", shirt: "#4fc3f7", archetype: "Steady Builder", trait: "Calm under pressure; turns small daily habits into real momentum.", motto: "Show up every day—especially when nobody's clapping." },
+  { id: "b2", label: "Marcus", kind: "boy", skin: "#8d5524", hair: "#1b1b1b", style: "buzz", shirt: "#d4af37", archetype: "Street-Smart Strategist", trait: "Reads people and numbers fast; protects family peace before chasing flash.", motto: "Own the asset, don't rent the image." },
+  { id: "b3", label: "Devon", kind: "boy", skin: "#c68642", hair: "#2b1d14", style: "curly", shirt: "#66bb6a", glasses: true, archetype: "Curious Tinkerer", trait: "Takes machines apart to see how the world works and solves hard problems for neighbors.", motto: "Every broken thing is a lesson waiting to be fixed." },
+  { id: "b4", label: "Tyler", kind: "boy", skin: "#ffdbac", hair: "#e6c35c", style: "spiky", shirt: "#ef5350", archetype: "High-Energy Hustler", trait: "Moves fast, rallies a crew, and learns to check the math before jumping.", motto: "Speed wins the start; patience wins the finish." },
+  { id: "b5", label: "Liam", kind: "boy", skin: "#f5d0b0", hair: "#b5502b", style: "sidePart", shirt: "#ba68c8", archetype: "Quiet Craftsperson", trait: "Takes deep pride in honest hands-on work you can point to on any street.", motto: "Build it right once and your name carries you." },
+  { id: "b6", label: "Jordan", kind: "boy", skin: "#5c3a21", hair: "#141414", style: "afro", shirt: "#ffb74d", archetype: "Community Connector", trait: "Knows everyone on the block and turns neighbors into lifelong partners.", motto: "Real wealth is who you lift up beside you." },
+  { id: "g1", label: "Maya", kind: "girl", skin: "#e0ac69", hair: "#141414", style: "long", shirt: "#ef5350", archetype: "Fearless Founder", trait: "Figured things out from scratch and turns every setback into a concrete plan.", motto: "Adversity taught me how to build, not how to quit." },
+  { id: "g2", label: "Chloe", kind: "girl", skin: "#ffdbac", hair: "#6b4226", style: "ponytail", shirt: "#4fc3f7", archetype: "Calm Planner", trait: "Tracks every dollar, guards her safety net, and keeps everyone steady in storms.", motto: "Peace of mind beats flexing every single time." },
+  { id: "g3", label: "Zoe", kind: "girl", skin: "#8d5524", hair: "#2b1d14", style: "bun", shirt: "#d4af37", glasses: true, archetype: "Systems Thinker", trait: "Spots patterns in energy, tech, and budgets that everyone else scrolls right past.", motto: "Don't just use the machine—learn to steer it." },
+  { id: "g4", label: "Hannah", kind: "girl", skin: "#f5d0b0", hair: "#e6c35c", style: "bob", shirt: "#66bb6a", archetype: "Heart-First Leader", trait: "Cares deeply about family, health, and helping households cut rising living costs.", motto: "Take care of people first and the business follows." },
+  { id: "g5", label: "Nia", kind: "girl", skin: "#5c3a21", hair: "#1b1b1b", style: "braids", shirt: "#ba68c8", archetype: "Creative Storyteller", trait: "Turns real trades and life lessons into stories that make people look up from screens.", motto: "Your story is bigger than any feed." },
+  { id: "g6", label: "Ruby", kind: "girl", skin: "#f1c27d", hair: "#b5502b", style: "curlyLong", shirt: "#ffb74d", archetype: "Resilient Optimist", trait: "Breathes through tough breaks, learns the lesson, and shows up stronger next round.", motto: "A rough Tuesday doesn't cancel a great life." },
 ];
+
+function getAvatarProfile(avatarId) {
+  return AVATARS.find((a) => a.id === avatarId) || AVATARS[0];
+}
+
+function buildLifeCardStory(player, card, subRoll = null) {
+  const av = getAvatarProfile(player && player.avatarId);
+  const name = (player && player.name) || av.label;
+  const job = (player && player.jobTitle) || "Builder";
+  const txt = (((card && card.title) || "") + " " + ((card && card.text) || "")).toLowerCase();
+  const isTough = card && !card.freeStock && !card.keep && ((card.cash || 0) < 0 || (card.monthly || 0) < 0);
+
+  let vignette = "";
+  let lifeTakeaway = "";
+  if (card && card.freeStock) {
+    vignette = `${name} (${av.archetype}) caught a rare lucky break after weeks of quiet work as a ${job}. Instead of blowing the windfall on impulse buys, ${name} put it straight into ownership.`;
+    lifeTakeaway = "What life is really about: luck visits people who stay in the game—and discipline decides whether it lasts.";
+  } else if (/baby|child|kid|family|parent|roommate|wedding|neighbor/.test(txt)) {
+    vignette = `Real life isn't just spreadsheets for ${name} (${av.archetype}). Moments like "${card.title}" remind a ${job} that home, neighbors, and family responsibilities reshape your budget—and give your work its real why.`;
+    lifeTakeaway = "What life is really about: money is a tool to show up for the people you love, not the scorecard itself.";
+  } else if (/screen|phone|doomscroll|scroll|social|app|laptop|internet/.test(txt)) {
+    vignette = `When "${card.title}" hit mid-week, ${name} (${av.archetype}) stepped back, looked up from the glass screen, and noticed the real world waiting right outside.`;
+    lifeTakeaway = "What life is really about: every hour you reclaim from endless scrolling is an hour you can put into real skills, real people, and real freedom.";
+  } else if (isTough) {
+    vignette = `Life threw a real curveball at ${name} (${av.archetype}): "${card.title}." Even when you're working hard as a ${job}, surprise hits happen on random Tuesdays. ${name} took a breath, checked the numbers, and kept moving.`;
+    lifeTakeaway = "What life is really about: everyone takes hits—an emergency fund and steady character turn a crisis into a speed bump.";
+  } else {
+    vignette = `Showing up consistently as a ${job} paid off for ${name} (${av.archetype}) with "${card.title}." Nobody sees the quiet mornings, but those small honest choices stack up over time.`;
+    lifeTakeaway = "What life is really about: trust, reliability, and helping others open doors that shortcuts never will.";
+  }
+  return {
+    characterTag: `${av.label} · ${av.archetype}`,
+    motto: av.motto,
+    vignette,
+    lifeTakeaway,
+  };
+}
 
 const JOBS = [
   { id: "dentist", title: "Dentist (new grad)", takeHome: 9000, debt: 340000, rent: 1700, car: 500, phone: 80, living: 950, creditCard: 3000, lossMult: 4, aiRisk: false, debtFreeStockBonus: 0.20, perkLabel: "Pay off student debt to unlock 1.2x Discipline Stock Multiplier (+20%)" },
