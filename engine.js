@@ -8,7 +8,12 @@
  */
 
 const SAVE_KEY = "corp_kingdom_4level_save";
+const SAVE_VERSION = 2;
 const MAX_KEPT_CARDS = 3;
+const MAX_ROBOTS_PER_MODEL = 2;
+const MAX_ROBOT_EFF_MULT = 2.0;
+const MAX_MANUAL_MARKET_ADVANCES_PER_TURN = 1;
+const RING_ORDER = { grind: 0, suburban: 1, corporate: 2, cyberwar: 3 };
 
 const AVATARS = [
   { id: "b1", label: "Alex", kind: "boy", skin: "#f1c27d", hair: "#5a3825", style: "short", shirt: "#4fc3f7" },
@@ -43,59 +48,59 @@ const PIVOT_JOBS = [
 ];
 
 const TECH_STOCKS_BASE = [
-  { ticker: "SP500", name: "S&P 500 Index ETF", sector: "Index ETF", price: 590, dividend: 18, vol: 0.06, link: "Tracks broad U.S. market stability" },
-  { ticker: "NVIDX", name: "Nvidion AI Chips", sector: "Semiconductors", price: 145, dividend: 5, vol: 0.20, link: "Powers AI data centers & robot brains" },
-  { ticker: "SOLAC", name: "SunCool Solar HVAC", sector: "Solar HVAC", price: 118, dividend: 9, vol: 0.16, link: "Solar-powered AC, $8k heat pump rebates & load controllers" },
-  { ticker: "CMPUT", name: "PowrGrid Compute", sector: "Compute & Power", price: 165, dividend: 14, vol: 0.18, link: "Solar microgrids + residual AI compute income" },
-  { ticker: "TSLR", name: "Teslara Cybercabs", sector: "Robotics", price: 295, dividend: 6, vol: 0.24, link: "Autonomous cybercabs & home service bots" },
-  { ticker: "CLDAI", name: "MicroCloud AI", sector: "Computer AI", price: 410, dividend: 15, vol: 0.12, link: "Enterprise AI agents & cloud models" },
-  { ticker: "AMZRX", name: "AmazGrid Logistics", sector: "Auto-Shipping", price: 225, dividend: 8, vol: 0.15, link: "Automated factories & robot fulfillment" },
-  { ticker: "ORCHD", name: "Orchard Devices", sector: "Consumer Tech", price: 230, dividend: 9, vol: 0.10, link: "Edge AI phones & smart home hubs" },
-  { ticker: "SNTNX", name: "Sentinex Cyber AI", sector: "Cyber Security", price: 82, dividend: 4, vol: 0.22, link: "AI grid firewalls & digital safety protection" },
+  { ticker: "SP500", name: "S&P 500 Index ETF", sector: "Index ETF", price: 590, dividend: 22, vol: 0.06, link: "Tracks broad U.S. market stability" },
+  { ticker: "NVIDX", name: "Nvidion AI Chips", sector: "Semiconductors", price: 145, dividend: 6, vol: 0.20, link: "Powers AI data centers & robot brains" },
+  { ticker: "SOLAC", name: "SunCool Solar HVAC", sector: "Solar HVAC", price: 118, dividend: 6, vol: 0.16, link: "Solar-powered AC, $8k heat pump rebates & load controllers" },
+  { ticker: "CMPUT", name: "PowrGrid Compute", sector: "Compute & Power", price: 165, dividend: 9, vol: 0.18, link: "Solar microgrids + residual AI compute income" },
+  { ticker: "TSLR", name: "Teslara Cybercabs", sector: "Robotics", price: 295, dividend: 9, vol: 0.24, link: "Autonomous cybercabs & home service bots" },
+  { ticker: "CLDAI", name: "MicroCloud AI", sector: "Computer AI", price: 410, dividend: 18, vol: 0.12, link: "Enterprise AI agents & cloud models" },
+  { ticker: "AMZRX", name: "AmazGrid Logistics", sector: "Auto-Shipping", price: 225, dividend: 10, vol: 0.15, link: "Automated factories & robot fulfillment" },
+  { ticker: "ORCHD", name: "Orchard Devices", sector: "Consumer Tech", price: 230, dividend: 10, vol: 0.10, link: "Edge AI phones & smart home hubs" },
+  { ticker: "SNTNX", name: "Sentinex Cyber AI", sector: "Cyber Defense", price: 82, dividend: 4, vol: 0.22, link: "AI grid firewalls & digital safety protection" },
 ];
 
 const CHART_SIGNALS = [
-  { id: "uptrend", badge: "📈 Higher Lows", hint: "Price keeps bouncing higher — strong upward momentum.", bias: 0.10 },
-  { id: "dip", badge: "🔥 Dip at Support", hint: "Pulled back sharply to a floor — classic bounce setup.", bias: 0.09 },
-  { id: "overheated", badge: "⚠ Overheated Peak", hint: "Spiked fast above average — often cools off next.", bias: -0.10 },
+  { id: "uptrend", badge: "📈 Higher Lows", hint: "Price keeps bouncing higher — strong upward momentum.", bias: 0.07 },
+  { id: "dip", badge: "🔥 Dip at Support", hint: "Pulled back sharply to a floor — classic bounce setup.", bias: 0.08 },
+  { id: "overheated", badge: "⚠ Overheated Peak", hint: "Spiked fast above average — often cools off next.", bias: -0.09 },
 ];
 
 const HISTORICAL_6MO_REPORTS = [
   {
     era: "Past 6-Month Report · Month 1",
     title: "AI Data Center Electricity Jumps 50% Year-over-Year (IEA)",
-    summary: "Global data center power hits ~485 TWh as hyperscale AI training surges. Utilities warn of summer peak-demand strain, lifting Semiconductors, Compute & Power, and Solar HVAC.",
-    impacts: { "Semiconductors": 0.14, "Compute & Power": 0.13, "Solar HVAC": 0.11, "Computer AI": 0.08, "Index ETF": 0.03 },
+    summary: "Global data center power hits ~485 TWh as hyperscale AI training surges. Utilities warn of summer peak-demand strain, lifting Semiconductors, Compute & Power, and Solar HVAC while pressuring legacy hardware margins.",
+    impacts: { "Semiconductors": 0.10, "Compute & Power": 0.09, "Solar HVAC": 0.08, "Computer AI": 0.05, "Consumer Tech": -0.05, "Index ETF": 0.02 },
   },
   {
     era: "Past 6-Month Report · Month 2",
     title: "DOE Unfreezes $8,000 HEEHR Heat Pump Rebates Across States",
-    summary: "State portals open for up to $8,000 electric heat pump rebates (paired with weatherization). Homeowners rush to pair heat pumps with solar-powered AC and smart load controllers.",
-    impacts: { "Solar HVAC": 0.17, "Compute & Power": 0.09, "Consumer Tech": 0.04, "Index ETF": 0.02 },
+    summary: "State portals open for up to $8,000 electric heat pump rebates (paired with weatherization). Homeowners rush to pair heat pumps with solar-powered AC while chip stocks pause for profit-taking.",
+    impacts: { "Solar HVAC": 0.12, "Compute & Power": 0.06, "Semiconductors": -0.06, "Robotics": -0.05, "Index ETF": 0.01 },
   },
   {
     era: "Past 6-Month Report · Month 3",
-    title: "Big Beautiful Bill Shift: Solar Lease-Loans & Bonus Depreciation Surge",
-    summary: "After residential 25D tax credits expire, commercial Section 48E solar leases with 100% bonus depreciation become the primary engine funding rooftop solar + load controller deployments.",
-    impacts: { "Solar HVAC": 0.15, "Compute & Power": 0.12, "Index ETF": 0.03, "Consumer Tech": -0.04 },
+    title: "Rate Hike Scare & Solar Lease-Loan Rotation",
+    summary: "Higher financing rates trigger a brief pullback in capital-heavy robotics and consumer tech, while commercial Section 48E solar leases with bonus depreciation keep Solar HVAC resilient.",
+    impacts: { "Solar HVAC": 0.09, "Compute & Power": 0.06, "Robotics": -0.09, "Auto-Shipping": -0.06, "Consumer Tech": -0.06, "Index ETF": -0.03 },
   },
   {
     era: "Past 6-Month Report · Month 4",
     title: "Data Center Water Use Tops 560 Billion Liters · Utility Rates Climb",
-    summary: "Cooling towers and power generation strain local electricity and water grids. Investors rotate into peak-shaving Solar HVAC, closed-loop Compute nodes, and Automated Logistics.",
-    impacts: { "Solar HVAC": 0.14, "Compute & Power": 0.11, "Auto-Shipping": 0.07, "Computer AI": -0.05 },
+    summary: "Cooling towers and power generation strain local electricity and water grids. Investors rotate into peak-shaving Solar HVAC, closed-loop Compute nodes, and Cyber Defense while cloud AI faces energy-cost scrutiny.",
+    impacts: { "Solar HVAC": 0.09, "Compute & Power": 0.08, "Cyber Defense": 0.07, "Auto-Shipping": 0.04, "Computer AI": -0.07 },
   },
   {
     era: "Past 6-Month Report · Month 5",
     title: "Semiconductor Supply Bottleneck & Robotics Factory Rollout",
-    summary: "Chip lead times tighten as warehouse bots, window-cleaning drones, and Teslara Cybercab pilot fleets scale across major metros.",
-    impacts: { "Semiconductors": 0.12, "Robotics": 0.16, "Auto-Shipping": 0.11, "Consumer Tech": -0.06 },
+    summary: "Chip lead times tighten as warehouse bots and autonomous pilot fleets scale, while high-flying HVAC and Compute stocks digest earlier gains.",
+    impacts: { "Semiconductors": 0.10, "Robotics": 0.11, "Auto-Shipping": 0.07, "Solar HVAC": -0.05, "Compute & Power": -0.04, "Consumer Tech": -0.05 },
   },
   {
     era: "Past 6-Month Report · Month 6",
     title: "Distributed Power + Edge Compute Pays Monthly Residual Yields",
-    summary: "Home and commercial microgrids sell off-peak storage and edge AI compute back to the network, creating recurring residual cash flow.",
-    impacts: { "Compute & Power": 0.16, "Solar HVAC": 0.10, "Cyber Defense": 0.09, "Index ETF": 0.04 },
+    summary: "Home and commercial microgrids sell off-peak storage and edge AI compute back to the network, boosting Compute, Solar HVAC, and Cyber Defense while legacy retail tech cools.",
+    impacts: { "Compute & Power": 0.10, "Solar HVAC": 0.07, "Cyber Defense": 0.09, "Consumer Tech": -0.04, "Robotics": -0.04, "Index ETF": 0.02 },
   },
 ];
 
@@ -103,26 +108,26 @@ const FUTURISTIC_AI_REPORTS = [
   {
     era: "Future Forecast · Year +1 (Level 3–4)",
     title: "U.S. AI Data Centers Approach 12% of National Electricity (LBNL/DOE)",
-    summary: "ERCOT and regional grids hit peak-demand alerts. Governments fund mass Solar-Powered AC + Load Controller retrofits to strip daytime AC load off the grid.",
-    impacts: { "Solar HVAC": 0.20, "Compute & Power": 0.16, "Semiconductors": 0.10, "Consumer Tech": -0.05 },
+    summary: "ERCOT and regional grids hit peak-demand alerts. Governments fund mass Solar-Powered AC + Load Controller retrofits while consumer gadgets and shipping absorb higher power costs.",
+    impacts: { "Solar HVAC": 0.12, "Compute & Power": 0.10, "Semiconductors": 0.06, "Consumer Tech": -0.07, "Auto-Shipping": -0.05 },
   },
   {
     era: "Future Forecast · Year +2 (Level 3–4)",
-    title: "Autonomous Cybercab & Robot Maid Fleets Reach 1 Million Units",
-    summary: "Teslara Cybercabs, solar-spray drones, and weed-picking yard bots turn neighborhood trades into 24-hour autonomous cash-flow networks.",
-    impacts: { "Robotics": 0.21, "Auto-Shipping": 0.14, "Computer AI": 0.09, "Index ETF": 0.05 },
+    title: "Autonomous Cybercab & Robot Trade Fleets Reach 1 Million Units",
+    summary: "Teslara Cybercabs, solar-spray drones, and yard bots turn neighborhood trades into autonomous networks while crowded energy trades pull back.",
+    impacts: { "Robotics": 0.13, "Auto-Shipping": 0.09, "Computer AI": 0.06, "Solar HVAC": -0.05, "Compute & Power": -0.05, "Index ETF": 0.03 },
   },
   {
     era: "Future Forecast · Year +3 (Level 3–4)",
     title: "Peak-Demand Grid Emergency · Mandatory Load Controllers Enacted",
-    summary: "Utilities pay bounty rebates for every smart load controller and solar AC unit installed, triggering a massive boom for local trade operators.",
-    impacts: { "Solar HVAC": 0.19, "Compute & Power": 0.15, "Cyber Defense": 0.12, "Consumer Tech": -0.07 },
+    summary: "Utilities pay bounty rebates for smart load controllers and solar AC units, boosting grid-protection sectors while discretionary tech slips.",
+    impacts: { "Solar HVAC": 0.11, "Compute & Power": 0.09, "Cyber Defense": 0.10, "Consumer Tech": -0.08, "Robotics": -0.04 },
   },
   {
     era: "Future Forecast · Year +4 (Family Legacy)",
     title: "Central AI Network Surge · Compute & Cyber Defense Breakout",
-    summary: "Rogue server spires battle decentralized edge-compute microgrids. Cyber Defense, Robotics, and PowrGrid Compute surge while legacy stocks whipsaw.",
-    impacts: { "Cyber Defense": 0.22, "Compute & Power": 0.17, "Robotics": 0.13, "Semiconductors": 0.11, "Consumer Tech": -0.09 },
+    summary: "Grid security upgrades and decentralized edge-compute microgrids lead the market while frothy semiconductor and consumer valuations correct.",
+    impacts: { "Cyber Defense": 0.13, "Compute & Power": 0.10, "Robotics": 0.07, "Semiconductors": -0.06, "Consumer Tech": -0.08 },
   },
 ];
 
@@ -186,6 +191,7 @@ function createInitialMarket() {
     cycleIdx: 0,
     eraMode: "historical", // historical (Levels 1-2) | future (Levels 3-4)
     interestRate: 6.5, // fluctuating commercial loan rate (5.0% to 10.5%)
+    manualAdvancesThisTurn: 0,
     currentReport: firstReport,
     nextReport: HISTORICAL_6MO_REPORTS[1],
     headline: firstReport.era + ": " + firstReport.title,
@@ -193,7 +199,7 @@ function createInitialMarket() {
     lastPredictionSummary: "",
     stocks: TECH_STOCKS_BASE.map((s) => {
       const history = buildInitialHistory(s.price, s.vol);
-      return { ...s, prevPrice: history[history.length - 2], history, signal: detectChartSignal(history) };
+      return { ...s, basePrice: s.price, prevPrice: history[history.length - 2], history, signal: detectChartSignal(history) };
     }),
   };
 }
@@ -212,18 +218,29 @@ function tickStockMarket(market, playerRing) {
   const hasCyberWar = playerRing === "cyberwar";
 
   const stocks = market.stocks.map((s) => {
+    const baseDef = TECH_STOCKS_BASE.find((b) => b.ticker === s.ticker);
+    const basePrice = s.basePrice || (baseDef ? baseDef.price : s.price);
+    const normSector = s.sector === "Cyber Security" ? "Cyber Defense" : s.sector;
     const prevPrice = s.price;
     const sig = s.signal || detectChartSignal(s.history || [prevPrice]);
-    const sectorRipple = (activeReport.impacts && activeReport.impacts[s.sector]) || 0;
-    const warBoost = hasCyberWar && (s.sector === "Cyber Defense" || s.sector === "Compute & Power" || s.sector === "Solar HVAC") ? 0.04 : 0;
+    const sectorRipple = (activeReport.impacts && (activeReport.impacts[normSector] ?? activeReport.impacts[s.sector])) || 0;
+    const warBoost = hasCyberWar && (normSector === "Cyber Defense" || normSector === "Compute & Power" || normSector === "Solar HVAC") ? 0.03 : 0;
+    // Mean-reversion tether prevents runaway inflation or permanent crashes over long games
+    let reversion = 0;
+    if (prevPrice > basePrice * 2.0) reversion = -0.07;
+    else if (prevPrice > basePrice * 1.55) reversion = -0.03;
+    else if (prevPrice < basePrice * 0.55) reversion = 0.07;
+    else if (prevPrice < basePrice * 0.75) reversion = 0.03;
     const noise = (Math.random() * 2 - 1) * s.vol * 0.45;
-    const pct = Math.max(-0.26, Math.min(0.34, sig.bias * 0.55 + sectorRipple + warBoost + noise));
-    const nextPrice = Math.max(15, Math.round(prevPrice * (1 + pct)));
+    const pct = Math.max(-0.22, Math.min(0.26, sig.bias * 0.5 + sectorRipple + warBoost + reversion + noise));
+    const floorPrice = Math.max(15, Math.round(basePrice * 0.35));
+    const ceilPrice = Math.round(basePrice * 3.2);
+    const nextPrice = Math.max(floorPrice, Math.min(ceilPrice, Math.round(prevPrice * (1 + pct))));
     const history = [...(s.history || [prevPrice]), nextPrice].slice(-10);
-    return { ...s, prevPrice, price: nextPrice, history, signal: detectChartSignal(history) };
+    return { ...s, sector: normSector, basePrice, prevPrice, price: nextPrice, history, signal: detectChartSignal(history) };
   });
 
-  // Grade player's Pick-3 chart predictions!
+  // Grade player's Pick-3 chart predictions (pretend paper-trade challenge)
   let predDelta = 0;
   let hits = 0;
   let picks = 0;
@@ -236,19 +253,19 @@ function tickStockMarket(market, playerRing) {
     const right = (dir === "up" && wentUp) || (dir === "down" && !wentUp);
     if (right) {
       hits += 1;
-      predDelta += 250;
+      predDelta += 225;
       details.push(ticker + " ✓ (" + (wentUp ? "UP" : "DOWN") + ")");
     } else {
-      predDelta -= 200;
+      predDelta -= 175;
       details.push(ticker + " ✕ (" + (wentUp ? "UP" : "DOWN") + ")");
     }
   }
 
   const predSummary = picks > 0
-    ? "Pick-3 Chart Score: " + hits + " of " + picks + " right (" + details.join(", ") + ") — " + (predDelta >= 0 ? "adds " + money(predDelta) + " to cash!" : "takes " + money(Math.abs(predDelta)) + " from cash.")
+    ? "Pick-3 Paper Score: " + hits + " of " + picks + " right (" + details.join(", ") + ") — " + (predDelta >= 0 ? "adds " + money(predDelta) + " virtual cash!" : "takes " + money(Math.abs(predDelta)) + " virtual cash.")
     : "";
 
-  const rateShift = (Math.random() * 1.4 - 0.7);
+  const rateShift = (Math.random() * 1.2 - 0.6);
   const nextRate = Number(Math.max(5.0, Math.min(10.5, (market.interestRate || 6.5) + rateShift)).toFixed(1));
 
   return {
@@ -258,6 +275,7 @@ function tickStockMarket(market, playerRing) {
       cycleIdx: nextCycle,
       eraMode: (playerRing === "corporate" || playerRing === "cyberwar" || nextCycle >= HISTORICAL_6MO_REPORTS.length) ? "future" : "historical",
       interestRate: nextRate,
+      manualAdvancesThisTurn: market.manualAdvancesThisTurn || 0,
       currentReport: activeReport,
       nextReport: upcoming,
       headline: activeReport.era + ": " + activeReport.title,
@@ -266,6 +284,82 @@ function tickStockMarket(market, playerRing) {
       stocks,
     },
   };
+}
+
+function portfolioPaperMetrics(p, market) {
+  let marketValue = 0;
+  let costBasis = 0;
+  let totalShares = 0;
+  if (p && p.portfolio && market && Array.isArray(market.stocks)) {
+    for (const [ticker, pos] of Object.entries(p.portfolio)) {
+      if (!pos || pos.shares <= 0) continue;
+      const st = market.stocks.find((x) => x.ticker === ticker);
+      if (!st) continue;
+      marketValue += pos.shares * st.price;
+      costBasis += pos.shares * (pos.avgCost || st.price);
+      totalShares += pos.shares;
+    }
+  }
+  const unrealizedPnl = Math.round(marketValue - costBasis);
+  const unrealizedPct = costBasis > 0 ? Math.round((unrealizedPnl / costBasis) * 100) : 0;
+  const stats = (p && p.paperTradeStats) || { trades: 0, realizedPnl: 0, totalBought: 0, totalSold: 0 };
+  return {
+    marketValue: Math.round(marketValue),
+    costBasis: Math.round(costBasis),
+    unrealizedPnl,
+    unrealizedPct,
+    realizedPnl: Math.round(stats.realizedPnl || 0),
+    trades: stats.trades || 0,
+    dividendMonthly: portfolioDividendIncome(p, market),
+    totalShares,
+  };
+}
+
+function buyStockOnPlayer(p, market, ticker, qty) {
+  const n = Math.floor(Number(qty) || 0);
+  if (!p || !market || n <= 0) return { ok: false, reason: "Invalid quantity" };
+  const st = (market.stocks || []).find((x) => x.ticker === ticker);
+  if (!st) return { ok: false, reason: "Unknown ticker" };
+  const cost = st.price * n;
+  if (p.cash < cost) return { ok: false, reason: "Insufficient virtual cash" };
+  const curPos = (p.portfolio && p.portfolio[ticker]) || { shares: 0, avgCost: st.price };
+  const newShares = curPos.shares + n;
+  const avgCost = Math.round(((curPos.shares * curPos.avgCost) + cost) / newShares);
+  const updated = applyCashDelta(p, -cost);
+  updated.portfolio = { ...(p.portfolio || {}), [ticker]: { shares: newShares, avgCost } };
+  const prevStats = p.paperTradeStats || { trades: 0, realizedPnl: 0, totalBought: 0, totalSold: 0 };
+  updated.paperTradeStats = {
+    ...prevStats,
+    trades: prevStats.trades + 1,
+    totalBought: prevStats.totalBought + cost,
+  };
+  return { ok: true, player: updated, stock: st, qty: n, cost };
+}
+
+function sellStockOnPlayer(p, market, ticker, qty = null) {
+  if (!p || !market) return { ok: false, reason: "Missing state" };
+  const pos = p.portfolio && p.portfolio[ticker];
+  const st = (market.stocks || []).find((x) => x.ticker === ticker);
+  if (!pos || pos.shares <= 0 || !st) return { ok: false, reason: "No shares held" };
+  const sellQty = qty === null ? pos.shares : Math.min(pos.shares, Math.floor(Number(qty) || 0));
+  if (sellQty <= 0) return { ok: false, reason: "Invalid quantity" };
+  const proceeds = sellQty * st.price;
+  const costBasisSold = sellQty * (pos.avgCost || st.price);
+  const realized = Math.round(proceeds - costBasisSold);
+  const updated = applyCashDelta(p, proceeds);
+  const nextPort = { ...(p.portfolio || {}) };
+  const remShares = pos.shares - sellQty;
+  if (remShares > 0) nextPort[ticker] = { shares: remShares, avgCost: pos.avgCost };
+  else delete nextPort[ticker];
+  updated.portfolio = nextPort;
+  const prevStats = p.paperTradeStats || { trades: 0, realizedPnl: 0, totalBought: 0, totalSold: 0 };
+  updated.paperTradeStats = {
+    ...prevStats,
+    trades: prevStats.trades + 1,
+    realizedPnl: Math.round((prevStats.realizedPnl || 0) + realized),
+    totalSold: (prevStats.totalSold || 0) + proceeds,
+  };
+  return { ok: true, player: updated, stock: st, qty: sellQty, proceeds, realized };
 }
 
 const HEIR_ROLES = [
@@ -378,21 +472,22 @@ const STARTER_COMPANIES = [
 ];
 
 const ROBOT_CREW_UPGRADES = [
-  { id: "bot_starter_helper", trade: "Starter", title: "Starter Home & Lawn Helper Bot (Level 1 Ready)", cost: 650, monthlyBonus: 280, squads: 1, art: "art/robots-painter-mower.jpg", desc: "Affordable first cash-flowing robot ($0 compute fee on your 1st bot!) — cuts yards, washes driveways & earns monthly passive cash flow right from Level 1." },
-  { id: "bot_ai_setter", trade: "AI Sales", title: "AI Lead & Appointment Setter Bot (Level 1 Ready)", cost: 950, monthlyBonus: 420, squads: 1, art: "art/n8n-workflow-studio.jpg", desc: "24/7 AI phone/SMS setter booking local trade jobs automatically — fast 2.3-month payback & boosts every cash-flow lap." },
-  { id: "bot_surgery", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite", cost: 4400, monthlyBonus: 1950, squads: 3, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics (+ medical equipment Sec. 179 write-off)." },
-  { id: "bot_3d_printer", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots", cost: 2900, monthlyBonus: 1180, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Robot-print concrete 3D homes with solar-AC & air-to-water systems (+ heavy equipment bonus depreciation)." },
-  { id: "bot_roofing", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew", cost: 2000, monthlyBonus: 780, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely (+ >6,000 lb heavy work truck Sec. 179 write-off)." },
-  { id: "bot_window", trade: "Windows", title: "Window-Cleaning Robot Crew", cost: 1400, monthlyBonus: 520, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Autonomous glass-climbing bots wash commercial and home windows nonstop (+ service van depreciation)." },
-  { id: "bot_mower", trade: "Lawn", title: "Lawn Mower & Weed-Picker Bots", cost: 1600, monthlyBonus: 600, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Vision-guided yard bots stripe lawns and pull weeds with zero chemicals (+ service truck write-off)." },
-  { id: "bot_solar_drone", trade: "Solar", title: "Solar-Panel-Cleaning Spray Drones", cost: 1900, monthlyBonus: 720, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Autonomous wash drones spray dust off solar arrays to boost output 18% (+ clean-tech equipment write-off)." },
-  { id: "bot_maid", trade: "Home", title: "Robot Maid & Home Cleaning Service", cost: 2100, monthlyBonus: 800, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Subscription fleet of indoor helper bots servicing busy households and short-term rentals (+ fleet van depreciation)." },
-  { id: "bot_painter", trade: "Painting", title: "Robot Painter Crew", cost: 1800, monthlyBonus: 650, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Precision chrome robot painters roll exteriors twice as fast (+ heavy work van Sec. 179 write-off)." },
-  { id: "bot_hvac", trade: "Solar HVAC", title: "Solar AC + Load Controller Bot Crew", cost: 2400, monthlyBonus: 960, squads: 3, art: "art/robots-solar-hvac.jpg", desc: "Installs solar-powered AC, $8k-rebate heat pumps, and load controllers (+ >6,000 lb heavy HVAC truck write-off)." },
-  { id: "bot_compute", trade: "Compute", title: "Edge Compute Residual Rack + Solar", cost: 3200, monthlyBonus: 1250, squads: 3, art: "art/level3-robot-empire.jpg", desc: "Solar-powered microgrid running AI compute jobs 24 hours a day for recurring residual income (+ equipment depreciation)." },
-  { id: "bot_cybercab", trade: "Cybercab", title: "Teslara Autonomous EV Fleet", cost: 3600, monthlyBonus: 1400, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Self-driving Teslara ride-hailing fleet earning fares around the clock (+ commercial EV fleet depreciation)." },
-  { id: "bot_factory", trade: "Logistics", title: "Automated Factory & Shipping Hub", cost: 4200, monthlyBonus: 1580, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Lights-out manufacturing arms and autonomous cargo vans running nonstop supply chains (+ heavy fleet Sec. 179 write-off)." },
-  { id: "bot_hq", trade: "Empire", title: "Automated Solar & AI Fleet HQ", cost: 4800, monthlyBonus: 1750, squads: 5, art: "art/level3-robot-empire.jpg", desc: "Solar-roofed dispatch center commanding all trade fleets, AI compute racks, and community hubs." },
+  { id: "bot_starter_helper", tier: 1, minRing: "grind", trade: "Starter", title: "Starter Home & Lawn Helper Bot (Tier 1)", cost: 700, monthlyBonus: 220, squads: 1, art: "art/robots-painter-mower.jpg", desc: "Affordable first cash-flowing robot ($0 compute fee on your 1st bot!) — cuts yards, washes driveways & builds early passive flow from Level 1." },
+  { id: "bot_ai_setter", tier: 1, minRing: "grind", trade: "AI Sales", title: "AI Lead & Appointment Setter Bot (Tier 1)", cost: 1050, monthlyBonus: 320, squads: 1, art: "art/n8n-workflow-studio.jpg", desc: "24/7 AI phone/SMS setter booking local trade jobs automatically — steady ~3.3-month payback & scales with n8n guardrails." },
+  { id: "bot_hvac_diag", tier: 1, minRing: "grind", trade: "HVAC", title: "HVAC Diagnostic & Tune-Up Helper Bot (Tier 1)", cost: 1200, monthlyBonus: 360, squads: 1, art: "art/robots-solar-hvac.jpg", desc: "Thermal-camera & airflow helper bot that speeds up AC tune-ups, checks peak-load efficiency & qualifies homes for $8k heat-pump rebates." },
+  { id: "bot_window", tier: 2, minRing: "suburban", trade: "Windows", title: "Window-Cleaning Robot Crew (Tier 2)", cost: 1500, monthlyBonus: 440, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Autonomous glass-climbing bots wash commercial and home windows nonstop (+ service van depreciation)." },
+  { id: "bot_mower", tier: 2, minRing: "suburban", trade: "Lawn", title: "Lawn Mower & Weed-Picker Bots (Tier 2)", cost: 1700, monthlyBonus: 500, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Vision-guided yard bots stripe lawns and pull weeds with zero chemicals (+ service truck write-off)." },
+  { id: "bot_painter", tier: 2, minRing: "suburban", trade: "Painting", title: "Robot Painter Crew (Tier 2)", cost: 1900, monthlyBonus: 550, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Precision chrome robot painters roll exteriors twice as fast (+ heavy work van Sec. 179 write-off)." },
+  { id: "bot_solar_drone", tier: 2, minRing: "suburban", trade: "Solar", title: "Solar-Panel-Cleaning Spray Drones (Tier 2)", cost: 2050, monthlyBonus: 600, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Autonomous wash drones spray dust off solar arrays to boost output 18% (+ clean-tech equipment write-off)." },
+  { id: "bot_roofing", tier: 2, minRing: "suburban", trade: "Roofing", title: "Roofing & Solar-Mount Robot Crew (Tier 2)", cost: 2200, monthlyBonus: 650, squads: 2, art: "art/robots-solar-hvac.jpg", desc: "Roofing robots haul shingles and pre-wire solar rails safely (+ >6,000 lb heavy work truck Sec. 179 write-off)." },
+  { id: "bot_maid", tier: 2, minRing: "suburban", trade: "Home", title: "Robot Maid & Home Cleaning Service (Tier 2)", cost: 2300, monthlyBonus: 680, squads: 2, art: "art/robots-painter-mower.jpg", desc: "Subscription fleet of indoor helper bots servicing busy households and short-term rentals (+ fleet van depreciation)." },
+  { id: "bot_hvac", tier: 2, minRing: "suburban", trade: "Solar HVAC", title: "Solar AC + Load Controller Bot Crew (Tier 2)", cost: 2600, monthlyBonus: 780, squads: 3, art: "art/robots-solar-hvac.jpg", desc: "Installs solar-powered AC, $8k-rebate heat pumps, and load controllers (+ >6,000 lb heavy HVAC truck write-off)." },
+  { id: "bot_3d_printer", tier: 3, minRing: "corporate", trade: "3D Housing", title: "Concrete-Pouring 3D House Printer Robots (Tier 3)", cost: 3200, monthlyBonus: 980, squads: 3, art: "art/3d-printed-housing-resort.jpg", desc: "Robot-print concrete 3D homes with solar-AC & air-to-water systems (+ heavy equipment bonus depreciation)." },
+  { id: "bot_compute", tier: 3, minRing: "corporate", trade: "Compute", title: "Edge Compute Residual Rack + Solar (Tier 3)", cost: 3500, monthlyBonus: 1080, squads: 3, art: "art/level3-robot-empire.jpg", desc: "Solar-powered microgrid running AI compute jobs 24 hours a day for recurring residual income (+ equipment depreciation)." },
+  { id: "bot_cybercab", tier: 3, minRing: "corporate", trade: "Cybercab", title: "Teslara Autonomous EV Fleet (Tier 3)", cost: 3900, monthlyBonus: 1220, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Self-driving Teslara ride-hailing fleet earning fares around the clock (+ commercial EV fleet depreciation)." },
+  { id: "bot_factory", tier: 3, minRing: "corporate", trade: "Logistics", title: "Automated Factory & Shipping Hub (Tier 3)", cost: 4500, monthlyBonus: 1420, squads: 4, art: "art/level3-robot-empire.jpg", desc: "Lights-out manufacturing arms and autonomous cargo vans running nonstop supply chains (+ heavy fleet Sec. 179 write-off)." },
+  { id: "bot_surgery", tier: 3, minRing: "corporate", trade: "Medical AI", title: "Robotic Surgery & AI Diagnostics Suite (Tier 3)", cost: 4800, monthlyBonus: 1550, squads: 4, art: "art/medical-ai-robot-surgery.jpg", desc: "High-margin robotic surgery arm & AI medical diagnostics (+ medical equipment Sec. 179 write-off)." },
+  { id: "bot_hq", tier: 3, minRing: "corporate", trade: "Empire", title: "Automated Solar & AI Fleet HQ (Tier 3)", cost: 5200, monthlyBonus: 1700, squads: 5, art: "art/level3-robot-empire.jpg", desc: "Solar-roofed dispatch center commanding all trade fleets, AI compute racks, and community hubs." },
 ];
 
 const OFFICE_SEATS = [
@@ -422,7 +517,7 @@ const CYBER_TERRITORIES_TEMPLATE = [
 ];
 
 const SPACE_META = {
-  start_payday: { name: "Start / Payday", short: "START", hint: "Collect one month of cash flow. Passing Start gives a 25% raise and unlocks an AI Office seat.", color: "green", art: "art/youth-future-builders.jpg" },
+  start_payday: { name: "Start / Payday", short: "START", hint: "Collect one month of cash flow. Passing Start gives a 10% raise and unlocks an AI Office seat.", color: "green", art: "art/youth-future-builders.jpg" },
   payday: { name: "Payday", short: "PAYDAY", hint: "Collect one month of net cash flow (job pay plus passive income minus monthly expenses).", color: "green", art: "art/youth-future-builders.jpg" },
   life: { name: "Life Roll", short: "LIFE", hint: "Roll a die: 1 to 3 draws a tough Life card and moves back; 4 to 5 draws a good Life card; 6 gives a free stock.", color: "blue", art: "art/ai-disruption-ledger.jpg" },
   side_job: { name: "Side Job + Helper Bot", short: "SIDE JOB", hint: "Earn hustle pay with your helper robot (25% of monthly pay, plus 25% more under $4,000, plus $150 with AI Scout).", color: "green", art: "art/robots-solar-hvac.jpg" },
@@ -562,16 +657,145 @@ function rentalUnitYield(p) { return Math.round(Math.min(jobPay(p), 12000) * (ha
 function stockIncome(p) { return p.stocks * stockUnitYield(p); }
 function rentalIncome(p) { return p.rentals * rentalUnitYield(p); }
 function businessIncome(p) { return Math.round(p.businesses.reduce((s, b) => s + b.monthly, 0) * heirTradeMult(p) * n8nWorkflowMult(p)); }
+function getRobotModelId(inst) {
+  if (!inst) return "";
+  if (inst.modelId) return inst.modelId;
+  const match = ROBOT_CREW_UPGRADES.find((b) => inst.id === b.id || String(inst.id || "").startsWith(b.id + "_"));
+  return match ? match.id : String(inst.id || "");
+}
+
+function countOwnedRobotModel(p, modelId) {
+  return ((p && p.robotUpgrades) || []).filter((r) => getRobotModelId(r) === modelId).length;
+}
+
+function canAccessRobot(p, bot) {
+  if (!p || !bot) return false;
+  const pRank = RING_ORDER[p.ring] ?? 0;
+  const reqRank = RING_ORDER[bot.minRing || "grind"] ?? 0;
+  return pRank >= reqRank;
+}
+
+function getRobotLeaseTerms(bot, p, interestRate = 6.5) {
+  const disc = hasSeat(p, "deal_desk") ? 0.15 : 0;
+  const fullCost = Math.round(bot.cost * (1 - disc));
+  const leaseDown = Math.round(fullCost * 0.40);
+  const buyoutCost = Math.max(100, fullCost - leaseDown);
+  const leaseShare = Math.min(0.46, 0.30 + ((interestRate || 6.5) / 100) * 1.2);
+  const leaseFeeMonthly = Math.round(bot.monthlyBonus * leaseShare);
+  const leaseMonthlyNet = Math.max(80, bot.monthlyBonus - leaseFeeMonthly);
+  const leaseSquads = Math.max(1, Math.floor((bot.squads || 1) / 2));
+  return { fullCost, leaseDown, buyoutCost, leaseFeeMonthly, leaseMonthlyNet, leaseSquads };
+}
+
+function getRobotUpgradeTerms(inst, p) {
+  if (!inst || inst.leased) return null;
+  const level = inst.level || 1;
+  if (level >= 3) return null;
+  const modelId = getRobotModelId(inst);
+  const baseDef = ROBOT_CREW_UPGRADES.find((b) => b.id === modelId);
+  const baseCost = inst.baseCost || (baseDef ? baseDef.cost : 1500);
+  const baseMonthly = inst.baseMonthly || (baseDef ? baseDef.monthlyBonus : inst.monthlyBonus);
+  const disc = hasSeat(p, "deal_desk") ? 0.15 : 0;
+  const cost = Math.round(baseCost * 0.65 * level * (1 - disc));
+  const bonusAdd = Math.round(baseMonthly * 0.40);
+  return { nextLevel: level + 1, cost, bonusAdd, squadsAdd: 1 };
+}
+
+function buyRobotUpgradeOnPlayer(p, botId, leased = false, interestRate = 6.5) {
+  const bot = ROBOT_CREW_UPGRADES.find((b) => b.id === botId);
+  if (!p || !bot) return { ok: false, reason: "Robot not found" };
+  if (!canAccessRobot(p, bot)) return { ok: false, reason: "Unlocks in " + (RING_LABELS[bot.minRing] || bot.minRing) };
+  if (countOwnedRobotModel(p, bot.id) >= MAX_ROBOTS_PER_MODEL) return { ok: false, reason: "Max " + MAX_ROBOTS_PER_MODEL + " units per robot model" };
+  const terms = getRobotLeaseTerms(bot, p, interestRate);
+  const cost = leased ? terms.leaseDown : terms.fullCost;
+  if (p.cash < cost) return { ok: false, reason: "Insufficient virtual cash" };
+  const monthlyBonus = leased ? terms.leaseMonthlyNet : bot.monthlyBonus;
+  const squadsAdded = leased ? terms.leaseSquads : bot.squads;
+  const updated = applyCashDelta(p, -cost);
+  const instance = {
+    id: bot.id + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    modelId: bot.id,
+    tier: bot.tier || 1,
+    level: 1,
+    title: bot.title + (leased ? " (Leased)" : ""),
+    baseTitle: bot.title,
+    baseCost: bot.cost,
+    baseMonthly: bot.monthlyBonus,
+    monthlyBonus,
+    buyoutCost: leased ? terms.buyoutCost : 0,
+    remainingSquads: leased ? Math.max(0, bot.squads - squadsAdded) : 0,
+    trade: bot.trade,
+    leased: !!leased,
+  };
+  updated.robotUpgrades = [...(updated.robotUpgrades || []), instance];
+  updated.warSquadsReserve = (updated.warSquadsReserve || 0) + squadsAdded;
+  return { ok: true, player: updated, bot, instance, cost, monthlyBonus, squadsAdded, terms };
+}
+
+function upgradeOwnedRobotOnPlayer(p, instanceId) {
+  if (!p || !Array.isArray(p.robotUpgrades)) return { ok: false, reason: "No robots" };
+  const idx = p.robotUpgrades.findIndex((r) => r.id === instanceId);
+  if (idx < 0) return { ok: false, reason: "Robot not found" };
+  const inst = p.robotUpgrades[idx];
+  const terms = getRobotUpgradeTerms(inst, p);
+  if (!terms) return { ok: false, reason: inst.leased ? "Buy out lease before upgrading" : "Already max Mk III" };
+  if (p.cash < terms.cost) return { ok: false, reason: "Insufficient virtual cash" };
+  const updated = applyCashDelta(p, -terms.cost);
+  const nextList = [...updated.robotUpgrades];
+  const cleanTitle = (inst.baseTitle || inst.title || "Robot").replace(/\s*\(Mk [I]+\)$/i, "");
+  const mkLabel = terms.nextLevel === 2 ? "Mk II" : "Mk III";
+  nextList[idx] = {
+    ...inst,
+    level: terms.nextLevel,
+    title: cleanTitle + " (" + mkLabel + ")",
+    monthlyBonus: inst.monthlyBonus + terms.bonusAdd,
+  };
+  updated.robotUpgrades = nextList;
+  updated.warSquadsReserve = (updated.warSquadsReserve || 0) + terms.squadsAdd;
+  return { ok: true, player: updated, instance: nextList[idx], terms };
+}
+
+function buyoutRobotLeaseOnPlayer(p, instanceId) {
+  if (!p || !Array.isArray(p.robotUpgrades)) return { ok: false, reason: "No robots" };
+  const idx = p.robotUpgrades.findIndex((r) => r.id === instanceId);
+  if (idx < 0) return { ok: false, reason: "Robot not found" };
+  const inst = p.robotUpgrades[idx];
+  if (!inst.leased) return { ok: false, reason: "Already owned outright" };
+  const modelId = getRobotModelId(inst);
+  const baseDef = ROBOT_CREW_UPGRADES.find((b) => b.id === modelId);
+  const buyoutCost = inst.buyoutCost || Math.round((inst.baseCost || (baseDef ? baseDef.cost : 1500)) * 0.60);
+  if (p.cash < buyoutCost) return { ok: false, reason: "Insufficient virtual cash" };
+  const updated = applyCashDelta(p, -buyoutCost);
+  const nextList = [...updated.robotUpgrades];
+  const fullMonthly = inst.baseMonthly || (baseDef ? baseDef.monthlyBonus : Math.round(inst.monthlyBonus * 1.4));
+  const remSquads = inst.remainingSquads ?? (baseDef ? Math.max(0, baseDef.squads - Math.max(1, Math.floor(baseDef.squads / 2))) : 1);
+  nextList[idx] = {
+    ...inst,
+    leased: false,
+    buyoutCost: 0,
+    remainingSquads: 0,
+    title: (inst.baseTitle || inst.title || "Robot").replace(/\s*\(Leased\)$/i, ""),
+    monthlyBonus: fullMonthly,
+  };
+  updated.robotUpgrades = nextList;
+  updated.warSquadsReserve = (updated.warSquadsReserve || 0) + remSquads;
+  return { ok: true, player: updated, instance: nextList[idx], buyoutCost, remSquads };
+}
+
 function hasSolarComputeSynergy(p) {
   const all = [...(p.businesses || []), ...(p.robotUpgrades || [])];
   return all.some((x) => /solar|compute|hvac|empire/i.test((x.trade || "") + " " + (x.title || "")));
 }
 
+function robotCrewEfficiencyMult(p) {
+  const solarBoost = hasSolarComputeSynergy(p) ? 1.15 : 1.0;
+  const raw = neighborhoodDispatchMult(p) * n8nWorkflowMult(p) * heirTradeMult(p) * solarBoost;
+  return Number(Math.min(MAX_ROBOT_EFF_MULT, raw).toFixed(2));
+}
+
 function robotCrewIncome(p) {
   const base = (p.robotUpgrades || []).reduce((s, r) => s + r.monthlyBonus, 0);
-  const solarBoost = hasSolarComputeSynergy(p) ? 1.15 : 1.0;
-  const effMult = neighborhoodDispatchMult(p) * n8nWorkflowMult(p) * heirTradeMult(p) * solarBoost;
-  return Math.round(base * effMult);
+  return Math.round(base * robotCrewEfficiencyMult(p));
 }
 
 function robotCashFlowSummary(p, territories = null) {
@@ -581,7 +805,8 @@ function robotCashFlowSummary(p, territories = null) {
   const count = (p.robotUpgrades || []).length;
   const solarSynergy = hasSolarComputeSynergy(p);
   const dispatchPct = Math.round((neighborhoodDispatchMult(p) - 1) * 100);
-  return { gross, computeCost, net, count, solarSynergy, dispatchPct };
+  const totalMultPct = Math.round((robotCrewEfficiencyMult(p) - 1) * 100);
+  return { gross, computeCost, net, count, solarSynergy, dispatchPct, totalMultPct };
 }
 
 function neighborhoodDispatchMult(p) {
@@ -683,7 +908,8 @@ function itemizedBudget(p) {
 
 function propertyEquity(p, market = null) {
   const rentalEq = (p.rentals || 0) * 65000;
-  const bizEq = (p.businesses || []).length * 40000 + (p.robotUpgrades || []).length * 25000;
+  const robotEq = (p.robotUpgrades || []).reduce((s, r) => s + (r.leased ? 0 : 25000 + Math.max(0, (r.level || 1) - 1) * 10000), 0);
+  const bizEq = (p.businesses || []).length * 40000 + robotEq;
   const stockEq = (p.stocks || 0) * 1000 + portfolioMarketValue(p, market);
   const assets = Math.round((p.cash || 0) + rentalEq + bizEq + stockEq);
   const liabilities = Math.round((p.studentLoan || 0) + (p.creditCard || 0));
@@ -874,10 +1100,10 @@ function checkAuditMath(starting, delta, answer) {
 }
 
 /* ---------- Cash-Flow Overlay Calculator ---------- */
-function spaceOverlayInfo(p, space) {
+function spaceOverlayInfo(p, space, territories = null, market = null, allPlayers = null) {
   const pay = jobPay(p);
-  const exp = totalExpenses(p);
-  const cf = cashFlow(p);
+  const exp = totalExpenses(p, territories);
+  const cf = cashFlow(p, territories, market, allPlayers);
   switch (space.kind) {
     case "start_payday":
     case "payday":
@@ -1022,16 +1248,18 @@ function makePlayer(idx, name, rival, avatarId, job, mode) {
     cardPassiveBonus: 0,
     stocks: startRing === "corporate" || startRing === "cyberwar" ? 2 : 0,
     portfolio: {},
+    paperTradeStats: { trades: 0, realizedPnl: 0, totalBought: 0, totalSold: 0 },
     rentals: startRing === "corporate" || startRing === "cyberwar" ? 2 : 0,
     businesses: startRing === "corporate" || startRing === "cyberwar"
       ? [{ id: "seed_biz_" + idx, title: "Solar Install Co.", monthly: 1200, ring: "suburban", trade: "Solar" }]
       : [],
     partnerDeals: [],
     n8nNodes: [],
+    heirAssignments: { stocks: 0, trades: 0, war: 0, studio: 0 },
     robotUpgrades: startRing === "cyberwar"
       ? [
-          { id: "bot_solar", title: "Solar Panel Lifter Bots", monthlyBonus: 950, trade: "Solar" },
-          { id: "bot_painter", title: "Robot Painter Crew", monthlyBonus: 650, trade: "Painting" },
+          { id: "bot_solar_drone_seed_" + idx, modelId: "bot_solar_drone", tier: 2, level: 1, title: "Solar-Panel-Cleaning Spray Drones (Tier 2)", baseTitle: "Solar-Panel-Cleaning Spray Drones (Tier 2)", baseCost: 2050, baseMonthly: 600, monthlyBonus: 600, trade: "Solar", leased: false },
+          { id: "bot_painter_seed_" + idx, modelId: "bot_painter", tier: 2, level: 1, title: "Robot Painter Crew (Tier 2)", baseTitle: "Robot Painter Crew (Tier 2)", baseCost: 1900, baseMonthly: 550, monthlyBonus: 550, trade: "Painting", leased: false },
         ]
       : [],
     warSquadsReserve: startRing === "cyberwar" ? 5 : startRing === "corporate" ? 2 : 0,
@@ -1092,7 +1320,7 @@ function generateAiCoachTip(p, territories, market = null) {
     tips.push("Pay down your " + money(p.creditCard) + " credit card balance first — it costs " + money(creditCardPayment(p)) + " a month.");
   }
   if (p.ring === "grind") {
-    tips.push("Level 1 (The Grind): Study the Past 6-Month Market Report & 3 Chart Signals in the S&P 500 + Tech Stocks hub, complete 3 laps for 25% raises, and Get Married to enter Level 2.");
+    tips.push("Level 1 (The Grind): Study the Past 6-Month Market Report & 3 Chart Signals in the S&P 500 + Tech Stocks hub, build $5,000/mo net cash flow (10% raises each lap), and Get Married to enter Level 2.");
   } else if (p.ring === "suburban") {
     tips.push("Level 2 (Business Owner): Launch Solar-Powered AC ($8k Heat Pump Rebates + Load Controllers), a Solar Lease-Loan & Bonus Depreciation Fund, or PowrGrid Edge Compute for residual monthly income!");
   } else if (p.ring === "corporate") {
@@ -1105,7 +1333,157 @@ function generateAiCoachTip(p, territories, market = null) {
   return tips;
 }
 
-/* ---------- Save Validator ---------- */
+/* ---------- HVAC Story Campaign: Heatwave Rescue (Pretend Ads & Paper Trades Only — Nothing Real) ---------- */
+const HVAC_AD_CHANNELS = [
+  { id: "yard_signs", label: "Pretend Neighborhood Yard Signs & Door Hangers", budget: 200, cpm: 14, ctr: 0.042, leadRate: 0.24, closeRate: 0.42, avgJobProfit: 145, note: "Low pretend spend, steady neighborhood trust, great for $89 AC tune-ups." },
+  { id: "short_video", label: "Pretend 30-Sec Cooling Tip Short Video", budget: 300, cpm: 11, ctr: 0.055, leadRate: 0.18, closeRate: 0.36, avgJobProfit: 165, note: "High pretend reach showing how dirty coils spike summer power bills." },
+  { id: "search_emergency", label: "Pretend Local Search Ad: 'AC Not Cooling Today'", budget: 350, cpm: 24, ctr: 0.072, leadRate: 0.34, closeRate: 0.50, avgJobProfit: 195, note: "Higher pretend click cost, highest emergency booking intent during a heatwave." },
+];
+
+const HVAC_AB_VARIANTS = [
+  { id: "rebate_hook", title: "Variant A: '$8,000 Heat-Pump Rebate Eligibility Check'", ctr: 0.068, leadRate: 0.28, closeRate: 0.38, avgJobProfit: 260, desc: "Leads with state HEEHR $8k heat-pump rebate savings + lower monthly bills." },
+  { id: "audit_hook", title: "Variant B: 'Free 15-Point Summer AC Efficiency Check'", ctr: 0.054, leadRate: 0.32, closeRate: 0.44, avgJobProfit: 215, desc: "Low-friction pretend offer that books fast tune-ups and uncovers upgrade needs." },
+];
+
+const HVAC_STORY_CHAPTERS = [
+  {
+    id: "ch1_heatwave_ad",
+    step: 1,
+    title: "Chapter 1 · 108°F Heatwave Dispatch (Pretend Local Ad)",
+    art: "art/robots-solar-hvac.jpg",
+    story: "A 108°F heatwave slams your neighborhood. Families' electric bills are jumping and older AC units are tripping breakers. Before buying heavy trucks, test one small PRETEND local ad campaign with virtual game cash to learn impressions, clicks, cost-per-lead, and booked tune-ups.",
+    lesson: "Learn unit economics safely: Pretend Ad Spend → Leads → Booked Jobs → Virtual Net Profit (Zero real ads or real money).",
+  },
+  {
+    id: "ch2_paper_trade",
+    step: 2,
+    title: "Chapter 2 · Grid Strain & First Paper Trade (SOLAC / CMPUT)",
+    art: "art/n8n-workflow-studio.jpg",
+    story: "Every afternoon AC surge strains the regional power grid. You spot how real-world cooling demand connects to simulated tickers SOLAC (SunCool Solar HVAC) and CMPUT (PowrGrid Compute). Place a PRETEND paper trade with virtual cash to track entry price vs market movement.",
+    lesson: "Practice reading supply/demand links using 100% paper trades — no real brokerage, no real money.",
+  },
+  {
+    id: "ch3_rebate_ab",
+    step: 3,
+    title: "Chapter 3 · $8,000 Heat-Pump Rebate A/B Pretend Ad Test",
+    art: "art/family-partner-ad-studio.jpg",
+    story: "State HEEHR heat-pump rebate portals open! Instead of guessing which headline works, run a $350 PRETEND A/B ad split test comparing two family-safe hooks. Pick the winner to unlock a recurring virtual HVAC Rebate Partner Funnel (+$320/mo game cash).",
+    lesson: "Test two pretend ad hooks side-by-side before scaling a virtual budget.",
+  },
+  {
+    id: "ch4_hvac_bot",
+    step: 4,
+    title: "Chapter 4 · Diagnostic Helper Bot & Prompt Guardrail",
+    art: "art/ai-disruption-ledger.jpg",
+    story: "Your pretend rebate funnel brought in 18 simulated inquiries overnight! Deploy a Tier 1 HVAC Diagnostic Helper Bot (story pilot discount: $800 virtual cash) and wire the Prompt Guardrail so automated follow-ups stay polite, rate-limited, and never spam families.",
+    lesson: "Automation needs guardrails: bots handle diagnostics & scheduling while guardrails protect customer trust.",
+  },
+  {
+    id: "ch5_microgrid_finale",
+    step: 5,
+    title: "Chapter 5 · Solar-AC Neighborhood Microgrid Finale",
+    art: "art/3d-printed-housing-resort.jpg",
+    story: "Bundle Solar-Powered AC, Smart Load Controllers, and your Paper-Trade reserve into a neighborhood peak-shaving showcase. Run one final pretend community campaign, review your combined Pretend Ad ROAS + Paper Trade P/L scorecard, and claim the HVAC Grid Hero bonus!",
+    lesson: "Combine skilled trade cash flow, disciplined pretend marketing, and paper-trade reserves to rise above the machine.",
+  },
+];
+
+function createInitialHvacStory() {
+  return {
+    active: false,
+    simulationOnly: true,
+    chapterIdx: 0, // 0..4, 5 = complete
+    completed: false,
+    selectedChannelId: "search_emergency",
+    adRuns: [], // { chapter, label, spend, impressions, clicks, leads, bookings, revenue, netProfit, cpl, roas }
+    abTestResult: null,
+    chosenAbWinner: null,
+    paperTradeTicker: "SOLAC",
+    paperTradeEntryPrice: null,
+    paperTradeShares: 0,
+    storyNotes: [],
+  };
+}
+
+function simulatePretendHvacAd(channelId, seedOffset = 0, customBudget = null) {
+  const ch = HVAC_AD_CHANNELS.find((c) => c.id === channelId) || HVAC_AD_CHANNELS[0];
+  const spend = customBudget || ch.budget;
+  // Deterministic-feeling gentle variance (~0.92x to 1.14x) so campaigns feel alive yet fair
+  const wave = 0.94 + (((seedOffset * 37 + spend) % 21) / 100);
+  const impressions = Math.max(2500, Math.round((spend / ch.cpm) * 1000 * wave));
+  const clicks = Math.max(30, Math.round(impressions * ch.ctr));
+  const leads = Math.max(4, Math.round(clicks * ch.leadRate));
+  const bookings = Math.max(2, Math.round(leads * ch.closeRate));
+  const revenue = Math.round(bookings * ch.avgJobProfit);
+  const netProfit = revenue - spend;
+  const cpl = Math.round(spend / Math.max(1, leads));
+  const roas = Number((revenue / Math.max(1, spend)).toFixed(2));
+  return {
+    simulationOnly: true,
+    channelId: ch.id,
+    label: ch.label,
+    spend,
+    impressions,
+    clicks,
+    leads,
+    bookings,
+    revenue,
+    netProfit,
+    cpl,
+    roas,
+  };
+}
+
+function simulatePretendHvacABTest(seedOffset = 0) {
+  const totalSpend = 350;
+  const half = 175;
+  const results = HVAC_AB_VARIANTS.map((v, idx) => {
+    const wave = 0.96 + ((((seedOffset + idx * 11) * 29) % 17) / 100);
+    const impressions = Math.round((half / 16) * 1000 * wave);
+    const clicks = Math.max(20, Math.round(impressions * v.ctr));
+    const leads = Math.max(4, Math.round(clicks * v.leadRate));
+    const bookings = Math.max(2, Math.round(leads * v.closeRate));
+    const revenue = Math.round(bookings * v.avgJobProfit);
+    const cpl = Math.round(half / Math.max(1, leads));
+    const roas = Number((revenue / half).toFixed(2));
+    return { ...v, spend: half, impressions, clicks, leads, bookings, revenue, netProfit: revenue - half, cpl, roas };
+  });
+  const recommendedId = results[0].netProfit >= results[1].netProfit ? results[0].id : results[1].id;
+  return { simulationOnly: true, totalSpend, variants: results, recommendedId };
+}
+
+function getHvacStorySummary(story, p, market) {
+  const s = story || createInitialHvacStory();
+  const totalAdSpend = (s.adRuns || []).reduce((sum, r) => sum + (r.spend || 0), 0);
+  const totalAdRevenue = (s.adRuns || []).reduce((sum, r) => sum + (r.revenue || 0), 0);
+  const totalAdProfit = totalAdRevenue - totalAdSpend;
+  const blendedRoas = totalAdSpend > 0 ? Number((totalAdRevenue / totalAdSpend).toFixed(2)) : 0;
+  const paper = portfolioPaperMetrics(p, market);
+  return {
+    chapterIdx: s.chapterIdx || 0,
+    totalChapters: HVAC_STORY_CHAPTERS.length,
+    completed: !!s.completed,
+    adRunsCount: (s.adRuns || []).length,
+    totalAdSpend,
+    totalAdRevenue,
+    totalAdProfit,
+    blendedRoas,
+    paperUnrealizedPnl: paper.unrealizedPnl,
+    paperRealizedPnl: paper.realizedPnl,
+    paperTotalPnl: paper.unrealizedPnl + paper.realizedPnl,
+  };
+}
+
+/* ---------- Save Validator & Normalizer (Freeze-Proof Saved Turns) ---------- */
+function sanitizePromptForSave(prompt) {
+  if (!prompt || typeof prompt !== "object") return null;
+  const copy = { ...prompt };
+  // Never persist auditPending because its onConfirmed callback cannot survive JSON serialization
+  copy.auditPending = null;
+  copy.auditMsg = "";
+  return copy;
+}
+
 function isValidSave(v) {
   if (!v || typeof v !== "object") return false;
   if (!Array.isArray(v.players) || v.players.length < 1 || v.players.length > 6) return false;
@@ -1120,15 +1498,139 @@ function isValidSave(v) {
   ));
 }
 
-function saveGame(state) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); return true; } catch { return false; }
+function normalizeLoadedSave(saved, rawDecks = null) {
+  if (!isValidSave(saved)) return null;
+  const players = saved.players.map((pl, idx) => {
+    const ring = (pl.ring === "cyberwar" || RING_SPACES[pl.ring]) ? pl.ring : "grind";
+    const ringLen = RING_SPACES[ring] ? RING_SPACES[ring].length : 1;
+    const safePos = ring === "cyberwar" ? 0 : (((Number.isInteger(pl.pos) ? pl.pos : 0) % ringLen) + ringLen) % ringLen;
+    return {
+      id: "p" + idx,
+      portfolio: {},
+      paperTradeStats: { trades: 0, realizedPnl: 0, totalBought: 0, totalSold: 0 },
+      debtFreeStockBonus: 0,
+      baseStockMult: 1,
+      extraCardDraw: false,
+      isInfluencer: false,
+      perkLabel: "",
+      autoInvest: false,
+      partnerDeals: [],
+      n8nNodes: [],
+      heirAssignments: { stocks: 0, trades: 0, war: 0, studio: 0 },
+      businesses: [],
+      seats: [],
+      warSquadsReserve: 0,
+      auditShieldUsed: { grind: false, suburban: false, corporate: false, cyberwar: false },
+      buyoutUsed: { grind: false, suburban: false, corporate: false, cyberwar: false },
+      backToGrindReturn: null,
+      ...pl,
+      ring,
+      pos: safePos,
+      cash: Number.isFinite(pl.cash) ? Math.max(0, Math.round(pl.cash)) : 2000,
+      creditCard: Number.isFinite(pl.creditCard) ? Math.max(0, Math.round(pl.creditCard)) : 0,
+      studentLoan: Number.isFinite(pl.studentLoan) ? Math.max(0, Math.round(pl.studentLoan)) : 0,
+      robotUpgrades: (Array.isArray(pl.robotUpgrades) ? pl.robotUpgrades : []).map((r) => ({
+        modelId: getRobotModelId(r),
+        level: r.level || 1,
+        leased: !!r.leased,
+        ...r,
+      })),
+    };
+  });
+
+  const turn = Math.max(0, Math.min(players.length - 1, saved.turn));
+  const rawPhase = saved.phase === "moving" ? "roll" : (saved.phase || "roll");
+  const winner = (Number.isInteger(saved.winner) && saved.winner >= 0 && saved.winner < players.length) ? saved.winner : null;
+  const phase = winner !== null ? "won" : (["roll", "resolve"].includes(rawPhase) ? rawPhase : "roll");
+
+  let prompt = sanitizePromptForSave(saved.prompt);
+  if (phase === "roll" || phase === "won") prompt = null;
+  if (prompt && !prompt.space) {
+    const activeP = players[turn];
+    prompt.space = (RING_SPACES[activeP.ring] && RING_SPACES[activeP.ring][activeP.pos]) || RING_SPACES.grind[0];
+  }
+
+  let decks = saved.decks;
+  const requiredKeys = ["lifeGrindGood", "lifeGrindBad", "lifeSubGood", "lifeSubBad", "bizSub", "bizCorp", "robot"];
+  const decksIncomplete = !decks || !decks.discards || requiredKeys.some((k) => !Array.isArray(decks[k]) || !Array.isArray(decks.discards[k]));
+  if (decksIncomplete && rawDecks) {
+    decks = createDeckQueues(rawDecks);
+  } else if (decksIncomplete) {
+    decks = { ...(decks || {}), discards: { ...(decks && decks.discards ? decks.discards : {}) } };
+    for (const k of requiredKeys) {
+      if (!Array.isArray(decks[k])) decks[k] = [];
+      if (!Array.isArray(decks.discards[k])) decks.discards[k] = [];
+    }
+  }
+
+  let market = saved.market || createInitialMarket();
+  if (!Array.isArray(market.stocks) || market.stocks.length === 0) {
+    market = createInitialMarket();
+  } else {
+    market = {
+      ...createInitialMarket(),
+      ...market,
+      manualAdvancesThisTurn: Number.isFinite(market.manualAdvancesThisTurn) ? market.manualAdvancesThisTurn : 0,
+      predictions: (market.predictions && typeof market.predictions === "object") ? market.predictions : {},
+      stocks: market.stocks.map((st) => {
+        const baseDef = TECH_STOCKS_BASE.find((b) => b.ticker === st.ticker);
+        return {
+          ...st,
+          sector: st.sector === "Cyber Security" ? "Cyber Defense" : st.sector,
+          basePrice: st.basePrice || (baseDef ? baseDef.price : st.price),
+          dividend: baseDef ? baseDef.dividend : st.dividend,
+        };
+      }),
+    };
+  }
+
+  const territories = Array.isArray(saved.territories) && saved.territories.length > 0
+    ? saved.territories
+    : createInitialTerritories(players);
+
+  const hvacStory = saved.hvacStory && typeof saved.hvacStory === "object"
+    ? { ...createInitialHvacStory(), ...saved.hvacStory, simulationOnly: true }
+    : createInitialHvacStory();
+
+  return {
+    saveVersion: SAVE_VERSION,
+    mode: saved.mode || "full",
+    players,
+    territories,
+    market,
+    turn,
+    roundCount: Number.isInteger(saved.roundCount) && saved.roundCount >= 1 ? saved.roundCount : 1,
+    phase,
+    die: Number.isInteger(saved.die) ? saved.die : null,
+    decks,
+    prompt,
+    log: Array.isArray(saved.log) && saved.log.length > 0 ? saved.log.slice(0, 70) : ["Resumed saved game."],
+    winner,
+    auditorMode: !!saved.auditorMode,
+    boardView: saved.boardView || (players[turn].ring === "cyberwar" ? "cyberwar" : "illustrated"),
+    selectedTerritoryId: saved.selectedTerritoryId || (territories.find((t) => t.owner === players[turn].id)?.id || territories[0]?.id || null),
+    lastBattle: saved.lastBattle || null,
+    hvacStory,
+  };
 }
-function loadGame() {
+
+function saveGame(state) {
+  try {
+    const payload = {
+      ...state,
+      saveVersion: SAVE_VERSION,
+      prompt: sanitizePromptForSave(state.prompt),
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    return true;
+  } catch { return false; }
+}
+function loadGame(rawDecks = null) {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return isValidSave(parsed) ? parsed : null;
+    return normalizeLoadedSave(parsed, rawDecks);
   } catch { return null; }
 }
 function clearGame() {
