@@ -171,7 +171,7 @@ function renderBoardActionPopup() {
     const sp = pr.space || RING_SPACES[active.ring]?.[active.pos] || { name: "Board Event", kind: pr.kind };
     const card = pr.card;
     const art = getCardArtForEvent(pr.kind, card);
-    const ov = spaceOverlayInfo(active, sp);
+    const ov = spaceOverlayInfo(active, sp, app.territories, app.market, app.players);
     const kindIcons = {
       start_payday: "💰", payday: "💵", side_job: "⚡", lower_bill: "📉", life: "🃏",
       tax: "🏛", audit: "🔍", bill: "🧾", stock: "📈", rental: "🏠", business: "🏢",
@@ -180,7 +180,7 @@ function renderBoardActionPopup() {
     const icon = kindIcons[pr.kind] || "🎲";
     const cardTitle = card ? card.title : (pr.kind === "rental" ? "🏠 Rental House / Duplex (7.0% APR Mortgage)" : pr.kind === "stock" ? "📈 Stock Share (Passive Dividend Yield)" : pr.kind === "tax" ? "🏛 Tax Day — Write-Offs & Depreciation" : pr.kind === "family" ? "👶 Family Milestone · Welcome a Child!" : sp.name);
     const incMo = totalIncome(active, app.territories, app.market, app.players);
-    const expMo = totalExpenses(active);
+    const expMo = totalExpenses(active, app.territories);
     const netMo = incMo - expMo;
     const eq = propertyEquity(active, app.market);
     const econLine = `IN: +${money(incMo)}/mo · OUT: -${money(expMo)}/mo · NET: ${netMo >= 0 ? "+" : ""}${money(netMo)}/mo · Equity: ${money(eq.netWorth)}`;
@@ -247,6 +247,7 @@ const app = {
   territories: [],
   market: null,
   turn: 0,
+  roundCount: 1,
   phase: "roll", // roll | moving | resolve | won
   die: null,
   dieRolling: false,
@@ -254,6 +255,7 @@ const app = {
   prompt: null,
   log: [],
   winner: null,
+  hvacStory: createInitialHvacStory(),
 
   // Cyber War Interactive Selection
   selectedTerritoryId: null,
@@ -284,13 +286,18 @@ function persistState() {
     territories: app.territories,
     market: app.market,
     turn: app.turn,
+    roundCount: app.roundCount || 1,
     phase: app.phase === "moving" ? "roll" : app.phase,
     die: app.die,
     decks: app.decks,
-    prompt: app.prompt,
+    prompt: sanitizePromptForSave(app.prompt),
     log: app.log,
     winner: app.winner,
     auditorMode: app.auditorMode,
+    boardView: app.boardView,
+    selectedTerritoryId: app.selectedTerritoryId,
+    lastBattle: app.lastBattle,
+    hvacStory: app.hvacStory,
   });
 }
 
@@ -323,10 +330,12 @@ function quickStart(mode = "full") {
   app.market = createInitialMarket();
   app.decks = createDeckQueues(window.CORPKINGDOM_DECKS);
   app.turn = 0;
+  app.roundCount = 1;
   app.phase = "roll";
   app.die = null;
   app.prompt = null;
   app.winner = null;
+  app.hvacStory = createInitialHvacStory();
   app.inspectIdx = 0;
   app.modal = null;
   app.zoomedIn = false;
@@ -341,6 +350,48 @@ function quickStart(mode = "full") {
   persistState();
   render();
   maybeRunBotTurn();
+}
+
+function startHvacStoryMode() {
+  clearTimers();
+  app.mode = "full";
+  const pickedAv = AVATARS.find((a) => a.id === app.chosenAvatarId) || AVATARS[0];
+  const others = AVATARS.filter((a) => a.id !== pickedAv.id);
+  const guys = others.filter((a) => a.kind === "boy");
+  const girls = others.filter((a) => a.kind === "girl");
+  const aiAvatars = [
+    girls[0], guys[0], girls[1], guys[1], pickedAv.kind === "boy" ? girls[2] : guys[2],
+  ].filter(Boolean);
+  const hvacJob = JOBS.find((j) => j.id === "hvac") || JOBS[0];
+  const otherJobs = shuffle(JOBS.filter((j) => j.id !== "hvac"));
+  const roster = [
+    { name: pickedAv.label, rival: false, avatarId: pickedAv.id, job: hvacJob },
+    ...aiAvatars.slice(0, 5).map((av, idx) => ({ name: av.label + " (AI)", rival: true, avatarId: av.id, job: otherJobs[idx % otherJobs.length] })),
+  ];
+  app.players = roster.map((r, i) => makePlayer(i, r.name, r.rival, r.avatarId, r.job, "full"));
+  app.territories = createInitialTerritories(app.players);
+  app.market = createInitialMarket();
+  app.decks = createDeckQueues(window.CORPKINGDOM_DECKS);
+  app.turn = 0;
+  app.roundCount = 1;
+  app.phase = "roll";
+  app.die = null;
+  app.prompt = null;
+  app.winner = null;
+  app.hvacStory = { ...createInitialHvacStory(), active: true };
+  app.inspectIdx = 0;
+  app.modal = { kind: "hvac_story" };
+  app.zoomedIn = false;
+  app.selectedTerritoryId = app.territories.find((t) => t.owner === "p0")?.id || null;
+  app.lastBattle = null;
+  app.boardView = "illustrated";
+  app.log = [
+    "❄️ Started HVAC Story: Heatwave Rescue (100% Pretend Ads & Paper Trades Only — Virtual Game Cash)!",
+    app.players[0].name + " starts as HVAC Installer (" + money(hvacJob.takeHome) + "/mo est.).",
+  ];
+  app.screen = "play";
+  persistState();
+  render();
 }
 
 function startCustomRollOff() {
@@ -364,10 +415,12 @@ function confirmRollOffAndPlay() {
   app.market = createInitialMarket();
   app.decks = createDeckQueues(window.CORPKINGDOM_DECKS);
   app.turn = 0;
+  app.roundCount = 1;
   app.phase = "roll";
   app.die = null;
   app.prompt = null;
   app.winner = null;
+  app.hvacStory = createInitialHvacStory();
   app.inspectIdx = 0;
   app.modal = null;
   app.zoomedIn = false;
@@ -380,26 +433,31 @@ function confirmRollOffAndPlay() {
 }
 
 function resumeSavedGame() {
-  const saved = loadGame();
+  const saved = loadGame(window.CORPKINGDOM_DECKS);
   if (!saved) return;
   clearTimers();
   app.mode = saved.mode || "full";
-  app.players = saved.players.map((pl) => ({ portfolio: {}, debtFreeStockBonus: 0, baseStockMult: 1, extraCardDraw: false, isInfluencer: false, perkLabel: "", ...pl }));
-  app.territories = saved.territories || createInitialTerritories(app.players);
-  app.market = saved.market || createInitialMarket();
+  app.players = saved.players;
+  app.territories = saved.territories;
+  app.market = saved.market;
   app.turn = saved.turn;
-  app.phase = saved.phase || "roll";
+  app.roundCount = saved.roundCount || 1;
+  app.phase = saved.phase;
   app.die = saved.die;
   app.decks = saved.decks;
   app.prompt = saved.prompt;
   app.log = saved.log || ["Resumed saved game."];
   app.winner = saved.winner ?? null;
   app.auditorMode = !!saved.auditorMode;
+  app.hvacStory = saved.hvacStory || createInitialHvacStory();
+  app.selectedTerritoryId = saved.selectedTerritoryId || (app.territories.find((t) => t.owner === app.players[app.turn]?.id)?.id || null);
+  app.lastBattle = saved.lastBattle || null;
   app.inspectIdx = app.turn;
-  app.modal = null;
+  app.modal = app.winner !== null ? { kind: "victory", winnerIdx: app.winner } : null;
   app.zoomedIn = false;
-  app.boardView = app.players[app.turn]?.ring === "cyberwar" ? "cyberwar" : "illustrated";
+  app.boardView = saved.boardView || (app.players[app.turn]?.ring === "cyberwar" ? "cyberwar" : "illustrated");
   app.screen = "play";
+  persistState();
   render();
   maybeRunBotTurn();
 }
@@ -664,6 +722,7 @@ function applySpaceAction(choice) {
   if (pr.kind === "runaway_bot") {
     if (!pr.subRoll) {
       pr.subRoll = 1 + Math.floor(Math.random() * 6);
+      persistState();
       render();
       return;
     }
@@ -743,7 +802,7 @@ function applySpaceAction(choice) {
   }
 
   if (pr.kind === "bill") {
-    const cost = Math.round(totalExpenses(p) * 0.25);
+    const cost = Math.round(totalExpenses(p, app.territories) * 0.25);
     runWithOptionalAudit(-cost, "Surprise Bill", () => {
       app.players[app.turn] = applyCashDelta(app.players[app.turn], -cost);
       addLog(p.name + " paid a Surprise Bill: takes " + money(cost) + " from cash.");
@@ -784,7 +843,7 @@ function applySpaceAction(choice) {
   }
 
   if (pr.kind === "audit") {
-    if (!pr.subRoll) { pr.subRoll = 1 + Math.floor(Math.random() * 6); render(); return; }
+    if (!pr.subRoll) { pr.subRoll = 1 + Math.floor(Math.random() * 6); persistState(); render(); return; }
     if (pr.subRoll <= 3) {
       if (hasSeat(p, "bookkeeper") && !p.auditShieldUsed[p.ring]) {
         app.players[app.turn] = { ...p, auditShieldUsed: { ...p.auditShieldUsed, [p.ring]: true } };
@@ -821,6 +880,7 @@ function applySpaceAction(choice) {
         app.decks = res.decks;
         pr.card = res.card;
       }
+      persistState();
       render();
       return;
     }
@@ -967,20 +1027,49 @@ function startTradeCompany(companyId) {
 
 function buyRobotUpgrade(botId, leased = false) {
   const p = app.players[app.turn];
-  const bot = ROBOT_CREW_UPGRADES.find((b) => b.id === botId);
-  if (!bot) return;
-  const fullCost = Math.round(bot.cost * (hasSeat(p, "deal_desk") ? 0.85 : 1));
   const rate = (app.market && app.market.interestRate) || 6.5;
-  const cost = leased ? Math.round(fullCost * 0.35) : fullCost;
-  const leaseInterestMonthly = leased ? Math.round((fullCost - cost) * (rate / 100) * 0.25) : 0;
-  if (p.cash < cost) return;
-  const updated = applyCashDelta(p, -cost);
-  updated.robotUpgrades = [...updated.robotUpgrades, { id: bot.id + "_" + Date.now(), title: bot.title + (leased ? " (Leased)" : ""), monthlyBonus: Math.max(100, bot.monthlyBonus - leaseInterestMonthly), trade: bot.trade, leased }];
-  updated.warSquadsReserve += bot.squads;
-  app.players[app.turn] = updated;
-  const effPct = Math.round((neighborhoodDispatchMult(updated) - 1) * 100);
-  addLog("🤖 " + updated.name + (leased ? " leased " : " bought ") + bot.title + " (" + plainBuySummary(cost, Math.max(100, bot.monthlyBonus - leaseInterestMonthly)) + (leased ? " after " + rate + "% lease interest" : ", zero interest!") + ")" + (effPct > 0 ? " · Neighborhood Dispatch Efficiency: +" + effPct + "%!" : ""));
-  app.modal = null;
+  const res = buyRobotUpgradeOnPlayer(p, botId, leased, rate);
+  if (!res.ok) {
+    addLog("🤖 " + res.reason + ".");
+    render();
+    return;
+  }
+  app.players[app.turn] = res.player;
+  const effPct = Math.round((robotCrewEfficiencyMult(res.player) - 1) * 100);
+  addLog(
+    "🤖 " + res.player.name + (leased ? " leased " : " bought ") + res.bot.title +
+    " (" + plainBuySummary(res.cost, res.monthlyBonus) +
+    (leased ? " · 40% down, lease fee -" + money(res.terms.leaseFeeMonthly) + "/mo @ " + rate + "% APR" : ", 0% interest!") + ")" +
+    (effPct > 0 ? " · Fleet Efficiency: +" + effPct + "%!" : "")
+  );
+  checkForWinAndRender();
+}
+
+function upgradeOwnedRobot(instanceId) {
+  const p = app.players[app.turn];
+  if (!p || p.rival) return;
+  const res = upgradeOwnedRobotOnPlayer(p, instanceId);
+  if (!res.ok) {
+    addLog("🤖 Upgrade unavailable: " + res.reason + ".");
+    render();
+    return;
+  }
+  app.players[app.turn] = res.player;
+  addLog("🔧 " + res.player.name + " upgraded " + res.instance.title + " for " + money(res.terms.cost) + " (+" + money(res.terms.bonusAdd) + "/mo, +1 Crew Power, $0 extra compute fee)!");
+  checkForWinAndRender();
+}
+
+function buyoutRobotLease(instanceId) {
+  const p = app.players[app.turn];
+  if (!p || p.rival) return;
+  const res = buyoutRobotLeaseOnPlayer(p, instanceId);
+  if (!res.ok) {
+    addLog("🤖 Buyout unavailable: " + res.reason + ".");
+    render();
+    return;
+  }
+  app.players[app.turn] = res.player;
+  addLog("✅ " + res.player.name + " bought out lease on " + res.instance.title + " for " + money(res.buyoutCost) + " — unlocked full " + money(res.instance.monthlyBonus) + "/mo income + equity!");
   checkForWinAndRender();
 }
 
@@ -1005,33 +1094,21 @@ function renderStockSparklineSvg(history, isUp) {
 function buyStockTicker(ticker, qty) {
   const p = app.players[app.turn];
   if (!app.market || !p || p.rival) return;
-  const st = app.market.stocks.find((x) => x.ticker === ticker);
-  if (!st) return;
-  const cost = st.price * qty;
-  if (p.cash < cost) return;
-  const curPos = (p.portfolio && p.portfolio[ticker]) || { shares: 0, avgCost: st.price };
-  const newShares = curPos.shares + qty;
-  const avgCost = Math.round(((curPos.shares * curPos.avgCost) + cost) / newShares);
-  const updated = applyCashDelta(p, -cost);
-  updated.portfolio = { ...(p.portfolio || {}), [ticker]: { shares: newShares, avgCost } };
-  app.players[app.turn] = updated;
-  addLog("📈 " + updated.name + " bought " + qty + " share(s) of " + st.ticker + " (" + st.name + ") for " + money(cost) + " · earns " + money(Math.round(st.dividend * qty * effectiveStockMult(updated))) + " a month (est.).");
+  const res = buyStockOnPlayer(p, app.market, ticker, qty);
+  if (!res.ok) return;
+  app.players[app.turn] = res.player;
+  addLog("📈 [Paper Trade] " + res.player.name + " bought " + res.qty + " virtual share(s) of " + res.stock.ticker + " (" + res.stock.name + ") at " + money(res.stock.price) + " for " + money(res.cost) + " · earns " + money(Math.round(res.stock.dividend * res.qty * effectiveStockMult(res.player))) + "/mo (est.).");
   checkForWinAndRender();
 }
 
-function sellStockTicker(ticker) {
+function sellStockTicker(ticker, qty = null) {
   const p = app.players[app.turn];
   if (!app.market || !p || p.rival) return;
-  const pos = p.portfolio && p.portfolio[ticker];
-  const st = app.market.stocks.find((x) => x.ticker === ticker);
-  if (!pos || pos.shares <= 0 || !st) return;
-  const proceeds = pos.shares * st.price;
-  const updated = applyCashDelta(p, proceeds);
-  const nextPort = { ...(p.portfolio || {}) };
-  delete nextPort[ticker];
-  updated.portfolio = nextPort;
-  app.players[app.turn] = updated;
-  addLog("💵 " + updated.name + " sold " + pos.shares + " share(s) of " + st.ticker + " for " + money(proceeds) + "!");
+  const res = sellStockOnPlayer(p, app.market, ticker, qty);
+  if (!res.ok) return;
+  app.players[app.turn] = res.player;
+  const pnlStr = (res.realized >= 0 ? "+" : "") + money(res.realized);
+  addLog("💵 [Paper Trade] " + res.player.name + " sold " + res.qty + " virtual share(s) of " + res.stock.ticker + " for " + money(res.proceeds) + " (Paper P/L: " + pnlStr + ")!");
   checkForWinAndRender();
 }
 
@@ -1055,19 +1132,195 @@ function toggleStockPrediction(ticker, dir) {
 
 function advanceMarketReport() {
   if (!app.market) app.market = createInitialMarket();
+  const used = app.market.manualAdvancesThisTurn || 0;
+  if (used >= MAX_MANUAL_MARKET_ADVANCES_PER_TURN) {
+    addLog("📰 Market limit reached (1 manual report reveal per turn). End your turn or wrap the round for the next cycle!");
+    render();
+    return;
+  }
   const p = app.players[app.turn];
   const res = tickStockMarket(app.market, p ? p.ring : "grind");
-  app.market = res.market;
+  app.market = { ...res.market, manualAdvancesThisTurn: used + 1 };
   if (p && res.predDelta !== 0) {
     const mult = res.predDelta > 0 ? effectiveStockMult(p) : 1;
     const adj = Math.round(res.predDelta * mult);
     app.players[app.turn] = applyCashDelta(p, adj);
-    const multNote = mult > 1 ? " (includes 1.2x Debt-Free Discipline Stock Multiplier!)" : "";
+    const multNote = mult !== 1 ? " (includes " + mult + "x Stock Multiplier!)" : "";
     addLog("📰 " + app.market.headline + " · " + res.predSummary + multNote);
   } else {
     addLog("📰 Market Report Advanced: " + app.market.headline);
   }
   checkForWinAndRender();
+}
+
+/* ---------- HVAC Story Campaign Actions (100% Pretend Ads & Paper Trades Only) ---------- */
+function runHvacStoryAction(action, payload = null) {
+  const p = app.players[app.turn];
+  if (!p || p.rival) return;
+  if (!app.hvacStory) app.hvacStory = createInitialHvacStory();
+  if (!app.market) app.market = createInitialMarket();
+  const st = { ...app.hvacStory, active: true, simulationOnly: true };
+
+  if (action === "select_channel" && payload) {
+    st.selectedChannelId = payload;
+    app.hvacStory = st;
+    persistState();
+    render();
+    return;
+  }
+
+  if (action === "ch1_run_ad") {
+    const ch = HVAC_AD_CHANNELS.find((c) => c.id === st.selectedChannelId) || HVAC_AD_CHANNELS[0];
+    if (p.cash < ch.budget) { addLog("❄️ Need " + money(ch.budget) + " virtual cash for this pretend ad test."); render(); return; }
+    const sim = simulatePretendHvacAd(ch.id, (app.roundCount || 1) + (st.adRuns || []).length);
+    const updated = applyCashDelta(p, sim.netProfit);
+    app.players[app.turn] = updated;
+    st.adRuns = [...(st.adRuns || []), { chapter: 1, ...sim }];
+    st.chapterIdx = Math.max(st.chapterIdx, 1);
+    st.storyNotes = [...(st.storyNotes || []), "Ch.1 Pretend Ad (" + sim.label + "): spent " + money(sim.spend) + " → " + sim.leads + " pretend leads, " + sim.bookings + " booked tune-ups, " + money(sim.revenue) + " virtual revenue (ROAS " + sim.roas + "x)."];
+    app.hvacStory = st;
+    addLog("❄️ [HVAC Story · Pretend Ad] Spent " + money(sim.spend) + " virtual cash → " + sim.bookings + " pretend AC tune-ups = +" + money(sim.netProfit) + " virtual net profit (ROAS " + sim.roas + "x)!");
+    checkForWinAndRender();
+    return;
+  }
+
+  if (action === "ch2_paper_trade") {
+    const ticker = payload || st.paperTradeTicker || "SOLAC";
+    const stock = app.market.stocks.find((x) => x.ticker === ticker) || app.market.stocks.find((x) => x.ticker === "SOLAC");
+    if (!stock) return;
+    const held = (p.portfolio && p.portfolio[stock.ticker]?.shares) || 0;
+    const qty = held >= 2 ? 0 : (p.cash >= stock.price * 2 ? 2 : (p.cash >= stock.price ? 1 : 0));
+    if (held === 0 && qty === 0) {
+      addLog("❄️ Need at least " + money(stock.price) + " virtual cash for 1 pretend paper-trade share of " + stock.ticker + ".");
+      render();
+      return;
+    }
+    let updated = p;
+    if (qty > 0) {
+      const res = buyStockOnPlayer(p, app.market, stock.ticker, qty);
+      if (!res.ok) return;
+      updated = res.player;
+    }
+    // Also set an educational UP paper call on the chosen ticker if slots remain
+    const preds = { ...(app.market.predictions || {}) };
+    if (!preds[stock.ticker] && Object.keys(preds).length < 3) {
+      preds[stock.ticker] = "up";
+      app.market = { ...app.market, predictions: preds };
+    }
+    app.players[app.turn] = updated;
+    st.paperTradeTicker = stock.ticker;
+    st.paperTradeEntryPrice = stock.price;
+    st.paperTradeShares = (updated.portfolio[stock.ticker]?.shares) || 0;
+    st.chapterIdx = Math.max(st.chapterIdx, 2);
+    st.storyNotes = [...(st.storyNotes || []), "Ch.2 Paper Trade: holding " + st.paperTradeShares + " virtual share(s) of " + stock.ticker + " @ " + money(stock.price) + " (100% paper trade, zero real money)."];
+    app.hvacStory = st;
+    addLog("📈 [HVAC Story · Paper Trade] Logged " + st.paperTradeShares + " virtual share(s) of " + stock.ticker + " @ " + money(stock.price) + " (Pretend Paper Trade Only)!");
+    checkForWinAndRender();
+    return;
+  }
+
+  if (action === "ch3_run_ab") {
+    if (p.cash < 350) { addLog("❄️ Need $350 virtual cash to run the pretend A/B ad split test."); render(); return; }
+    const ab = simulatePretendHvacABTest((app.roundCount || 1) + (st.adRuns || []).length);
+    const totalRev = ab.variants.reduce((s, v) => s + v.revenue, 0);
+    const totalNet = totalRev - ab.totalSpend;
+    const updated = applyCashDelta(p, totalNet);
+    app.players[app.turn] = updated;
+    st.abTestResult = ab;
+    st.adRuns = [...(st.adRuns || []), {
+      chapter: 3,
+      simulationOnly: true,
+      label: "Pretend A/B Test ($8k Rebate vs Efficiency Check)",
+      spend: ab.totalSpend,
+      impressions: ab.variants.reduce((s, v) => s + v.impressions, 0),
+      clicks: ab.variants.reduce((s, v) => s + v.clicks, 0),
+      leads: ab.variants.reduce((s, v) => s + v.leads, 0),
+      bookings: ab.variants.reduce((s, v) => s + v.bookings, 0),
+      revenue: totalRev,
+      netProfit: totalNet,
+      cpl: Math.round(ab.totalSpend / Math.max(1, ab.variants.reduce((s, v) => s + v.leads, 0))),
+      roas: Number((totalRev / ab.totalSpend).toFixed(2)),
+    }];
+    app.hvacStory = st;
+    addLog("🧪 [HVAC Story · Pretend A/B Test] Spent $350 virtual cash across 2 pretend hooks → " + money(totalRev) + " virtual revenue (net +" + money(totalNet) + ")! Pick your winning hook.");
+    checkForWinAndRender();
+    return;
+  }
+
+  if (action === "ch3_pick_winner" && payload) {
+    const winVar = HVAC_AB_VARIANTS.find((v) => v.id === payload) || HVAC_AB_VARIANTS[0];
+    st.chosenAbWinner = winVar.id;
+    st.chapterIdx = Math.max(st.chapterIdx, 3);
+    const updated = {
+      ...p,
+      partnerDeals: [...(p.partnerDeals || []), { id: "hvac_story_funnel_" + Date.now(), title: "Pretend HVAC Funnel: " + winVar.title, grossMonthly: 640 }],
+    };
+    app.players[app.turn] = updated;
+    st.storyNotes = [...(st.storyNotes || []), "Ch.3 Winning Pretend Hook: " + winVar.title + " → unlocked recurring virtual HVAC partner funnel!"];
+    app.hvacStory = st;
+    addLog("🏆 [HVAC Story] Locked in winning pretend hook \"" + winVar.title + "\" — unlocked recurring virtual HVAC Rebate Partner Funnel!");
+    checkForWinAndRender();
+    return;
+  }
+
+  if (action === "ch4_deploy_bot") {
+    const hasDiag = countOwnedRobotModel(p, "bot_hvac_diag") > 0;
+    const cost = hasDiag ? 400 : 800;
+    if (p.cash < cost) { addLog("❄️ Need " + money(cost) + " virtual cash for the HVAC Story Bot + Guardrail pilot."); render(); return; }
+    let updated = applyCashDelta(p, -cost);
+    if (!hasDiag) {
+      const bot = ROBOT_CREW_UPGRADES.find((b) => b.id === "bot_hvac_diag");
+      updated.robotUpgrades = [...(updated.robotUpgrades || []), {
+        id: "bot_hvac_diag_story_" + Date.now(),
+        modelId: "bot_hvac_diag",
+        tier: 1,
+        level: 1,
+        title: bot.title,
+        baseTitle: bot.title,
+        baseCost: bot.cost,
+        baseMonthly: bot.monthlyBonus,
+        monthlyBonus: bot.monthlyBonus,
+        buyoutCost: 0,
+        remainingSquads: 0,
+        trade: "HVAC",
+        leased: false,
+      }];
+      updated.warSquadsReserve = (updated.warSquadsReserve || 0) + 1;
+    } else {
+      updated.cardPassiveBonus = (updated.cardPassiveBonus || 0) + 160;
+    }
+    if (!(updated.n8nNodes || []).includes("n8n_guardrail")) {
+      updated.n8nNodes = [...(updated.n8nNodes || []), "n8n_guardrail"];
+    }
+    app.players[app.turn] = updated;
+    st.chapterIdx = Math.max(st.chapterIdx, 4);
+    st.storyNotes = [...(st.storyNotes || []), "Ch.4 Deployed HVAC Diagnostic Helper Bot + Prompt Guardrail (cuts runaway bot hits in half!)."];
+    app.hvacStory = st;
+    addLog("🤖 [HVAC Story] Deployed HVAC Diagnostic Helper Bot + Prompt Guardrail for " + money(cost) + " virtual cash!");
+    checkForWinAndRender();
+    return;
+  }
+
+  if (action === "ch5_finish") {
+    const sim = simulatePretendHvacAd("search_emergency", (app.roundCount || 1) + 7, 400);
+    let updated = applyCashDelta(p, Math.max(0, sim.netProfit) + 1000);
+    updated.businesses = [...(updated.businesses || []), {
+      id: "hvac_microgrid_hero_" + Date.now(),
+      title: "SunCool Solar-AC & Load Controller Microgrid (Story)",
+      monthly: 450,
+      ring: updated.ring,
+      trade: "Solar HVAC",
+    }];
+    app.players[app.turn] = updated;
+    st.adRuns = [...(st.adRuns || []), { chapter: 5, ...sim, label: "Pretend Community Microgrid Showcase Ad" }];
+    st.chapterIdx = HVAC_STORY_CHAPTERS.length;
+    st.completed = true;
+    st.storyNotes = [...(st.storyNotes || []), "Ch.5 Completed Heatwave Rescue! Earned HVAC Grid Hero badge (+$450/mo virtual Solar-HVAC cash flow + $1,000 virtual grant)."];
+    app.hvacStory = st;
+    addLog("☀️ [HVAC Story Complete!] " + updated.name + " earned the HVAC Grid Hero badge (+$450/mo virtual Solar-HVAC cash flow + $1,000 grant) using 100% pretend ads & paper trades!");
+    checkForWinAndRender();
+    return;
+  }
 }
 
 function activateOfficeDesk(seatId) {
@@ -1180,10 +1433,11 @@ function buyoutLap() {
   updated.buyoutUsed = { ...updated.buyoutUsed, [updated.ring]: true };
   const { seats, unlocked } = unlockSeatForLap(updated, updated.ring, updated.ringLaps);
   updated.seats = seats;
-  let note = updated.name + " paid $1,000 to buy out 1 lap! Pay rises 25% to " + money(jobPay(updated)) + " a month.";
+  let note = updated.name + " paid $1,000 to buy out 1 lap! Pay rises 10% to " + money(jobPay(updated)) + " a month.";
   if (unlocked) note += " Unlocked " + unlocked.title + "!";
   addLog(note);
-  if (app.mode === "full" && updated.ring === "grind" && updated.ringLaps >= 3 && !updated.married) {
+  const l1Net = cashFlow(updated, app.territories, app.market, app.players);
+  if (app.mode === "full" && updated.ring === "grind" && (l1Net >= 5000 || updated.ringLaps >= 10) && !updated.married) {
     app.players[app.turn] = updated;
     app.phase = "resolve";
     app.prompt = { kind: "marry", space: RING_SPACES.grind[0], flipped: true };
@@ -1192,13 +1446,16 @@ function buyoutLap() {
     maybeRunBotTurn();
     return;
   }
-  if (app.mode === "full" && updated.ring === "suburban" && updated.ringLaps >= 3) {
-    updated = { ...updated, ring: "corporate", pos: 0, ringLaps: 0 };
+  if (app.mode === "full" && updated.ring === "suburban" && updated.ringLaps >= 2) {
+    updated = { ...updated, ring: "corporate", pos: 0, ringLaps: 0, warSquadsReserve: (updated.warSquadsReserve || 0) + 2 };
     addLog(updated.name + " ascended to Level 3 · Dealmaker & Robot Empire!");
-  } else if (app.mode === "full" && updated.ring === "corporate" && updated.ringLaps >= 3) {
-    updated = { ...updated, ring: "cyberwar", pos: 0, ringLaps: 0, warSquadsReserve: updated.warSquadsReserve + 5 };
+  } else if (app.mode === "full" && updated.ring === "corporate" && updated.ringLaps >= 2) {
+    const leg = computeLegacyTransition(updated);
+    updated = applyCashDelta(updated, -leg.probateFee);
+    updated = { ...updated, ring: "cyberwar", pos: 0, ringLaps: 0, warSquadsReserve: (updated.warSquadsReserve || 0) + 5 + leg.heirSquads, legacyPassed: true };
     app.boardView = "cyberwar";
-    addLog("🚨 " + updated.name + " ascended to Level 4 · Cyber War!");
+    addLog("👨‍👩‍👧‍👦 " + updated.name + " ascended to Level 4 · Family Legacy & Community Expansion!");
+    if (!updated.rival) app.modal = { kind: "legacy", playerName: updated.name, leg };
   }
   app.players[app.turn] = updated;
   checkForWinAndRender();
@@ -1259,11 +1516,24 @@ function endTurn() {
   }
   app.zoomedIn = false;
   app.turn = (app.turn + 1) % app.players.length;
-  if (app.turn === 0 && app.market) {
-    const nextP = app.players[0];
-    const ticked = tickStockMarket(app.market, nextP ? nextP.ring : "grind");
-    app.market = ticked.market;
-    addLog("📰 New Round Market Cycle: " + app.market.headline);
+  if (app.market) {
+    app.market = { ...app.market, manualAdvancesThisTurn: 0 };
+  }
+  if (app.turn === 0) {
+    app.roundCount = (app.roundCount || 1) + 1;
+    if (app.market) {
+      const nextP = app.players[0];
+      const ticked = tickStockMarket(app.market, nextP ? nextP.ring : "grind");
+      app.market = { ...ticked.market, manualAdvancesThisTurn: 0 };
+      if (nextP && ticked.predDelta !== 0) {
+        const mult = ticked.predDelta > 0 ? effectiveStockMult(nextP) : 1;
+        const adj = Math.round(ticked.predDelta * mult);
+        app.players[0] = applyCashDelta(nextP, adj);
+        addLog("📰 Round " + app.roundCount + " Market Cycle: " + app.market.headline + " · " + ticked.predSummary);
+      } else {
+        addLog("📰 Round " + app.roundCount + " Market Cycle: " + app.market.headline);
+      }
+    }
   }
   app.phase = "roll";
   app.die = null;
@@ -1360,6 +1630,32 @@ function maybeRunBotTurn() {
 
     if (app.phase === "roll") {
       if (bot.creditCard > 1000 && bot.cash > 2500) { payCreditCard(Math.min(bot.creditCard, bot.cash - 1500)); return; }
+      // AI bots buy Tier-appropriate robots or upgrade owned bots when flush with cash!
+      const upgradableBot = (bot.robotUpgrades || []).find((r) => {
+        const t = getRobotUpgradeTerms(r, bot);
+        return t && bot.cash >= t.cost + 1800;
+      });
+      if (upgradableBot) {
+        const upRes = upgradeOwnedRobotOnPlayer(bot, upgradableBot.id);
+        if (upRes.ok) {
+          app.players[app.turn] = upRes.player;
+          addLog("🔧 " + upRes.player.name + " upgraded " + upRes.instance.title + " (" + money(upRes.terms.cost) + ")!");
+          checkForWinAndRender();
+          return;
+        }
+      }
+      if ((bot.robotUpgrades || []).length < 4) {
+        const availBot = ROBOT_CREW_UPGRADES.find((b) => canAccessRobot(bot, b) && countOwnedRobotModel(bot, b.id) === 0 && bot.cash >= getRobotLeaseTerms(b, bot, app.market?.interestRate || 6.5).fullCost + 1400);
+        if (availBot) {
+          const bRes = buyRobotUpgradeOnPlayer(bot, availBot.id, false, app.market?.interestRate || 6.5);
+          if (bRes.ok) {
+            app.players[app.turn] = bRes.player;
+            addLog("🤖 " + bRes.player.name + " bought " + bRes.bot.title + " (" + plainBuySummary(bRes.cost, bRes.monthlyBonus) + ")!");
+            checkForWinAndRender();
+            return;
+          }
+        }
+      }
       // Bots also train with n8n Workflow Nodes & 50%->75% Virtual Product Partners when flush with cash!
       const ownedNodes = bot.n8nNodes || [];
       if (bot.ring !== "grind" && ownedNodes.length < N8N_WORKFLOW_NODES.length) {
@@ -1493,7 +1789,7 @@ function renderIllustratedBoard() {
     spaces.forEach((sp, idx) => {
       const pt = getIllustratedPoint(rId, idx);
       const isCurrent = isActiveRing && active.pos === idx;
-      const ov = spaceOverlayInfo(overlayPlayer, sp);
+      const ov = spaceOverlayInfo(overlayPlayer, sp, app.territories, app.market, app.players);
       if (app.cashFlowOverlay || isCurrent || (isActiveRing && !app.zoomedIn) || (app.zoomedIn && isActiveRing)) {
         const bg = app.cashFlowOverlay ? OVERLAY_FILL[ov.color] : (isCurrent ? "rgba(180,83,9,0.95)" : "rgba(7,18,34,0.84)");
         const border = isCurrent ? "#fef08a" : "rgba(229,190,75,0.72)";
@@ -1548,10 +1844,10 @@ function renderIllustratedBoard() {
         <span style="color:#e2e8f0;">
           💵 Cash: <strong style="color:#86efac;">${money(active.cash)}</strong>
           · 📈 Inc: <strong>${money(totalIncome(active, app.territories, app.market, app.players))}/mo</strong>
-          · 🧾 Exp: <strong style="color:#fca5a5;">-${money(totalExpenses(active))}/mo</strong>
+          · 🧾 Exp: <strong style="color:#fca5a5;">-${money(totalExpenses(active, app.territories))}/mo</strong>
           · 🟢 NET: <strong style="color:#86efac;">${money(cashFlow(active, app.territories, app.market, app.players))}/mo</strong>
           ${active.creditCard > 0 ? `· 💳 CC: <strong style="color:#fca5a5;">${money(active.creditCard)} (24% APR)</strong>` : ""}
-          ${active.debt > 0 ? `· 🎓 Debt: <strong style="color:#fde68a;">${money(active.debt)} (6.5% APR)</strong>` : ""}
+          ${active.studentLoan > 0 ? `· 🎓 Debt: <strong style="color:#fde68a;">${money(active.studentLoan)} (6.5% APR)</strong>` : ""}
           · 🤖 Bots (${active.robotUpgrades.length}): <strong style="color:#7dd3fc;">+${money(robotCashFlowSummary(active, app.territories).net)}/mo</strong> · 🏠 ${active.rentals} · 🏢 ${active.businesses.length} · 📈 ${active.stocks}
         </span>
       </div>
@@ -1611,7 +1907,7 @@ function renderCleanRingsBoard() {
     spaces.forEach((sp, idx) => {
       const pt = polar(cx, cy, radii[rId], idx, spaces.length);
       const isCurrent = active.ring === rId && active.pos === idx;
-      const ov = spaceOverlayInfo(overlayPlayer, sp);
+      const ov = spaceOverlayInfo(overlayPlayer, sp, app.territories, app.market, app.players);
       const fill = app.cashFlowOverlay ? OVERLAY_FILL[ov.color] : RING_BASE_FILL[rId];
       parts.push(`
         <g class="space-tile ${isCurrent ? "space-active-glow" : ""}" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})">
@@ -1654,7 +1950,7 @@ function renderZoomStrip() {
   const cells = [-2, -1, 0, 1, 2].map((d) => {
     const idx = ((p.pos + d) % n + n) % n;
     const sp = spaces[idx];
-    const ov = spaceOverlayInfo(p, sp);
+    const ov = spaceOverlayInfo(p, sp, app.territories, app.market, app.players);
     return `
       <div class="zoom-cell ${d === 0 ? "current" : ""}" style="${app.cashFlowOverlay ? "background:" + OVERLAY_FILL[ov.color] : ""}">
         ${renderSpaceIconSvg(sp.kind, 38)}
@@ -1836,7 +2132,8 @@ function renderLandingPanel() {
         ` : `<div class="action-row"><button id="btn-roll" class="btn btn-primary" ${canAct ? "" : "disabled"}>⚡ Collect Income &amp; Squads</button></div>`}
 
         <div class="action-row">
-          <button id="btn-stocks" class="btn btn-emerald" ${canAct ? "" : "disabled"}>📈 Stocks &amp; 6-Mo Report</button>
+          <button id="btn-stocks" class="btn btn-emerald" ${canAct ? "" : "disabled"}>📈 Paper Stocks &amp; Reports</button>
+          <button id="btn-hvac-story" class="btn btn-primary" ${canAct ? "" : "disabled"}>❄️ HVAC Story${app.hvacStory?.completed ? " ✓" : ""}</button>
           <button id="btn-arena" class="btn btn-danger" ${canAct ? "" : "disabled"}>🏟 Level 5 Arena &amp; Studio</button>
           <button id="btn-robots" class="btn btn-cyan" ${canAct ? "" : "disabled"}>🤖 Robot Hangar</button>
           <button id="btn-company" class="btn" ${canAct ? "" : "disabled"}>🏢 Trade &amp; Solar AC</button>
@@ -1899,7 +2196,7 @@ function renderLandingPanel() {
         </div>
         <div class="card-front">
           <img src="art/robots-painter-mower.jpg" alt="Suburban Home with Trade Robots" class="card-art-banner"/>
-          <p style="margin:0;font-size:0.88rem;">You completed 3 laps in The Grind! Choose your wedding to enter <strong>Level 2 · Business Owner</strong> (adds $400 a month house payment).</p>
+          <p style="margin:0;font-size:0.88rem;">You cleared Level 1 ($5,000/mo net cash flow or max laps)! Choose your wedding to enter <strong>Level 2 · Business Owner</strong> (adds $400 a month house payment).</p>
           <div class="action-row">
             <button data-act="courthouse" class="btn btn-primary" ${p.rival ? "disabled" : ""}>Courthouse · Costs $500 · Partner adds $2,500 a month</button>
             <button data-act="big" class="btn" ${p.rival ? "disabled" : ""}>Big Wedding · Costs $6,000 · Partner adds $2,800 a month</button>
@@ -1966,7 +2263,7 @@ function renderLandingPanel() {
       <img src="art/ai-disruption-ledger.jpg" alt="Tax Day Economics Lesson" class="card-art-banner"/>
       <h3 class="card-title">🏛 Tax Day — Write-Offs &amp; Depreciation</h3>
       <div style="background:rgba(6,16,31,0.78);border:1px solid var(--border-gold);border-radius:10px;padding:9px 11px;font-size:0.78rem;display:grid;gap:5px;">
-        <div><strong>IN:</strong> ${money(totalIncome(p, app.territories, app.market, app.players))}/mo · <strong>OUT:</strong> -${money(totalExpenses(p))}/mo · <strong>Base Tax (10%):</strong> ${money(rawTax)}</div>
+        <div><strong>IN:</strong> ${money(totalIncome(p, app.territories, app.market, app.players))}/mo · <strong>OUT:</strong> -${money(totalExpenses(p, app.territories))}/mo · <strong>Base Tax (10%):</strong> ${money(rawTax)}</div>
         ${wo.items.length ? `
           <div style="color:#86efac;font-weight:700;">✅ Your Itemized Business Write-Offs (${money(wo.totalWriteOff)} est. — saves ${money(saved)} today!):</div>
           ${wo.items.map((it) => `<div style="display:flex;justify-content:space-between;color:#e2e8f0;"><span>${it.icon} ${esc(it.label)}</span><strong>${money(it.amount)}</strong></div>`).join("")}
@@ -1982,17 +2279,18 @@ function renderLandingPanel() {
       <p style="margin:0;font-size:0.84rem;color:#e2e8f0;">${p.kids < 4 ? "Welcome a new child to your family! Food goes up +$100/mo &amp; childcare +$150/mo now — and in Level 4 every child grows into an assignable Heir Multiplier with $0 monthly cost!" : "Your family of 4 kids earned a $400 Family Tax Credit!"}</p>`;
     buttonsHtml = `<button data-act="use" class="btn btn-emerald" ${p.rival ? "disabled" : ""}>${p.kids < 4 ? "👶 Welcome Child #" + (p.kids + 1) : "Collect $400 Family Credit"}</button>`;
   } else if (pr.kind === "bill") {
-    const cost = Math.round(totalExpenses(p) * 0.25);
+    const cost = Math.round(totalExpenses(p, app.territories) * 0.25);
+    const b = itemizedBudget(p);
     bodyHtml = `
       <img src="art/ai-disruption-ledger.jpg" alt="Monthly Expenses Breakdown" class="card-art-banner"/>
       <h3 class="card-title">🧾 Surprise Bill &amp; Expense Check</h3>
       <div style="background:rgba(6,16,31,0.72);border:1px solid rgba(239,68,68,0.45);border-radius:10px;padding:8px 10px;font-size:0.78rem;">
-        <strong>Your Monthly Bills:</strong> Housing ${money(p.housing)} · Car ${money(p.car)} · Living ${money(p.living)} · Phone ${money(p.phone)} · Kids ${money(p.kids * 400)} · Debt/CC Interest ${money(Math.round(p.debt * 0.0054) + Math.round(p.creditCard * 0.02))} (24% CC APR / 6.5% Loan APR) = <strong>${money(totalExpenses(p))}/mo</strong>.
+        <strong>Your Monthly Bills:</strong> Housing ${money(b.housing)} · Car+Ins ${money(b.car)} · Living ${money(p.living)} · Phone ${money(p.phone)} · Kids ${money(b.childcare)} · Loan/CC Payments ${money(b.studentLoan + b.creditCard)} = <strong>${money(totalExpenses(p, app.territories))}/mo</strong>.
       </div>
       <div class="card-money negative">Surprise 25% bill takes ${money(cost)} from your cash</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-danger" ${p.rival ? "disabled" : ""}>Pay Bill (${money(cost)})</button>`;
   } else if (pr.kind === "lower_bill") {
-    bodyHtml = `<img src="art/robots-solar-hvac.jpg" alt="Lower monthly bills" class="card-art-banner"/><h3 class="card-title">📉 Lower Bills AI Savings</h3><p style="margin:0;font-size:0.82rem;color:#cbd5e1;">Uses Fiber, Solar-AC &amp; Lower Bills AI optimization to permanently cut your monthly household expenses (currently ${money(totalExpenses(p))}/mo).</p><div class="card-money">Cuts $125 a month off your monthly bills for good</div>`;
+    bodyHtml = `<img src="art/robots-solar-hvac.jpg" alt="Lower monthly bills" class="card-art-banner"/><h3 class="card-title">📉 Lower Bills AI Savings</h3><p style="margin:0;font-size:0.82rem;color:#cbd5e1;">Uses Fiber, Solar-AC &amp; Lower Bills AI optimization to permanently cut your monthly household expenses (currently ${money(totalExpenses(p, app.territories))}/mo).</p><div class="card-money">Cuts $125 a month off your monthly bills for good</div>`;
     buttonsHtml = `<button data-act="use" class="btn btn-emerald" ${p.rival ? "disabled" : ""}>Apply Savings (-$125/mo)</button>`;
   } else if (pr.kind === "stock" || pr.kind === "rental") {
     const cost = jobPay(p);
@@ -2026,7 +2324,8 @@ function renderLandingPanel() {
     } else {
       const c = pr.card;
       const neg = (c.cash < 0 || c.monthly < 0) && !c.keep;
-      bodyHtml = `<img src="${getCardArtForEvent("life", c)}" alt="Life card illustration" class="card-art-banner"/><div class="pill" style="width:fit-content;">Life Roll: ${DIE_FACES[pr.subRoll]} (${pr.subRoll})</div><h3 class="card-title">${esc(c.title)}</h3><p style="margin:0;font-size:0.85rem;">${esc(c.text)}</p><div class="card-money ${neg ? "negative" : ""}">${esc(c.freeStock ? "Adds 1 free Stock share" : plainCardMoneyLine(c))}</div>`;
+      const story = buildLifeCardStory(p, c, pr.subRoll);
+      bodyHtml = `<img src="${getCardArtForEvent("life", c)}" alt="Life card illustration" class="card-art-banner"/><div class="pill" style="width:fit-content;">Life Roll: ${DIE_FACES[pr.subRoll]} (${pr.subRoll}) · ${esc(story.characterTag)}</div><h3 class="card-title">${esc(c.title)}</h3><p style="margin:0;font-size:0.85rem;">${esc(c.text)}</p><div style="background:rgba(14,116,144,0.18);border-left:3px solid #38bdf8;border-radius:8px;padding:8px 10px;font-size:0.79rem;display:grid;gap:4px;"><div style="color:#e0f2fe;">📖 <strong>Real-Life Moment:</strong> ${esc(story.vignette)}</div><div style="color:#fde68a;">💡 ${esc(story.lifeTakeaway)}</div><div style="color:var(--text-muted);font-size:0.73rem;">“${esc(story.motto)}”</div></div><div class="card-money ${neg ? "negative" : ""}">${esc(c.freeStock ? "Adds 1 free Stock share" : plainCardMoneyLine(c))}</div>`;
       buttonsHtml = c.keep
         ? `<button data-act="keep" class="btn btn-primary" ${p.rival || p.keptCards.length >= MAX_KEPT_CARDS ? "disabled" : ""}>Keep (${p.keptCards.length}/3)</button><button data-act="use" class="btn" ${p.rival ? "disabled" : ""}>Use Now</button>`
         : `<button data-act="use" class="btn btn-primary" ${p.rival ? "disabled" : ""}>Apply Card</button>`;
@@ -2366,6 +2665,165 @@ function renderModal() {
     `;
   }
 
+  if (app.modal.kind === "hvac_story") {
+    if (!app.hvacStory) app.hvacStory = createInitialHvacStory();
+    if (!app.market) app.market = createInitialMarket();
+    const st = app.hvacStory;
+    const summary = getHvacStorySummary(st, p, app.market);
+    const chIdx = Math.min(st.chapterIdx || 0, HVAC_STORY_CHAPTERS.length - 1);
+    const ch = HVAC_STORY_CHAPTERS[chIdx];
+    const solac = app.market.stocks.find((x) => x.ticker === "SOLAC") || app.market.stocks[0];
+    const cmput = app.market.stocks.find((x) => x.ticker === "CMPUT") || app.market.stocks[1];
+    const paper = portfolioPaperMetrics(p, app.market);
+    const av = getAvatarProfile(p.avatarId);
+    const hasDiag = countOwnedRobotModel(p, "bot_hvac_diag") > 0;
+    const ch4Cost = hasDiag ? 400 : 800;
+
+    let chapterControls = "";
+    if (st.completed) {
+      chapterControls = `
+        <div class="card-money">🏆 HVAC Story Complete: <strong>Heatwave Rescue — HVAC Grid Hero!</strong> All 5 chapters cleared using 100% pretend ads &amp; paper trades. Keep building your empire on the main board!</div>
+      `;
+    } else if (st.chapterIdx === 0) {
+      chapterControls = `
+        <div style="display:grid;gap:8px;">
+          <strong style="color:#7dd3fc;font-size:0.88rem;">Choose Your Pretend Local HVAC Ad Campaign (Virtual Cash Only):</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+            ${HVAC_AD_CHANNELS.map((c) => `
+              <button type="button" data-hvac-channel="${c.id}" class="stock-card" style="text-align:left;cursor:pointer;border-color:${st.selectedChannelId === c.id ? "var(--gold)" : "var(--border-subtle)"};">
+                <strong style="color:var(--gold-soft);font-size:0.84rem;">${st.selectedChannelId === c.id ? "✅ " : ""}${esc(c.label)}</strong>
+                <div style="font-size:0.74rem;color:var(--text-muted);">${esc(c.note)}</div>
+                <div style="font-size:0.76rem;color:#86efac;font-weight:700;">Pretend Spend: ${money(c.budget)} virtual cash</div>
+              </button>
+            `).join("")}
+          </div>
+          <div class="action-row">
+            <button id="btn-hvac-ch1" class="btn btn-primary" ${p.cash < (HVAC_AD_CHANNELS.find((c) => c.id === st.selectedChannelId)?.budget || 200) ? "disabled" : ""}>📣 Launch Pretend Ad Test</button>
+          </div>
+        </div>
+      `;
+    } else if (st.chapterIdx === 1) {
+      chapterControls = `
+        <div style="display:grid;gap:8px;">
+          <strong style="color:#7dd3fc;font-size:0.88rem;">Place a Pretend Paper Trade Linked to Summer Cooling Demand (No Real Money):</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+            <div class="stock-card">
+              <strong style="color:var(--gold-soft);">${esc(solac.ticker)} · ${esc(solac.name)}</strong>
+              <div style="font-size:0.76rem;color:var(--text-muted);">Current Paper Price: <strong>${money(solac.price)}</strong> · Dividend: ${money(solac.dividend)}/mo · Held: ${(p.portfolio?.SOLAC?.shares) || 0}</div>
+              <button data-hvac-paper="SOLAC" class="btn btn-sm btn-emerald" ${p.cash < solac.price && !p.portfolio?.SOLAC?.shares ? "disabled" : ""}>📈 Paper-Trade SOLAC (${p.cash >= solac.price * 2 ? "2 shares · " + money(solac.price * 2) : "1 share · " + money(solac.price)})</button>
+            </div>
+            <div class="stock-card">
+              <strong style="color:var(--gold-soft);">${esc(cmput.ticker)} · ${esc(cmput.name)}</strong>
+              <div style="font-size:0.76rem;color:var(--text-muted);">Current Paper Price: <strong>${money(cmput.price)}</strong> · Dividend: ${money(cmput.dividend)}/mo · Held: ${(p.portfolio?.CMPUT?.shares) || 0}</div>
+              <button data-hvac-paper="CMPUT" class="btn btn-sm btn-cyan" ${p.cash < cmput.price && !p.portfolio?.CMPUT?.shares ? "disabled" : ""}>📈 Paper-Trade CMPUT (${p.cash >= cmput.price * 2 ? "2 shares · " + money(cmput.price * 2) : "1 share · " + money(cmput.price)})</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (st.chapterIdx === 2) {
+      if (!st.abTestResult) {
+        chapterControls = `
+          <div style="display:grid;gap:8px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+              ${HVAC_AB_VARIANTS.map((v) => `
+                <div class="stock-card">
+                  <strong style="color:var(--gold-soft);font-size:0.84rem;">${esc(v.title)}</strong>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">${esc(v.desc)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="action-row">
+              <button id="btn-hvac-ch3-ab" class="btn btn-primary" ${p.cash < 350 ? "disabled" : ""}>🧪 Run $350 Pretend A/B Split Test</button>
+            </div>
+          </div>
+        `;
+      } else {
+        chapterControls = `
+          <div style="display:grid;gap:8px;">
+            <strong style="color:#86efac;font-size:0.86rem;">Simulated A/B Test Results (100% Pretend Ads) — Pick Your Winning Funnel:</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;">
+              ${st.abTestResult.variants.map((v) => `
+                <div class="stock-card" style="border-color:${v.id === st.abTestResult.recommendedId ? "#22c55e" : "var(--border-subtle)"};">
+                  <strong style="color:var(--gold-soft);font-size:0.84rem;">${esc(v.title)} ${v.id === st.abTestResult.recommendedId ? "⭐ Top ROAS" : ""}</strong>
+                  <div style="font-size:0.75rem;color:#e2e8f0;">Impr: ${v.impressions.toLocaleString()} · Clicks: ${v.clicks} · Leads: ${v.leads} (CPL ${money(v.cpl)})</div>
+                  <div style="font-size:0.76rem;color:#86efac;font-weight:700;">Booked: ${v.bookings} · Virtual Rev: ${money(v.revenue)} · ROAS: ${v.roas}x</div>
+                  <button data-hvac-ab-win="${v.id}" class="btn btn-sm btn-emerald">🏆 Scale This Pretend Hook (+Partner Funnel)</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+    } else if (st.chapterIdx === 3) {
+      chapterControls = `
+        <div style="display:grid;gap:8px;">
+          <div style="background:rgba(6,16,31,0.72);border:1px solid var(--border-subtle);border-radius:10px;padding:10px;font-size:0.79rem;">
+            <strong>Paper-Trade Check-In:</strong> Portfolio Value <strong>${money(paper.marketValue)}</strong> · Unrealized P/L <strong style="color:${paper.unrealizedPnl >= 0 ? "#86efac" : "#fca5a5"};">${paper.unrealizedPnl >= 0 ? "+" : ""}${money(paper.unrealizedPnl)}</strong> · Realized P/L <strong>${paper.realizedPnl >= 0 ? "+" : ""}${money(paper.realizedPnl)}</strong>.
+          </div>
+          <div class="action-row">
+            <button id="btn-hvac-ch4" class="btn btn-cyan" ${p.cash < ch4Cost ? "disabled" : ""}>🤖 ${hasDiag ? "Tune HVAC Bot + Guardrail" : "Deploy HVAC Diagnostic Bot + Guardrail"} (${money(ch4Cost)} virtual cash)</button>
+          </div>
+        </div>
+      `;
+    } else {
+      chapterControls = `
+        <div class="action-row">
+          <button id="btn-hvac-ch5" class="btn btn-primary">☀️ Launch Final Pretend Community Showcase &amp; Claim HVAC Grid Hero (+$450/mo + $1,000)</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="modal-backdrop">
+        <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="HVAC Story: Heatwave Rescue">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;color:var(--gold-soft);">❄️ HVAC Story: Heatwave Rescue (5-Chapter Campaign)</h2>
+              <div style="font-size:0.78rem;color:var(--text-muted);">Lead: <strong>${esc(p.name)} (${esc(av.archetype)})</strong> · “${esc(av.motto)}” · Cash: <strong>${money(p.cash)}</strong> · Progress: <strong>${Math.min(st.chapterIdx, 5)}/5 Chapters</strong></div>
+            </div>
+            <button id="btn-close-modal" class="btn btn-sm">Close</button>
+          </div>
+
+          <div style="background:rgba(14,116,144,0.28);border:1.5px solid #38bdf8;border-radius:10px;padding:8px 12px;font-size:0.79rem;color:#e0f2fe;">
+            <strong>🛡 SIMULATION ONLY — PRETEND ADS &amp; PAPER TRADES ONLY:</strong> Every ad campaign, lead count, and stock trade in this story uses <strong>100% virtual game cash</strong>. Nothing real is published, spent, or traded.
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${HVAC_STORY_CHAPTERS.map((c, i) => `
+              <span class="pill" style="font-size:0.71rem;${i < st.chapterIdx ? "background:rgba(20,83,45,0.65);border-color:#22c55e;color:#bbf7d0;" : (i === st.chapterIdx && !st.completed ? "border-color:#f6dc88;color:#fef08a;" : "opacity:0.55;")}">
+                ${i < st.chapterIdx ? "✅" : (i + 1) + "."} Ch.${i + 1}
+              </span>
+            `).join("")}
+          </div>
+
+          <img src="${ch.art}" alt="${esc(ch.title)}" class="card-art-banner" style="max-height:170px;object-fit:cover;"/>
+
+          <div style="display:grid;gap:6px;">
+            <strong style="color:var(--gold-soft);font-size:1rem;">${st.completed ? "☀️ Finale Complete — HVAC Grid Hero" : esc(ch.title)}</strong>
+            <p style="margin:0;font-size:0.86rem;color:var(--text-main);">${esc(ch.story)}</p>
+            <div style="font-size:0.78rem;color:#fde68a;">🎓 <strong>Lesson:</strong> ${esc(ch.lesson)}</div>
+          </div>
+
+          ${chapterControls}
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;background:rgba(6,16,31,0.78);border:1px solid var(--border-subtle);border-radius:10px;padding:10px;font-size:0.76rem;">
+            <div>📣 <strong>Pretend Ad Spend:</strong> ${money(summary.totalAdSpend)}</div>
+            <div>💵 <strong>Simulated Ad Rev:</strong> <strong style="color:#86efac;">${money(summary.totalAdRevenue)}</strong></div>
+            <div>📊 <strong>Blended Pretend ROAS:</strong> <strong>${summary.blendedRoas}x</strong></div>
+            <div>📈 <strong>Paper-Trade P/L:</strong> <strong style="color:${summary.paperTotalPnl >= 0 ? "#86efac" : "#fca5a5"};">${summary.paperTotalPnl >= 0 ? "+" : ""}${money(summary.paperTotalPnl)}</strong></div>
+          </div>
+
+          ${(st.adRuns || []).length > 0 ? `
+            <div style="display:grid;gap:5px;max-height:130px;overflow-y:auto;">
+              <strong style="font-size:0.8rem;color:var(--gold-soft);">Pretend Ad &amp; Paper-Trade Log</strong>
+              ${(st.storyNotes || []).slice().reverse().map((n) => `<div class="log-item" style="font-size:0.75rem;">${esc(n)}</div>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
   if (app.modal.kind === "stocks") {
     if (!app.market) app.market = createInitialMarket();
     const m = app.market;
@@ -2374,27 +2832,33 @@ function renderModal() {
     const nextRep = m.nextReport || HISTORICAL_6MO_REPORTS[1];
     const predCount = Object.keys(m.predictions || {}).length;
     const mult = effectiveStockMult(p);
-    const portVal = portfolioMarketValue(p, m);
-    const portDiv = portfolioDividendIncome(p, m);
+    const paper = portfolioPaperMetrics(p, m);
+    const revealsLeft = Math.max(0, MAX_MANUAL_MARKET_ADVANCES_PER_TURN - (m.manualAdvancesThisTurn || 0));
 
     return `
       <div class="modal-backdrop">
         <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Connected Tech Stock Exchange and 6-Month Market Report">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <h2 style="margin:0;color:var(--gold-soft);">📈 S&amp;P 500, Connected Tech Stocks &amp; AI Energy Reports</h2>
-              <div style="font-size:0.78rem;color:var(--text-muted);">Simulated brand-safe tickers (rough game estimates, not investment or tax advice) · Cash: <strong>${money(p.cash)}</strong> · Portfolio: <strong>${money(portVal)}</strong> (earns <strong>${money(portDiv)} a month</strong>)</div>
+              <h2 style="margin:0;color:var(--gold-soft);">📈 Pretend Paper-Trading Exchange &amp; AI Energy Reports</h2>
+              <div style="font-size:0.78rem;color:var(--text-muted);">100% Pretend Paper Trades (Virtual Game Cash · Nothing Real · Not Investment Advice) · Cash: <strong>${money(p.cash)}</strong></div>
             </div>
             <button id="btn-close-modal" class="btn btn-sm">Close</button>
           </div>
-          <img src="art/level5-colosseum-studio.jpg" alt="Level 5 Cyber Colosseum, Neon Towers & AI Movie Studio" class="card-art-banner" style="max-height:190px;object-fit:cover;"/>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:rgba(6,16,31,0.78);border:1px solid var(--border-gold);border-radius:10px;padding:9px 12px;font-size:0.77rem;">
+            <div>💼 <strong>Paper Value:</strong> ${money(paper.marketValue)}</div>
+            <div>🧾 <strong>Cost Basis:</strong> ${money(paper.costBasis)}</div>
+            <div>📊 <strong>Unrealized P/L:</strong> <strong style="color:${paper.unrealizedPnl >= 0 ? "#86efac" : "#fca5a5"};">${paper.unrealizedPnl >= 0 ? "+" : ""}${money(paper.unrealizedPnl)} (${paper.unrealizedPct >= 0 ? "+" : ""}${paper.unrealizedPct}%)</strong></div>
+            <div>✅ <strong>Realized P/L:</strong> <strong style="color:${paper.realizedPnl >= 0 ? "#86efac" : "#fca5a5"};">${paper.realizedPnl >= 0 ? "+" : ""}${money(paper.realizedPnl)}</strong></div>
+            <div>💵 <strong>Dividends:</strong> <strong style="color:#86efac;">${money(paper.dividendMonthly)}/mo</strong></div>
+          </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div class="tab-group">
               <button data-stock-tab="charts" class="tab-btn ${subTab === "charts" ? "active" : ""}">📊 Live 3-Signal Charts &amp; Pick-3</button>
               <button data-stock-tab="stats" class="tab-btn ${subTab === "stats" ? "active" : ""}">⚡ AI Energy, $8k Heat Pump &amp; Solar Lease Data</button>
             </div>
-            <span class="pill">${m.eraMode === "future" ? "🚀 Level 3–4 Futuristic AI Forecast" : "📅 Level 1–2 Past 6-Month Historical Report"}${mult > 1 ? " · 🎓 1.2x Discipline Bonus!" : ""}</span>
+            <span class="pill">${m.eraMode === "future" ? "🚀 Level 3–4 Futuristic AI Forecast" : "📅 Level 1–2 Past 6-Month Historical Report"}${mult !== 1 ? " · " + mult + "x Stock Mult" : ""}</span>
           </div>
 
           ${subTab === "stats" ? `
@@ -2419,14 +2883,14 @@ function renderModal() {
             <div class="stock-news-banner">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
                 <strong style="color:#7dd3fc;font-size:0.95rem;">📰 ${esc(rep.era)}: ${esc(rep.title)}</strong>
-                <button id="btn-advance-market" class="btn btn-primary btn-sm">⏩ Reveal Next Report (${predCount}/3 Picks)</button>
+                <button id="btn-advance-market" class="btn btn-primary btn-sm" ${revealsLeft <= 0 ? "disabled" : ""}>${revealsLeft > 0 ? "⏩ Reveal Next Report (" + predCount + "/3 Picks · 1/turn)" : "⏳ 1 Reveal Used (Next Cycle at Round End)"}</button>
               </div>
               <div style="font-size:0.81rem;color:var(--text-main);">${esc(rep.summary)}</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
                 <span style="font-size:0.74rem;color:var(--text-muted);">Connected Sector Ripples:</span>
                 ${Object.entries(rep.impacts || {}).map(([sec, val]) => `<span class="ripple-chip ${val < 0 ? "neg" : ""}">${esc(sec)} ${val >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(val * 100))}%</span>`).join("")}
               </div>
-              <div style="font-size:0.75rem;color:#fde68a;"><strong>Up Next:</strong> ${esc(nextRep.era)} — ${esc(nextRep.title)} · Study the 3 chart signals below, pick up to 3 stocks (UP or DOWN), and hit Reveal! (+250 cash each right, -200 each miss).</div>
+              <div style="font-size:0.75rem;color:#fde68a;"><strong>Up Next:</strong> ${esc(nextRep.era)} — ${esc(nextRep.title)} · Pick up to 3 stocks (UP or DOWN) and reveal 1 report per turn (or lock picks for automatic round-end grading: +$225 each right, -$175 each miss).</div>
               ${m.lastPredictionSummary ? `<div style="font-size:0.79rem;color:#86efac;font-weight:700;">${esc(m.lastPredictionSummary)}</div>` : ""}
             </div>
 
@@ -2435,6 +2899,7 @@ function renderModal() {
                 const diff = st.price - st.prevPrice;
                 const pct = st.prevPrice ? Math.round((diff / st.prevPrice) * 100) : 0;
                 const pos = (p.portfolio && p.portfolio[st.ticker]) || { shares: 0, avgCost: st.price };
+                const posPnl = pos.shares > 0 ? Math.round((st.price - pos.avgCost) * pos.shares) : 0;
                 const pick = (m.predictions || {})[st.ticker];
                 const sig = st.signal || CHART_SIGNALS[0];
                 return `
@@ -2452,7 +2917,7 @@ function renderModal() {
                     </div>
                     ${renderStockSparklineSvg(st.history, diff >= 0)}
                     <div style="font-size:0.72rem;color:#fde68a;" title="${esc(sig.hint)}"><strong>${esc(sig.badge)}</strong> · ${esc(st.link)}</div>
-                    <div style="font-size:0.73rem;color:var(--text-muted);">Dividend: <strong>${money(Math.round(st.dividend * mult))} a month</strong> · Held: <strong>${pos.shares}</strong></div>
+                    <div style="font-size:0.73rem;color:var(--text-muted);">Dividend: <strong>${money(Math.round(st.dividend * mult))}/mo</strong> · Held: <strong>${pos.shares}</strong>${pos.shares > 0 ? ` (Avg ${money(pos.avgCost)} · <span style="color:${posPnl >= 0 ? "#86efac" : "#fca5a5"};">${posPnl >= 0 ? "+" : ""}${money(posPnl)}</span>)` : ""}</div>
                     <div style="display:flex;gap:5px;flex-wrap:wrap;">
                       <button data-pred="${st.ticker}:up" class="btn btn-sm ${pick === "up" ? "btn-emerald" : ""}" style="flex:1;min-height:28px;font-size:0.73rem;">▲ Predict UP</button>
                       <button data-pred="${st.ticker}:down" class="btn btn-sm ${pick === "down" ? "btn-danger" : ""}" style="flex:1;min-height:28px;font-size:0.73rem;">▼ Predict DOWN</button>
@@ -2460,6 +2925,7 @@ function renderModal() {
                     <div style="display:flex;gap:5px;flex-wrap:wrap;">
                       <button data-buy-stock="${st.ticker}:1" class="btn btn-sm btn-primary" style="flex:1;min-height:28px;font-size:0.73rem;" ${p.cash < st.price ? "disabled" : ""}>Buy 1</button>
                       <button data-buy-stock="${st.ticker}:5" class="btn btn-sm btn-cyan" style="flex:1;min-height:28px;font-size:0.73rem;" ${p.cash < st.price * 5 ? "disabled" : ""}>Buy 5</button>
+                      ${pos.shares > 0 ? `<button data-sell-stock-one="${st.ticker}" class="btn btn-sm" style="min-height:28px;font-size:0.73rem;">Sell 1</button>` : ""}
                       ${pos.shares > 0 ? `<button data-sell-stock="${st.ticker}" class="btn btn-sm btn-danger" style="min-height:28px;font-size:0.73rem;">Sell All</button>` : ""}
                     </div>
                   </div>
@@ -2473,32 +2939,64 @@ function renderModal() {
   }
 
   if (app.modal.kind === "robots") {
-    const disc = hasSeat(p, "deal_desk") ? 0.15 : 0;
     const rate = (app.market && app.market.interestRate) || 6.5;
-    const effPct = Math.round((neighborhoodDispatchMult(p) - 1) * 100);
+    const summary = robotCashFlowSummary(p, app.territories);
+    const ownedFleet = p.robotUpgrades || [];
     return `
       <div class="modal-backdrop">
         <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Robot Crew Upgrade Hangar">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h2 style="margin:0;color:var(--gold-soft);">🤖 Trade Robot Crew &amp; Neighborhood Dispatch Hangar</h2>
+            <h2 style="margin:0;color:var(--gold-soft);">🤖 Trade Robot Crew &amp; Upgrade Hangar</h2>
             <button id="btn-close-modal" class="btn btn-sm">Close</button>
           </div>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);"><strong>Robot Cash Flow Engine (v13):</strong> 1st bot runs at <strong>$0/mo compute</strong>! Own multiple trades for Dispatch Boost (<strong style="color:#86efac;">+${effPct}%</strong>), pair Solar/Compute for <strong>+15% bot yield &amp; 50% off compute</strong>, and stack n8n automation! Net Robot Cash Flow: <strong style="color:#86efac;">+${money(robotCashFlowSummary(p, app.territories).net)}/mo</strong> · Cash: <strong>${money(p.cash)}</strong></p>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);"><strong>Balanced Tiered Robot Fleet:</strong> 1st bot runs at <strong>$0/mo compute</strong>! Fleet Efficiency: <strong style="color:#86efac;">+${summary.totalMultPct}%</strong> (capped at +100% from Dispatch + Solar/HVAC + n8n + Heirs) · Net Robot Cash Flow: <strong style="color:#86efac;">+${money(summary.net)}/mo</strong> (Gross ${money(summary.gross)} − Compute ${money(summary.computeCost)}) · Cash: <strong>${money(p.cash)}</strong></p>
+
+          ${ownedFleet.length > 0 ? `
+            <div style="background:rgba(6,16,31,0.78);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:10px 12px;display:grid;gap:8px;">
+              <strong style="color:#7dd3fc;font-size:0.88rem;">🔧 Your Active Fleet (${ownedFleet.length} units) — Upgrade to Mk II/III ($0 extra compute!) or Buy Out Leases</strong>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">
+                ${ownedFleet.map((inst) => {
+                  const upTerms = getRobotUpgradeTerms(inst, p);
+                  const buyout = inst.buyoutCost || Math.round((inst.baseCost || 1500) * 0.60);
+                  return `
+                    <div class="stock-card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <strong style="color:var(--gold-soft);font-size:0.82rem;">${esc(inst.title)}</strong>
+                        <span class="pill" style="font-size:0.68rem;">${inst.leased ? "Leased" : "Mk " + (inst.level || 1)}</span>
+                      </div>
+                      <div style="font-size:0.75rem;color:#86efac;">Base Yield: +${money(inst.monthlyBonus)}/mo · Trade: ${esc(inst.trade || "General")}</div>
+                      ${inst.leased
+                        ? `<button data-buyout-robot="${esc(inst.id)}" class="btn btn-sm btn-emerald" ${p.cash >= buyout ? "" : "disabled"}>✅ Buy Out Lease (${money(buyout)})</button>`
+                        : (upTerms
+                            ? `<button data-upgrade-robot="${esc(inst.id)}" class="btn btn-sm btn-primary" ${p.cash >= upTerms.cost ? "" : "disabled"}>⬆ Upgrade Mk ${upTerms.nextLevel} (${money(upTerms.cost)} → +${money(upTerms.bonusAdd)}/mo)</button>`
+                            : `<span style="font-size:0.74rem;color:#fde68a;font-weight:700;">⭐ Max Level (Mk III)</span>`)}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          ` : ""}
+
           <div class="robot-upgrade-grid">
             ${ROBOT_CREW_UPGRADES.map((b) => {
-              const cost = Math.round(b.cost * (1 - disc));
-              const leaseDown = Math.round(cost * 0.35);
-              const leaseFee = Math.round((cost - leaseDown) * (rate / 100) * 0.25);
+              const unlocked = canAccessRobot(p, b);
+              const ownedCnt = countOwnedRobotModel(p, b.id);
+              const atCap = ownedCnt >= MAX_ROBOTS_PER_MODEL;
+              const terms = getRobotLeaseTerms(b, p, rate);
               return `
-                <div class="robot-upgrade-card">
+                <div class="robot-upgrade-card" style="${unlocked ? "" : "opacity:0.62;"}">
                   <img src="${b.art}" alt="${esc(b.title)}"/>
                   <div class="robot-upgrade-body">
-                    <strong style="color:var(--gold-soft);font-size:0.94rem;">${esc(b.title)}</strong>
-                    <div style="font-size:0.76rem;color:var(--text-muted);">${esc(b.desc)}</div>
-                    <div class="card-money" style="font-size:0.79rem;">Buy: ${plainBuySummary(cost, b.monthlyBonus)} · ${(cost / Math.max(1, b.monthlyBonus)).toFixed(1)} mo payback · ${b.squads} Crew Power</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <strong style="color:var(--gold-soft);font-size:0.9rem;">${esc(b.title)}</strong>
+                      <span class="pill" style="font-size:0.68rem;">${unlocked ? "Owned " + ownedCnt + "/" + MAX_ROBOTS_PER_MODEL : "🔒 L" + b.tier + " Ring"}</span>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">${esc(b.desc)}</div>
+                    <div class="card-money" style="font-size:0.77rem;">Buy: ${plainBuySummary(terms.fullCost, b.monthlyBonus)} · ${(terms.fullCost / Math.max(1, b.monthlyBonus)).toFixed(1)} mo payback · ${b.squads} Crew</div>
+                    <div style="font-size:0.72rem;color:#cbd5e1;">Lease (40% down): ${money(terms.leaseDown)} → +${money(terms.leaseMonthlyNet)}/mo net (after -${money(terms.leaseFeeMonthly)} lease fee; buyout ${money(terms.buyoutCost)})</div>
                     <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                      <button data-buy-robot="${b.id}" class="btn btn-cyan btn-sm" style="flex:1;" ${p.cash >= cost ? "" : "disabled"}>Buy (${money(cost)}, 0% Int)</button>
-                      <button data-lease-robot="${b.id}" class="btn btn-sm" style="flex:1;" ${p.cash >= leaseDown ? "" : "disabled"}>Lease (${money(leaseDown)}, -${money(leaseFee)} int)</button>
+                      <button data-buy-robot="${b.id}" class="btn btn-cyan btn-sm" style="flex:1;" ${unlocked && !atCap && p.cash >= terms.fullCost ? "" : "disabled"}>Buy (${money(terms.fullCost)})</button>
+                      <button data-lease-robot="${b.id}" class="btn btn-sm" style="flex:1;" ${unlocked && !atCap && p.cash >= terms.leaseDown ? "" : "disabled"}>Lease (${money(terms.leaseDown)})</button>
                     </div>
                   </div>
                 </div>
@@ -2873,7 +3371,7 @@ function renderModal() {
           <div style="text-align:center;display:grid;gap:10px;justify-items:center;">
             <img src="gallery/10_central_corporate_ai_hq.jpg" alt="Central Corporate AI HQ Captured" class="card-art-banner"/>
             <h2 style="margin:0;color:var(--gold-soft);font-size:1.55rem;">👑 ${esc(w.name)} Captured the Central AI HQ!</h2>
-            <div class="card-money" style="width:100%;">Passive Income: ${money(passiveIncome(w, app.territories))} a month · Expenses: ${money(totalExpenses(w))} · Cash: ${money(w.cash)}</div>
+            <div class="card-money" style="width:100%;">Passive Income: ${money(passiveIncome(w, app.territories, app.market, app.players))} a month · Expenses: ${money(totalExpenses(w, app.territories))} · Cash: ${money(w.cash)}</div>
             <div class="action-row">
               <button id="btn-new-game" class="btn btn-primary">Play Again</button>
               <button id="btn-close-modal" class="btn">Inspect Board</button>
@@ -2900,9 +3398,10 @@ function renderSetupScreen() {
             <p class="hero-desc">Built to help <strong>inner-city kids, students &amp; families overcome adversity and break free from doomscrolling</strong>—turning fear of AI into real-world skills! Learn personal finance, balance sheets, tax write-offs, skilled trades, <strong>AI Fleets &amp; 3D Housing</strong>, and build your <strong>Level 4 Family Legacy &amp; Level 5 Future Studio</strong>.</p>
             <div class="action-row" style="margin-top:4px;">
               <button id="btn-quickstart" class="btn btn-primary" style="min-height:48px;padding:0 20px;font-size:0.98rem;">▶ Quick Start (6 Players)</button>
+              <button id="btn-hvac-story-start" class="btn btn-cyan" style="min-height:48px;padding:0 16px;font-size:0.95rem;">❄️ Play HVAC Story (Pretend Ads &amp; Paper Trades)</button>
               <button id="btn-setup-mission" class="btn btn-emerald" style="min-height:48px;">🌟 Mission &amp; Contact</button>
-              <a href="gallery.html" class="btn btn-cyan" style="min-height:48px;text-decoration:none;">🎨 28-Art Gallery</a>
-              ${saved ? `<button id="btn-resume" class="btn" style="min-height:48px;">↺ Resume Saved</button>` : ""}
+              <a href="gallery.html" class="btn" style="min-height:48px;text-decoration:none;">🎨 28-Art Gallery</a>
+              ${saved ? `<button id="btn-resume" class="btn" style="min-height:48px;">↺ Resume Saved (Round ${saved.roundCount || 1})</button>` : ""}
               <button id="btn-setup-ideas" class="btn" style="min-height:48px;">💡 Suggest Card / Idea</button>
             </div>
           </div>
@@ -2914,20 +3413,21 @@ function renderSetupScreen() {
         </div>
 
         <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
-          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Each With a Real Personality &amp; Motto):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${AVATARS.map((av) => `
-              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;" title="${esc(av.archetype + ": " + av.trait)}">
                 ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
               </button>
             `).join("")}
           </div>
+          ${(() => { const picked = getAvatarProfile(app.chosenAvatarId); return `<div style="font-size:0.76rem;color:#cbd5e1;"><strong>${esc(picked.label)} — ${esc(picked.archetype)}:</strong> ${esc(picked.trait)} <em style="color:#fde68a;">“${esc(picked.motto)}”</em></div>`; })()}
         </div>
 
         <div class="ring-preview-grid">
           <div class="ring-preview-box">
             <h3>Level 1 · The Grind</h3>
-            <p>Inner octagon (16 spaces). First job, bills, side jobs with Helper Bots, +25% lap raises, and Get Married after Lap 3.</p>
+            <p>Inner octagon (16 spaces). First job, bills, side jobs with Helper Bots, +10% lap raises, and Get Married at $5,000/mo net cash flow (max 10 laps).</p>
           </div>
           <div class="ring-preview-box">
             <h3>Level 2 · Business Owner</h3>
@@ -2995,14 +3495,15 @@ function renderRollOffScreen() {
         <h2 style="margin:0;color:var(--gold-soft);">🎲 Job Roll-Off Results</h2>
         <p style="margin:0;color:var(--text-muted);">Highest roll gets the biggest paycheck — and the biggest bills (est.).</p>
         <div style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(6,16,31,0.68);border:1px solid var(--border-subtle);">
-          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Fits Every Profession):</div>
+          <div style="font-size:0.78rem;color:var(--gold-soft);font-weight:700;">👤 Pick Your Character (6 Guys · 6 Girls — Each With a Real Personality &amp; Motto):</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${AVATARS.map((av) => `
-              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;">
+              <button type="button" data-pick-hero="${av.id}" class="btn btn-sm ${app.chosenAvatarId === av.id ? "btn-primary" : ""}" style="gap:5px;padding:2px 9px;" title="${esc(av.archetype + ": " + av.trait)}">
                 ${renderAvatarSvg(av.id, 20)} <span>${esc(av.label)}</span>
               </button>
             `).join("")}
           </div>
+          ${(() => { const picked = getAvatarProfile(app.chosenAvatarId); return `<div style="font-size:0.76rem;color:#cbd5e1;"><strong>${esc(picked.label)} — ${esc(picked.archetype)}:</strong> ${esc(picked.trait)} <em style="color:#fde68a;">“${esc(picked.motto)}”</em></div>`; })()}
         </div>
 
         <div class="ring-preview-grid">
@@ -3052,7 +3553,7 @@ function renderPlayScreen() {
       <div class="goal-wrap">
         <div class="goal-row">
           <span><strong>${goalText}</strong></span>
-          <span style="color:var(--gold-soft);font-weight:700;">${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 10 : 2)}</span>
+          <span style="color:var(--gold-soft);font-weight:700;">Round ${app.roundCount || 1} · ${p.ring === "cyberwar" ? "🌟 Level 4" : "Lap " + (p.ringLaps + 1) + "/" + (p.ring === "grind" ? 10 : 2)}</span>
         </div>
         <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${pct}%;"></div></div>
         ${ccAlert ? `<div class="cc-alert">⚠ Credit Card ${money(p.creditCard)} (${money(creditCardPayment(p))} a month) ${!p.rival && p.cash > 0 ? `<button id="top-pay-cc" class="btn btn-sm" style="min-height:22px;padding:0 8px;font-size:0.72rem;">Pay Down</button>` : ""}</div>` : ""}
@@ -3061,7 +3562,8 @@ function renderPlayScreen() {
       <div class="top-controls">
         <label class="toggle-pill" title="Let all AI players run continuously without stopping"><input id="toggle-all-ai" type="checkbox" ${app.allAiAutoPlay ? "checked" : ""}/> 🤖 All-AI Auto-Play</label>
         <label class="toggle-pill"><input id="toggle-auditor" type="checkbox" ${app.auditorMode ? "checked" : ""}/> Auditor Math</label>
-        <button id="btn-top-stocks" class="btn btn-sm btn-emerald">📈 Stocks &amp; AI Stats</button>
+        <button id="btn-top-stocks" class="btn btn-sm btn-emerald">📈 Paper Stocks</button>
+        <button id="btn-top-hvac-story" class="btn btn-sm btn-primary">❄️ HVAC Story</button>
         <button id="btn-top-partner" class="btn btn-sm btn-cyan">🤝 50/50 &amp; n8n</button>
         <button id="btn-top-arena" class="btn btn-sm btn-danger">🏟 Bot Arena</button>
         ${p.ring === "cyberwar" ? `<button id="btn-top-legacy" class="btn btn-sm btn-cyan">🕯 Heirs (${p.kids})</button>` : ""}
@@ -3124,6 +3626,7 @@ function bindEvents() {
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
 
   on("btn-quickstart", () => quickStart("full"));
+  on("btn-hvac-story-start", startHvacStoryMode);
   on("btn-resume", () => resumeSavedGame());
   on("btn-toggle-custom", () => { app.showCustom = !app.showCustom; render(); });
   on("btn-add-seat", () => {
@@ -3182,6 +3685,15 @@ function bindEvents() {
 
   on("btn-stocks", () => { app.modal = { kind: "stocks", tab: "charts" }; render(); });
   on("btn-top-stocks", () => { app.modal = { kind: "stocks", tab: "charts" }; render(); });
+  on("btn-hvac-story", () => { app.modal = { kind: "hvac_story" }; render(); });
+  on("btn-top-hvac-story", () => { app.modal = { kind: "hvac_story" }; render(); });
+  document.querySelectorAll("[data-hvac-channel]").forEach((btn) => btn.addEventListener("click", () => runHvacStoryAction("select_channel", btn.getAttribute("data-hvac-channel"))));
+  on("btn-hvac-ch1", () => runHvacStoryAction("ch1_run_ad"));
+  document.querySelectorAll("[data-hvac-paper]").forEach((btn) => btn.addEventListener("click", () => runHvacStoryAction("ch2_paper_trade", btn.getAttribute("data-hvac-paper"))));
+  on("btn-hvac-ch3-ab", () => runHvacStoryAction("ch3_run_ab"));
+  document.querySelectorAll("[data-hvac-ab-win]").forEach((btn) => btn.addEventListener("click", () => runHvacStoryAction("ch3_pick_winner", btn.getAttribute("data-hvac-ab-win"))));
+  on("btn-hvac-ch4", () => runHvacStoryAction("ch4_deploy_bot"));
+  on("btn-hvac-ch5", () => runHvacStoryAction("ch5_finish"));
   on("btn-arena", () => { app.modal = { kind: "arena", match: createArenaMatchup(), pickIdx: 0, stake: 200 }; render(); });
   on("btn-top-arena", () => { app.modal = { kind: "arena", match: createArenaMatchup(), pickIdx: 0, stake: 200 }; render(); });
   on("btn-arena-next", () => { if (app.modal && app.modal.kind === "arena") { app.modal.match = createArenaMatchup(); render(); } });
@@ -3465,6 +3977,8 @@ function bindEvents() {
   document.querySelectorAll("[data-start-co]").forEach((btn) => btn.addEventListener("click", () => startTradeCompany(btn.getAttribute("data-start-co"))));
   document.querySelectorAll("[data-buy-robot]").forEach((btn) => btn.addEventListener("click", () => buyRobotUpgrade(btn.getAttribute("data-buy-robot"), false)));
   document.querySelectorAll("[data-lease-robot]").forEach((btn) => btn.addEventListener("click", () => buyRobotUpgrade(btn.getAttribute("data-lease-robot"), true)));
+  document.querySelectorAll("[data-upgrade-robot]").forEach((btn) => btn.addEventListener("click", () => upgradeOwnedRobot(btn.getAttribute("data-upgrade-robot"))));
+  document.querySelectorAll("[data-buyout-robot]").forEach((btn) => btn.addEventListener("click", () => buyoutRobotLease(btn.getAttribute("data-buyout-robot"))));
   document.querySelectorAll("[data-desk-hub]").forEach((btn) => btn.addEventListener("click", () => activateOfficeDesk(btn.getAttribute("data-desk-hub"))));
   document.querySelectorAll("[data-stock-tab]").forEach((btn) => btn.addEventListener("click", () => { app.modal.tab = btn.getAttribute("data-stock-tab"); render(); }));
   document.querySelectorAll("[data-pred]").forEach((btn) => btn.addEventListener("click", () => {
@@ -3475,7 +3989,8 @@ function bindEvents() {
     const [ticker, qty] = btn.getAttribute("data-buy-stock").split(":");
     buyStockTicker(ticker, Number(qty));
   }));
-  document.querySelectorAll("[data-sell-stock]").forEach((btn) => btn.addEventListener("click", () => sellStockTicker(btn.getAttribute("data-sell-stock"))));
+  document.querySelectorAll("[data-sell-stock-one]").forEach((btn) => btn.addEventListener("click", () => sellStockTicker(btn.getAttribute("data-sell-stock-one"), 1)));
+  document.querySelectorAll("[data-sell-stock]").forEach((btn) => btn.addEventListener("click", () => sellStockTicker(btn.getAttribute("data-sell-stock"), null)));
 
   // Card Lab controls
   document.querySelectorAll("[data-lab-tab]").forEach((btn) => btn.addEventListener("click", () => { app.modal.deckTab = btn.getAttribute("data-lab-tab"); render(); }));

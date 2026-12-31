@@ -5,7 +5,7 @@ into a single zero-dependency playable index.html for Corp Kingdom."""
 import json
 from pathlib import Path
 
-ROOT = Path("/Users/johnhimstreet/.gemini/antigravity/scratch/corpkingdom-final")
+ROOT = Path(__file__).resolve().parent
 DECKS_PATH = ROOT / "corpkingdom-decks.json"
 OFFICE_PATH = ROOT / "office-mirror.json"
 

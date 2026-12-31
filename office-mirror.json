@@ -1,0 +1,61 @@
+{
+  "copiedFrom": "src/lib/office-map.ts",
+  "copiedOn": "2026-12-23",
+  "seats": [
+    {
+      "name": "Kimi",
+      "tier": "paid",
+      "job": "Owns the nudges and the task order. Checks every seat is moving."
+    },
+    {
+      "name": "Gemini",
+      "tier": "paid",
+      "job": "Takes the next task addressed to Gemini and finishes it."
+    },
+    {
+      "name": "Claude",
+      "tier": "paid",
+      "job": "Builds, reviews and reports. Writes the drafts John merges."
+    },
+    {
+      "name": "Claude backup nudge",
+      "tier": "paid",
+      "job": "Hourly sweep of open pull requests and hand-offs. Survives the chat ending."
+    },
+    {
+      "name": "Loop keeper",
+      "tier": "backup",
+      "job": "Restarts the thread when nothing has moved for 75 minutes."
+    },
+    {
+      "name": "Lane check",
+      "tier": "paid",
+      "job": "Writes the next three-hour plan, one line per lane."
+    },
+    {
+      "name": "Codex",
+      "tier": "paid",
+      "job": "Local checkouts: merge conflicts, typecheck, vitest, dry runs."
+    },
+    {
+      "name": "DeepSeek",
+      "tier": "backup",
+      "job": "Asks for the 30-minute report and says plainly when a seat has gone quiet."
+    },
+    {
+      "name": "n8n connection check",
+      "tier": "free",
+      "job": "Reads who posted last and names any seat quiet for over 30 minutes."
+    },
+    {
+      "name": "Office maintenance",
+      "tier": "free",
+      "job": "Hourly office check. Never sends, posts, runs AI or spends."
+    },
+    {
+      "name": "John",
+      "tier": "owner",
+      "job": "Merges, keys, publish. The only seat that can approve."
+    }
+  ]
+}
